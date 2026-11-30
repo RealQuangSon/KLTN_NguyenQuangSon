@@ -108,11 +108,103 @@ def canonical_city(value: str | None) -> str | None:
     return find_city(value) or " ".join(value.split())
 
 
+_AREA_NEGATION_BEFORE = re.compile(
+    r"\b(?:khong|chang|dung|tranh|tru|ngoai|bo qua|ghet|xa)\b(?:\s+\w+){0,3}\s*$")
+
+
+def stated_area(text: str) -> str | None:
+    """30/11: quận khách nêu RÕ để thuê — đúng MỘT quận, không đứng sau từ phủ định/loại
+    trừ ("không muốn ở Cầu Giấy", "tránh Gò Vấp", "xa Quận 1") và không liệt kê nhiều quận
+    ("Cầu Giấy hoặc Đống Đa"). Dùng để ghi tất định khi model bỏ sót; mơ hồ thì None."""
+    value = fold(text)
+    found: set[str] = set()
+    for _, area, _, pattern in _AREA_PATTERNS:
+        for match in pattern.finditer(value):
+            if _AREA_NEGATION_BEFORE.search(value[:match.start()]):
+                return None
+            found.add(area)
+    return found.pop() if len(found) == 1 else None
+
+
 def canonical_area(value: str | None, city: str | None = None) -> str | None:
     if value is None:
         return None
     return find_area(value, canonical_city(city)) or " ".join(value.split())
 
+
+
+# --- 29/11: thành phố/tỉnh NGOÀI vùng phục vụ (chỉ có TP.HCM và Hà Nội) ---
+# Khách hỏi "phòng ở Nha Trang" mà model tự ghi city=TP.HCM rồi công bố phòng Thủ Đức.
+# Nhận diện tất định trên chữ GỐC (NFC, hạ chữ thường) chứ không trên chữ đã bỏ dấu, vì bỏ
+# dấu làm va chạm: "đa năng"→"da nang", "hai phòng ngủ"→"hai phong ngu", "huệ"→"hue",
+# "nhà trang trí"→"nha trang tri", "Vĩnh Hưng"→"vinh hung". Mỗi tỉnh có hai dạng:
+# dạng CÓ DẤU (luôn nhận) và dạng KHÔNG DẤU (chỉ nhận khi đứng sau "ở/tại/về/TP…" hoặc đầu
+# câu, hoặc tên ít va chạm). Tên phố ("đường Nha Trang", "phố Huế") không tính.
+_STREET_BEFORE = r"(?<!pho )(?<!phố )(?<!duong )(?<!đường )(?<!ngo )(?<!ngõ )(?<!ngach )(?<!hem )(?<!hẻm )"
+_LOCATIVE = (r"(?:(?<=\s)|^)(?:o|ở|tai|tại|ve|về|den|đến|toi|tới|ra|vao|vào|di|đi|tp|thanh pho|thành phố"
+             r"|tinh|tỉnh|khu vuc|khu vực|khu|vung|vùng|quanh|gan|gần)\.?\s+(?:(?:tp|thanh pho|thành phố)\.?\s+)?")
+# (tên hiển thị, dạng có dấu, dạng không dấu va chạm cao cần ngữ cảnh, dạng không dấu ít va chạm)
+_OUT_OF_COVERAGE: tuple[tuple[str, str, str, str], ...] = (
+    ("Đà Nẵng", r"đà nẵng|đà nang|đa nẵng|da nẵng", r"danang|da nang(?!\s+(?:tien ich|dung|nang))", ""),
+    ("Nha Trang", r"nha trang(?!\s+(?:tri|bi|hoang|nha)\b)|khánh hòa|khánh hoà|cam ranh", "",
+     r"nha trang(?!\s+(?:tri|bi|hoang|nha)\b)|nhatrang|khanh hoa|cam ranh"),
+    ("Cần Thơ", r"cần thơ", "", r"can tho|cantho"),
+    ("Hải Phòng", r"hải phòng", r"hai phong(?!\s+(?:ngu|tam|khach|bep|rieng|rong|wc|ve sinh|tro|chung|rieng)\b)", ""),
+    ("Đà Lạt", r"đà lạt|lâm đồng|bảo lộc", "", r"da lat|dalat|lam dong|bao loc"),
+    ("Huế", r"huế|thừa thiên", r"hue|thua thien hue", ""),
+    ("Vũng Tàu", r"vũng tàu|bà rịa", "", r"vung tau|ba ria"),
+    ("Biên Hòa", r"biên hòa|biên hoà|đồng nai|long thành", "", r"bien hoa|dong nai"),
+    # "di an" không dấu = "đi ăn" → chỉ nhận khi đứng sau "ở/tại/về…" (dạng va chạm cao).
+    ("Bình Dương", r"bình dương|thủ dầu một|dĩ an|thuận an|bến cát", r"di an",
+     r"binh duong|thu dau mot|thuan an|ben cat"),
+    ("Quy Nhơn", r"quy nhơn|bình định", "", r"quy nhon|binh dinh"),
+    ("Phú Quốc", r"phú quốc|kiên giang|rạch giá", "", r"phu quoc|kien giang|rach gia"),
+    ("Hạ Long", r"hạ long|quảng ninh|cẩm phả", "", r"ha long|quang ninh|cam pha"),
+    ("Vinh", r"nghệ an", r"vinh(?!\s+(?:hung|loc|tuy|phuc|long|niem|tru|yen|an|hai|ngoc|thanh|thuan|khanh"
+             r"|loi|cuu|my|hoa|phu|xuan|lac|tuong|bao|nghiep|quang|son)\b)|nghe an", ""),
+    ("Buôn Ma Thuột", r"buôn ma thuột|đắk lắk|đắc lắc|buon ma thuot", "", r"buon me thuot|buon ma thuot|dak lak|daklak"),
+    ("Vĩnh Phúc", r"vĩnh phúc", "", r"vinh phuc"),
+    ("Thanh Hóa", r"thanh hóa|thanh hoá", "", r"thanh hoa"),
+    ("Nam Định", r"nam định|thái bình|ninh bình", "", r"nam dinh|thai binh|ninh binh"),
+    ("Bắc Ninh", r"bắc ninh|bắc giang|thái nguyên|hải dương|hưng yên", "", r"bac ninh|bac giang|thai nguyen|hai duong|hung yen"),
+    ("Gia Lai", r"pleiku|gia lai|kon tum", "", r"pleiku|gia lai|kon tum"),
+    ("Tây Ninh", r"tây ninh|tiền giang|mỹ tho|bến tre|cà mau|an giang|long xuyên", "",
+     r"tay ninh|tien giang|my tho|ben tre|ca mau|an giang|long xuyen"),
+)
+_OOC_PATTERNS = [
+    (name,
+     re.compile(_STREET_BEFORE + r"(?<![\w])(?:" + accent + r")(?![\w])") if accent else None,
+     re.compile(r"(?:" + _LOCATIVE + r"|^)(?:" + risky + r")(?![\w])") if risky else None,
+     re.compile(_STREET_BEFORE + r"(?<![\w])(?:" + plain + r")(?![\w])") if plain else None)
+    for name, accent, risky, plain in _OUT_OF_COVERAGE]
+
+
+def find_unsupported_city(text: str) -> str | None:
+    """Tên thành phố/tỉnh ngoài vùng phục vụ khách nêu, hoặc None. Câu có nhắc TP.HCM/Hà Nội
+    (hoặc một quận của hai nơi đó) thì trả None — khách còn lựa chọn trong vùng phục vụ."""
+    if find_city(text) or find_area(text):
+        return None
+    folded_value = fold(text)
+    if any(pattern.search(folded_value) for _, pattern in _CITY_PATTERNS):
+        return None
+    raw = unicodedata.normalize("NFC", text).casefold()
+    for name, accent, risky, plain in _OOC_PATTERNS:
+        for pattern in (accent, risky, plain):
+            if pattern is None:
+                continue
+            for match in pattern.finditer(raw):
+                if not _NOT_SEEKING_BEFORE.search(raw[max(0, match.start() - 30):match.start()]):
+                    return name
+    return None
+
+
+# Rà soát 29/11: tên tỉnh nhắc như QUÊ QUÁN, NƠI ĐI hay MÓN ĂN không phải nơi khách muốn thuê:
+# "chủ nhà người Huế", "quê em ở Đà Nẵng", "mới từ Nha Trang vào", "bún bò Huế", "nhà hàng Đà
+# Nẵng". Các câu này phải đi tiếp đường tìm phòng bình thường, không bị trả lời "ngoài phạm vi".
+_NOT_SEEKING_BEFORE = re.compile(
+    r"(?:\b(?:quê|que|người|nguoi|dân|dan|gốc|goc|từ|tu|bún bò|bun bo|bún|bun|bánh|banh|mì quảng|món|mon"
+    r"|đặc sản|dac san|nhà hàng|nha hang|quán|quan an|xe khách|xe khach|chuyến|chuyen|biển số|bien so|cơm|com)"
+    r"(?:\s+(?:mình|minh|em|tôi|toi|anh|chị|chi|tớ|to|nhà|nha|cũ|cu))?(?:\s+(?:ở|o|tại|tai))?\s*)$")
 
 
 # --- AG-01: điểm mốc (điểm đến) từ danh mục tĩnh data/places.json ---
@@ -166,6 +258,20 @@ def _place_dto(place: dict) -> dict:
             "uncertainty_m": place.get("uncertainty_m", 500)}
 
 
+# 30/11 (đo live L mx-3): "gần ĐH Sư Phạm HN" không khớp alias "Đại học Sư phạm Hà Nội" nên
+# agent hỏi xác nhận trường mà nút lại là các trường khác. Viết tắt thông dụng được mở ra
+# trên chữ đã bỏ dấu trước khi so alias (alias gốc vẫn khớp như cũ).
+_PLACE_ABBREVIATIONS = ((re.compile(r"\bdh\b"), "dai hoc"), (re.compile(r"\bbv\b"), "benh vien"),
+                        (re.compile(r"\bhv\b"), "hoc vien"), (re.compile(r"\bcd\b"), "cao dang"),
+                        (re.compile(r"\bhn\b"), "ha noi"))
+
+
+def _expand_place_abbreviations(value: str) -> str:
+    for pattern, full in _PLACE_ABBREVIATIONS:
+        value = pattern.sub(full, value)
+    return value
+
+
 def resolve_place_candidates(text: str, city: str | None = None) -> list[dict]:
     """Mọi điểm mốc khớp tốt nhất (alias dài nhất) trong câu — LOC-001.
 
@@ -175,6 +281,10 @@ def resolve_place_candidates(text: str, city: str | None = None) -> list[dict]:
     if not _PLACE_PATTERNS:
         return []
     value = fold(text)
+    expanded = _expand_place_abbreviations(value)
+    if expanded != value:
+        # Giữ cả câu gốc: có alias danh mục tự viết tắt ("ĐH Quốc tế - ĐHQG TP.HCM").
+        value = f"{value} . {expanded}"
     matches: dict[str, dict] = {}
     best = -1
     for place, alias, pattern in _PLACE_PATTERNS:

@@ -91,7 +91,7 @@ def test_read_only_tools_in_one_response_run_in_parallel(agent, renter, monkeypa
 
 def test_write_tools_stay_sequential_in_model_order(agent, renter):
     agent.interpreter.client = FakeClient([
-        message(tool_calls=[call("c1", "update_needs", patch={"city": "Hà Nội"}),
+        message(tool_calls=[call("c1", "update_needs", patch={"room_type": "studio"}),
                             call("c2", "update_needs", patch={"area": "Quận Cầu Giấy"})]),
         message(content="Đã ghi nhu cầu."),
     ])
@@ -100,8 +100,8 @@ def test_write_tools_stay_sequential_in_model_order(agent, renter):
     assert reply["agent_mode"] == "loop"
     draft = agent.session(sid, renter)["draft"]
     assert draft["city"] == "Hà Nội" and draft["area"] == "Quận Cầu Giấy"
-    # Thứ tự model gọi: city ở r1 trước, area ở r2 sau.
-    assert draft["evidence_ref"]["city"] == "agent:r1"
+    # Thứ tự model gọi: room_type ở r1 trước, area ở r2 sau (city do area ghim).
+    assert draft["evidence_ref"]["room_type"] == "agent:r1"
     assert draft["evidence_ref"]["area"] == "agent:r2"
 
 
@@ -156,7 +156,7 @@ def test_model_request_carries_harness_params(agent, renter):
 def test_turn_ends_with_template_after_confirm_without_extra_llm_call(agent, renter):
     from backend.app.models import DraftPatch
     agent.interpreter.client = FakeClient([
-        message(tool_calls=[call("c1", "update_needs", patch={"city": "TP.HCM", "area": "Quận 7"})]),
+        message(tool_calls=[call("c1", "update_needs", patch={"area": "Quận 7"})]),
         message(tool_calls=[call("c2", "confirm_and_search")]),
     ])
     sid = agent.create_session(renter)["session_id"]

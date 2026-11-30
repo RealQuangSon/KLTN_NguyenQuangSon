@@ -80,14 +80,56 @@ VIEWING_TRIGGER = re.compile(r"dat lich|hen xem")
 # "xem trực tiếp", "hẹn lịch/giờ") chỉ tính là đặt lịch xem khi câu nhắc MỘT CĂN
 # cụ thể — "tìm phòng cuối tuần đi xem" chưa có căn nào thì vẫn là câu tìm phòng.
 VIEWING_GO = re.compile(r"\b(?:di|qua|toi|den|ghe|sang)\s+(?:coi|xem)\b|\bxem truc tiep\b"
-                        r"|\bhen (?:lich|gio|ngay)\b")
+                        r"|\bhen (?:lich|gio|ngay)\b"
+                        # 29/11: "xem phòng/nhà" (đi xem thực tế), "sắp xếp/xếp (lịch) xem",
+                        # "dẫn (mình) đi xem", "tham quan", "lịch xem".
+                        r"|\bxem (?:phong|nha|thuc te|tan noi)\b|\bcoi (?:phong|nha)\b"
+                        r"|\b(?:sap xep|xep|bo tri)\s+(?:cho\s+)?(?:minh |em |toi )?(?:lich |buoi |gio )?(?:xem|coi)\b"
+                        r"|\bdan\s+(?:minh |em |toi )?(?:di\s+)?(?:xem|coi)\b|\btham quan\b|\blich xem\b")
 ROOM_DEICTIC = re.compile(r"căn\s*(?:này|đó|kia|ấy|nay\b|do\b)", re.I)
+
+
+# 29/11 (live): "mình muốn xem phòng căn thứ hai, sắp xếp giúp mình" chỉ liệt kê lại danh
+# sách vì (a) "xem phòng" + "sắp xếp" không nằm trong động từ đi xem, (b) thứ tự chỉ nhận
+# sau chữ "căn" có dấu. Bộ nhận dạng dưới đây chạy trên câu đã bỏ dấu: danh từ chỉ căn
+# (căn/căn hộ/phòng/cái/chỗ/nhà/kết quả/lựa chọn) + số thứ tự (thứ/số N, thứ hai…, đầu tiên,
+# cuối). "căn 2 phòng ngủ", "phòng 2 người", "cuối tuần" không phải số thứ tự.
+# "cho" (bỏ dấu) trùng "cho" = đưa/cho nên không nhận "chỗ" làm danh từ chỉ căn.
+_ROOM_NOUN = r"(?:can ho|can|phong|cai|nha|ket qua|lua chon|tin)"
+# "thứ hai/thứ 3" vừa là số thứ tự vừa là THỨ TRONG TUẦN: "đi xem phòng thứ hai tuần sau"
+# là hẹn ngày, không phải căn 2. Có từ chỉ thời gian ngay sau thì không coi là số thứ tự.
+_WEEKDAY_CONTEXT = r"(?!\s*(?:tuan|nay\b|toi\b|sau\b|sang\b|chieu|trua|hom|ngay|luc|vao|\d{1,2}\s*(?:h|gio)\b))"
+_ORD_UNIT_AFTER = (r"(?!\d|[.,]\d|\s*(?:phong|pn\b|ngu|nguoi|vo\b|dua|m\b|m2|met|trieu|tr\b|cu\b|k\b|nghin"
+                   r"|km\b|tang|xe\b|wc|toilet|nam\b|thang|ngay|tuan|gio\b|h\b|lan|dong|d\b))")
+_FOLD_ORD_NUMBER = re.compile(r"\b" + _ROOM_NOUN + r"\s*(?:so|thu)\s*(\d{1,2})" + _ORD_UNIT_AFTER + _WEEKDAY_CONTEXT)
+_FOLD_BARE_NUMBER = re.compile(r"\bcan\s*(\d{1,2})" + _ORD_UNIT_AFTER)
+_FOLD_ORD_WORD = re.compile(r"\b" + _ROOM_NOUN + r"\s*(?:thu|so)\s*(hai|ba|bon|nam|mot|nhat)\b" + _WEEKDAY_CONTEXT)
+_FOLD_FIRST = re.compile(r"\b" + _ROOM_NOUN + r"\s*(?:dau tien|dau\b(?!\s*(?:thang|tuan|nam|vao|ra|duong|ngo)))")
+_FOLD_LAST = re.compile(r"\b" + _ROOM_NOUN + r"\s*cuoi(?: cung)?\b(?!\s*(?:tuan|thang|nam|duong|ngo|hem))")
+_FOLD_WORDS = {"mot": 1, "nhat": 1, "hai": 2, "ba": 3, "bon": 4, "nam": 5}
+
+
+def folded_ordinal(text: str) -> int | None:
+    """Số thứ tự căn trong danh sách khách nhắc (1-based); -1 = căn cuối; None = không nhắc."""
+    value = folded(text)
+    match = _FOLD_ORD_NUMBER.search(value) or _FOLD_BARE_NUMBER.search(value)
+    if match:
+        return int(match.group(1))
+    match = _FOLD_ORD_WORD.search(value)
+    if match:
+        return _FOLD_WORDS[match.group(1)]
+    if _FOLD_FIRST.search(value):
+        return 1
+    if _FOLD_LAST.search(value):
+        return -1
+    return None
 
 
 def mentions_specific_room(text: str) -> bool:
     return bool(ROOM_ORDINAL_NUMBER.search(text) or ROOM_ORDINAL_WORD.search(text)
                 or ROOM_FIRST.search(text) or ROOM_LAST.search(text)
-                or ROOM_DEICTIC.search(text) or mention_room_id(text))
+                or ROOM_DEICTIC.search(text) or mention_room_id(text)
+                or folded_ordinal(text) is not None)
 
 
 def viewing_intent(text: str) -> bool:
@@ -165,6 +207,11 @@ def resolve_room_reference(text: str, visible_items: list) -> str | None:
         return ids[0]
     if ROOM_LAST.search(text):
         return ids[-1]
+    position = folded_ordinal(text)  # "phòng thứ hai", "cái thứ 2", "can thu hai" (không dấu)
+    if position == -1:
+        return ids[-1]
+    if position is not None:
+        return ids[position - 1] if 1 <= position <= len(ids) else None
     matches = []
     for room_id, item in zip(ids, visible_items):
         title = folded((item.get("title") or "").split(". ")[0])

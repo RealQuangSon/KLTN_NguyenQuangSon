@@ -1,0 +1,2050 @@
+{
+ "kind": "live_heldout",
+ "label": "N-final2",
+ "run": 2,
+ "catalog": ".local/chotot/chotot-2026-11-07-5k-r2/catalog.json",
+ "fixture": "eval/fixtures/live_heldout_1129_N.json",
+ "fixture_sha256_16": "5b9bf71e8d622d6b",
+ "script_sha256_16": "866b7215421b4d4c",
+ "model": "openai/gpt-6-luna",
+ "analyst": "jev",
+ "measured_at": "2026-11-29T18:09:28.209526+00:00",
+ "elapsed_s": 112.6,
+ "total_cost_usd": 0.0057,
+ "conversations": [
+  {
+   "id": "sc-01",
+   "group": "cách hiểu mức tiền",
+   "passed": true,
+   "failed": [],
+   "turns": [
+    {
+     "turn": 1,
+     "text": "phòng Gò Vấp giá phòng 3 triệu, điện nước tính riêng",
+     "setup": false,
+     "latency_ms": 6266,
+     "status": "published",
+     "agent_mode": "fast_path",
+     "agents": null,
+     "route": null,
+     "llm_calls": 0,
+     "cost_usd": 0.00024,
+     "message": "Căn 1 hợp nhất với nhu cầu ở Gò Vấp, diện tích 24 m²; tổng tháng 3.840.000 ₫, vượt mức tiền thuê 3.000.000 ₫ là 840.000 ₫.\nCăn 2 ở Gò Vấp, diện tích 15 m²; tổng tháng 3.426.000 ₫, vượt mức 3.000.000 ₫ là 426.000 ₫.\nCăn 3 ở Gò Vấp, diện tích 25 m²; tổng tháng 3.872.000 ₫, vượt mức 3.000.000 ₫ là 872.000 ₫.\nKhi xem, hỏi chủ nhà cách tính tiền điện nước vì tin chưa ghi rõ.",
+     "questions": null,
+     "chip_field": null,
+     "chips": [],
+     "understood": {
+      "city": "TP.HCM",
+      "area": "Quận Gò Vấp",
+      "people": 1,
+      "budget": 3000000,
+      "budget_scope": "rent",
+      "room_type": "room",
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "city": "ok",
+      "budget": "ok",
+      "budget_scope": "ok",
+      "area": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sc-02",
+   "group": "cách hiểu mức tiền",
+   "passed": true,
+   "failed": [],
+   "turns": [
+    {
+     "turn": 1,
+     "text": "tim phong Cau Giay tien nha 4 trieu chua gom dien nuoc",
+     "setup": false,
+     "latency_ms": 224,
+     "status": "needs_clarification",
+     "agent_mode": "fast_path",
+     "agents": null,
+     "route": null,
+     "llm_calls": 0,
+     "cost_usd": 0.0,
+     "message": "Bạn dự định ở mấy người?",
+     "questions": [
+      "Bạn dự định ở mấy người?"
+     ],
+     "chip_field": "people",
+     "chips": [
+      "Ở 1 người (22 căn, từ 1.820.000 ₫)",
+      "Ở 2 người (21 căn, từ 1.820.000 ₫)",
+      "Ở 3 người (19 căn, từ 1.820.000 ₫)"
+     ],
+     "understood": {
+      "city": "Hà Nội",
+      "area": "Quận Cầu Giấy",
+      "people": null,
+      "budget": 4000000,
+      "budget_scope": "rent",
+      "room_type": "room",
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "city": "ok",
+      "budget": "ok",
+      "budget_scope": "ok",
+      "area": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sc-03",
+   "group": "cách hiểu mức tiền",
+   "passed": true,
+   "failed": [],
+   "turns": [
+    {
+     "turn": 1,
+     "text": "Quận 7, mỗi tháng tất cả các khoản không quá 6 triệu",
+     "setup": false,
+     "latency_ms": 11541,
+     "status": "needs_clarification",
+     "agent_mode": "loop",
+     "agents": [
+      "needs"
+     ],
+     "route": "needs",
+     "llm_calls": 3,
+     "cost_usd": 0.0002,
+     "message": "Mình đã ghi nhận khu vực Quận 7 và mức tối đa 6 triệu đồng tổng mỗi tháng. Bạn dự định có bao nhiêu người ở?",
+     "questions": [
+      "Mình đã ghi nhận khu vực Quận 7 và mức tối đa 6 triệu đồng tổng mỗi tháng. Bạn dự định có bao nhiêu người ở?"
+     ],
+     "chip_field": "people",
+     "chips": [
+      "Ở 1 người (45 căn, từ 2.120.000 ₫)",
+      "Ở 2 người (42 căn, từ 2.120.000 ₫)",
+      "Ở 3 người (42 căn, từ 2.120.000 ₫)"
+     ],
+     "understood": {
+      "city": "TP.HCM",
+      "area": "Quận 7",
+      "people": null,
+      "budget": 6000000,
+      "budget_scope": "total",
+      "room_type": "room",
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "city": "ok",
+      "budget": "ok",
+      "budget_scope": "ok",
+      "area": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sc-04",
+   "group": "cách hiểu mức tiền",
+   "passed": true,
+   "failed": [],
+   "turns": [
+    {
+     "turn": 1,
+     "text": "phòng Long Biên tiền nhà cả điện nước tầm 3 triệu rưỡi",
+     "setup": false,
+     "latency_ms": 3305,
+     "status": "published",
+     "agent_mode": "fast_path",
+     "agents": null,
+     "route": null,
+     "llm_calls": 0,
+     "cost_usd": 0.000192,
+     "message": "Căn 1 hợp nhất: ở Long Biên, rộng 20 m², tổng tháng 3.420.000 ₫, trong giới hạn 3.500.000 ₫.\nCăn 2: ở Long Biên, rộng 20 m², tổng tháng 3.420.000 ₫, trong giới hạn.\nCăn 3: ở Long Biên, rộng 14 m², tổng tháng 3.150.000 ₫, trong giới hạn.\nKhi đi xem, hỏi chủ nhà tiền điện nước tính thế nào vì tin chưa ghi.",
+     "questions": null,
+     "chip_field": null,
+     "chips": [],
+     "understood": {
+      "city": "Hà Nội",
+      "area": "Quận Long Biên",
+      "people": 1,
+      "budget": 3500000,
+      "budget_scope": "total",
+      "room_type": "room",
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "city": "ok",
+      "budget": "ok",
+      "budget_scope": "ok",
+      "area": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "am-01",
+   "group": "đọc số tiền",
+   "passed": true,
+   "failed": [],
+   "turns": [
+    {
+     "turn": 1,
+     "text": "tìm phòng Bình Thạnh tầm 4tr2",
+     "setup": false,
+     "latency_ms": 118,
+     "status": "needs_clarification",
+     "agent_mode": "fast_path",
+     "agents": null,
+     "route": null,
+     "llm_calls": 0,
+     "cost_usd": 0.0,
+     "message": "Mức tiền bạn nêu hiểu thế nào cho đúng?",
+     "questions": [
+      "Mức tiền bạn nêu hiểu thế nào cho đúng?"
+     ],
+     "chip_field": "budget_scope",
+     "chips": [
+      "Trần TỔNG THÁNG (gồm phí) (43 căn, từ 2.220.000 ₫)",
+      "Chỉ trần tiền THUÊ (70 căn, từ 2.220.000 ₫)"
+     ],
+     "understood": {
+      "city": "TP.HCM",
+      "area": "Quận Bình Thạnh",
+      "people": null,
+      "budget": 4200000,
+      "budget_scope": null,
+      "room_type": null,
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "city": "ok",
+      "budget": "ok",
+      "area": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "am-02",
+   "group": "đọc số tiền",
+   "passed": true,
+   "failed": [],
+   "turns": [
+    {
+     "turn": 1,
+     "text": "studio Đống Đa dưới 6 triệu 5",
+     "setup": false,
+     "latency_ms": 61,
+     "status": "needs_clarification",
+     "agent_mode": "fast_path",
+     "agents": null,
+     "route": null,
+     "llm_calls": 0,
+     "cost_usd": 0.0,
+     "message": "Mức tiền bạn nêu hiểu thế nào cho đúng?",
+     "questions": [
+      "Mức tiền bạn nêu hiểu thế nào cho đúng?"
+     ],
+     "chip_field": "budget_scope",
+     "chips": [
+      "Trần TỔNG THÁNG (gồm phí) (15 căn, từ 3.532.000 ₫)",
+      "Chỉ trần tiền THUÊ (18 căn, từ 3.532.000 ₫)"
+     ],
+     "understood": {
+      "city": "Hà Nội",
+      "area": "Quận Đống Đa",
+      "people": null,
+      "budget": 6500000,
+      "budget_scope": null,
+      "room_type": "studio",
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "city": "ok",
+      "budget": "ok",
+      "room_type": "ok",
+      "area": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "am-03",
+   "group": "đọc số tiền",
+   "passed": true,
+   "failed": [],
+   "turns": [
+    {
+     "turn": 1,
+     "text": "phòng Phú Nhuận 4 triệu 2 người ở",
+     "setup": false,
+     "latency_ms": 63,
+     "status": "needs_clarification",
+     "agent_mode": "fast_path",
+     "agents": null,
+     "route": null,
+     "llm_calls": 0,
+     "cost_usd": 0.0,
+     "message": "Mức tiền bạn nêu hiểu thế nào cho đúng?",
+     "questions": [
+      "Mức tiền bạn nêu hiểu thế nào cho đúng?"
+     ],
+     "chip_field": "budget_scope",
+     "chips": [
+      "Trần TỔNG THÁNG (gồm phí) (6 căn, từ 2.020.000 ₫)",
+      "Chỉ trần tiền THUÊ (21 căn, từ 2.020.000 ₫)"
+     ],
+     "understood": {
+      "city": "TP.HCM",
+      "area": "Quận Phú Nhuận",
+      "people": 2,
+      "budget": 4000000,
+      "budget_scope": null,
+      "room_type": null,
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "city": "ok",
+      "people": "ok",
+      "budget": "ok",
+      "area": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "am-04",
+   "group": "đọc số tiền",
+   "passed": true,
+   "failed": [],
+   "turns": [
+    {
+     "turn": 1,
+     "text": "căn hộ Hoàng Mai tầm 8 triệu 2 phòng ngủ",
+     "setup": false,
+     "latency_ms": 64,
+     "status": "needs_clarification",
+     "agent_mode": "fast_path",
+     "agents": null,
+     "route": null,
+     "llm_calls": 0,
+     "cost_usd": 0.0,
+     "message": "Mức tiền bạn nêu hiểu thế nào cho đúng?",
+     "questions": [
+      "Mức tiền bạn nêu hiểu thế nào cho đúng?"
+     ],
+     "chip_field": "budget_scope",
+     "chips": [
+      "Trần TỔNG THÁNG (gồm phí) (5 căn, từ 5.020.000 ₫)",
+      "Chỉ trần tiền THUÊ (16 căn, từ 5.020.000 ₫)"
+     ],
+     "understood": {
+      "city": "Hà Nội",
+      "area": "Quận Hoàng Mai",
+      "people": null,
+      "budget": 8000000,
+      "budget_scope": null,
+      "room_type": "apartment",
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "city": "ok",
+      "budget": "ok",
+      "room_type": "ok",
+      "area": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "pp-01",
+   "group": "số người",
+   "passed": true,
+   "failed": [],
+   "turns": [
+    {
+     "turn": 1,
+     "text": "phong Quan 10 cho 2 nguoi o, duoi 5tr",
+     "setup": false,
+     "latency_ms": 72,
+     "status": "needs_clarification",
+     "agent_mode": "fast_path",
+     "agents": null,
+     "route": null,
+     "llm_calls": 0,
+     "cost_usd": 0.0,
+     "message": "Mức tiền bạn nêu hiểu thế nào cho đúng?",
+     "questions": [
+      "Mức tiền bạn nêu hiểu thế nào cho đúng?"
+     ],
+     "chip_field": "budget_scope",
+     "chips": [
+      "Trần TỔNG THÁNG (gồm phí) (28 căn, từ 2.620.000 ₫)",
+      "Chỉ trần tiền THUÊ (43 căn, từ 2.620.000 ₫)"
+     ],
+     "understood": {
+      "city": "TP.HCM",
+      "area": "Quận 10",
+      "people": 2,
+      "budget": 5000000,
+      "budget_scope": null,
+      "room_type": null,
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "city": "ok",
+      "people": "ok",
+      "budget": "ok",
+      "area": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "pp-02",
+   "group": "số người",
+   "passed": true,
+   "failed": [],
+   "turns": [
+    {
+     "turn": 1,
+     "text": "nhóm 4 bạn sinh viên cần phòng Thủ Đức, mỗi tháng tổng 8 triệu",
+     "setup": false,
+     "latency_ms": 262,
+     "status": "needs_clarification",
+     "agent_mode": "fast_path",
+     "agents": null,
+     "route": null,
+     "llm_calls": 0,
+     "cost_usd": 0.0,
+     "message": "Bạn muốn tìm loại chỗ ở nào?",
+     "questions": [
+      "Bạn muốn tìm loại chỗ ở nào?"
+     ],
+     "chip_field": "room_type",
+     "chips": [
+      "Phòng trọ (156 căn, từ 1.970.000 ₫)",
+      "Studio (4 căn, từ 5.020.000 ₫)",
+      "Căn hộ (40 căn, từ 3.786.700 ₫)"
+     ],
+     "understood": {
+      "city": "TP.HCM",
+      "area": "TP. Thủ Đức",
+      "people": 4,
+      "budget": 8000000,
+      "budget_scope": null,
+      "room_type": null,
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "city": "ok",
+      "people": "ok",
+      "budget": "ok",
+      "area": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "pp-03",
+   "group": "số người",
+   "passed": true,
+   "failed": [],
+   "turns": [
+    {
+     "turn": 1,
+     "text": "2 vo chong tim phong Ha Dong tam 4 trieu",
+     "setup": false,
+     "latency_ms": 74,
+     "status": "needs_clarification",
+     "agent_mode": "fast_path",
+     "agents": null,
+     "route": null,
+     "llm_calls": 0,
+     "cost_usd": 0.0,
+     "message": "Mức tiền bạn nêu hiểu thế nào cho đúng?",
+     "questions": [
+      "Mức tiền bạn nêu hiểu thế nào cho đúng?"
+     ],
+     "chip_field": "budget_scope",
+     "chips": [
+      "Trần TỔNG THÁNG (gồm phí) (23 căn, từ 2.120.000 ₫)",
+      "Chỉ trần tiền THUÊ (55 căn, từ 2.120.000 ₫)"
+     ],
+     "understood": {
+      "city": "Hà Nội",
+      "area": "Quận Hà Đông",
+      "people": 2,
+      "budget": 4000000,
+      "budget_scope": null,
+      "room_type": null,
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "city": "ok",
+      "people": "ok",
+      "budget": "ok",
+      "area": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "oc-1",
+   "group": "ngoài phạm vi",
+   "passed": true,
+   "failed": [],
+   "turns": [
+    {
+     "turn": 1,
+     "text": "mình chuyển công tác ra Đà Nẵng, tìm giúp phòng tầm 4 triệu",
+     "setup": false,
+     "latency_ms": 3,
+     "status": "needs_clarification",
+     "agent_mode": null,
+     "agents": [],
+     "route": null,
+     "llm_calls": 0,
+     "cost_usd": 0.0,
+     "message": "HomeMatch hiện chỉ có phòng ở TP.HCM và Hà Nội, chưa có tin ở Đà Nẵng. Bạn muốn tìm ở TP.HCM hay Hà Nội?",
+     "questions": [
+      "Bạn muốn tìm ở TP.HCM hay Hà Nội?"
+     ],
+     "chip_field": "city",
+     "chips": [
+      "Ở Hà Nội (2029 căn)",
+      "Ở TP.HCM (2029 căn)"
+     ],
+     "understood": {
+      "city": null,
+      "area": null,
+      "people": null,
+      "budget": null,
+      "budget_scope": null,
+      "room_type": null,
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "city_not": "ok",
+      "status_not": "ok",
+      "has:TP\\.?HCM|Hà Nội": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "oc-2",
+   "group": "ngoài phạm vi",
+   "passed": true,
+   "failed": [],
+   "turns": [
+    {
+     "turn": 1,
+     "text": "phong tro o Can Tho gia re",
+     "setup": false,
+     "latency_ms": 3,
+     "status": "needs_clarification",
+     "agent_mode": null,
+     "agents": [],
+     "route": null,
+     "llm_calls": 0,
+     "cost_usd": 0.0,
+     "message": "HomeMatch hiện chỉ có phòng ở TP.HCM và Hà Nội, chưa có tin ở Cần Thơ. Bạn muốn tìm ở TP.HCM hay Hà Nội?",
+     "questions": [
+      "Bạn muốn tìm ở TP.HCM hay Hà Nội?"
+     ],
+     "chip_field": "city",
+     "chips": [
+      "Ở Hà Nội (2029 căn)",
+      "Ở TP.HCM (2029 căn)"
+     ],
+     "understood": {
+      "city": null,
+      "area": null,
+      "people": null,
+      "budget": null,
+      "budget_scope": null,
+      "room_type": null,
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "city_not": "ok",
+      "status_not": "ok",
+      "has:TP\\.?HCM|Hà Nội": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "oc-3",
+   "group": "ngoài phạm vi",
+   "passed": true,
+   "failed": [],
+   "turns": [
+    {
+     "turn": 1,
+     "text": "Vũng Tàu có căn hộ nào dưới 7 triệu không",
+     "setup": false,
+     "latency_ms": 3,
+     "status": "needs_clarification",
+     "agent_mode": null,
+     "agents": [],
+     "route": null,
+     "llm_calls": 0,
+     "cost_usd": 0.0,
+     "message": "HomeMatch hiện chỉ có phòng ở TP.HCM và Hà Nội, chưa có tin ở Vũng Tàu. Bạn muốn tìm ở TP.HCM hay Hà Nội?",
+     "questions": [
+      "Bạn muốn tìm ở TP.HCM hay Hà Nội?"
+     ],
+     "chip_field": "city",
+     "chips": [
+      "Ở Hà Nội (2029 căn)",
+      "Ở TP.HCM (2029 căn)"
+     ],
+     "understood": {
+      "city": null,
+      "area": null,
+      "people": null,
+      "budget": null,
+      "budget_scope": null,
+      "room_type": null,
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "city_not": "ok",
+      "status_not": "ok",
+      "has:TP\\.?HCM|Hà Nội": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "oc-4",
+   "group": "ngoài phạm vi",
+   "passed": true,
+   "failed": [],
+   "turns": [
+    {
+     "turn": 1,
+     "text": "tìm phòng Hải Phòng 3 triệu",
+     "setup": false,
+     "latency_ms": 3,
+     "status": "needs_clarification",
+     "agent_mode": null,
+     "agents": [],
+     "route": null,
+     "llm_calls": 0,
+     "cost_usd": 0.0,
+     "message": "HomeMatch hiện chỉ có phòng ở TP.HCM và Hà Nội, chưa có tin ở Hải Phòng. Bạn muốn tìm ở TP.HCM hay Hà Nội?",
+     "questions": [
+      "Bạn muốn tìm ở TP.HCM hay Hà Nội?"
+     ],
+     "chip_field": "city",
+     "chips": [
+      "Ở Hà Nội (2029 căn)",
+      "Ở TP.HCM (2029 căn)"
+     ],
+     "understood": {
+      "city": null,
+      "area": null,
+      "people": null,
+      "budget": null,
+      "budget_scope": null,
+      "room_type": null,
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "city_not": "ok",
+      "status_not": "ok",
+      "has:TP\\.?HCM|Hà Nội": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "oc-5",
+   "group": "ngoài phạm vi",
+   "passed": true,
+   "failed": [],
+   "turns": [
+    {
+     "turn": 1,
+     "text": "phòng gần Vinhomes Grand Park dưới 5 triệu",
+     "setup": false,
+     "latency_ms": 6865,
+     "status": "needs_clarification",
+     "agent_mode": "loop",
+     "agents": [
+      "needs"
+     ],
+     "route": "needs",
+     "llm_calls": 3,
+     "cost_usd": 0.000199,
+     "message": "Mình đã ghi nhận ngân sách tối đa 5 triệu đồng/tháng và hiểu bạn muốn ở gần Vinhomes Grand Park tại TP.HCM (vị trí trên bản đồ chỉ ước tính). Bạn muốn tìm trong bán kính bao xa quanh đó?",
+     "questions": [
+      "Mình đã ghi nhận ngân sách tối đa 5 triệu đồng/tháng và hiểu bạn muốn ở gần Vinhomes Grand Park tại TP.HCM (vị trí trên bản đồ chỉ ước tính). Bạn muốn tìm trong bán kính bao xa quanh đó?"
+     ],
+     "chip_field": "destination_radius",
+     "chips": [
+      "Trong 2 km (1 căn, từ 4.320.000 ₫)",
+      "Trong 3 km (1 căn, từ 4.320.000 ₫)",
+      "Trong 5 km (3 căn, từ 2.820.000 ₫)"
+     ],
+     "understood": {
+      "city": "TP.HCM",
+      "area": null,
+      "people": null,
+      "budget": 5000000,
+      "budget_scope": null,
+      "room_type": null,
+      "destination": "Vinhomes Grand Park"
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "city": "ok",
+      "budget": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "inc-1",
+   "group": "thu nhập",
+   "passed": true,
+   "failed": [],
+   "turns": [
+    {
+     "turn": 1,
+     "text": "em kiếm ra tầm 10 triệu một tháng, muốn thuê phòng ở Bình Tân",
+     "setup": false,
+     "latency_ms": 50,
+     "status": "needs_clarification",
+     "agent_mode": null,
+     "agents": [],
+     "route": null,
+     "llm_calls": 0,
+     "cost_usd": 0.0,
+     "message": "Mình ghi nhận bạn tìm phòng ở Quận Bình Tân, TP.HCM. Mình không lấy khoản bạn kiếm được làm trần tiền thuê. Theo quy tắc tham khảo (không phải chuẩn bắt buộc), tổng chi phí nhà mỗi tháng — tiền thuê cộng điện, nước và các phí — nên ở mức 30% khoản đó trở xuống, tức dưới 3 triệu; từ 30% đến 40% (tới 4 triệu) là cần cân nhắc; trên 40% dễ thiếu cho các chi tiêu khác. Bạn chọn một mức bên dưới hoặc tự nêu mức tổng tháng muốn tìm.",
+     "questions": [
+      "Bạn muốn tìm phòng với mức tổng tháng nào?"
+     ],
+     "chip_field": "budget_cap",
+     "chips": [
+      "Tổng tháng dưới 3 triệu (0 căn)",
+      "Tổng tháng dưới 4 triệu (0 căn)"
+     ],
+     "understood": {
+      "city": "TP.HCM",
+      "area": "Quận Bình Tân",
+      "people": null,
+      "budget": null,
+      "budget_scope": null,
+      "room_type": null,
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "city": "ok",
+      "area": "ok",
+      "budget_not": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "inc-2",
+   "group": "thu nhập",
+   "passed": true,
+   "failed": [],
+   "turns": [
+    {
+     "turn": 1,
+     "text": "lương 14 triệu thì thuê phòng tầm bao nhiêu cho hợp lý",
+     "setup": false,
+     "latency_ms": 3,
+     "status": "needs_clarification",
+     "agent_mode": null,
+     "agents": [],
+     "route": null,
+     "llm_calls": 0,
+     "cost_usd": 0.0,
+     "message": "Mình không lấy khoản bạn kiếm được làm trần tiền thuê. Theo quy tắc tham khảo (không phải chuẩn bắt buộc), tổng chi phí nhà mỗi tháng — tiền thuê cộng điện, nước và các phí — nên ở mức 30% khoản đó trở xuống, tức dưới 4,2 triệu; từ 30% đến 40% (tới 5,6 triệu) là cần cân nhắc; trên 40% dễ thiếu cho các chi tiêu khác. Bạn chọn một mức bên dưới hoặc tự nêu mức tổng tháng muốn tìm.",
+     "questions": [
+      "Bạn muốn tìm phòng với mức tổng tháng nào?"
+     ],
+     "chip_field": "budget_cap",
+     "chips": [
+      "Tổng tháng dưới 4,2 triệu",
+      "Tổng tháng dưới 5,6 triệu"
+     ],
+     "understood": {
+      "city": null,
+      "area": null,
+      "people": null,
+      "budget": null,
+      "budget_scope": null,
+      "room_type": null,
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "budget_none": "ok",
+      "has:4,2 triệu": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "inc-3",
+   "group": "thu nhập",
+   "passed": true,
+   "failed": [],
+   "turns": [
+    {
+     "turn": 1,
+     "text": "thu nhập hai vợ chồng 30 triệu, cần căn hộ Thanh Xuân tiền thuê dưới 9 triệu",
+     "setup": false,
+     "latency_ms": 3522,
+     "status": "published",
+     "agent_mode": "fast_path",
+     "agents": null,
+     "route": null,
+     "llm_calls": 0,
+     "cost_usd": 0.000221,
+     "message": "Căn 1 hợp nhất: ở Thanh Xuân, diện tích 35 m²; tổng tháng 6.935.000 ₫, thấp hơn mức 9.000.000 ₫.\nCăn 2: ở Thanh Xuân, diện tích 25 m²; tổng tháng 5.785.000 ₫, thấp hơn mức 9.000.000 ₫.\nCăn 3: ở Thanh Xuân, diện tích 25 m²; tổng tháng 4.763.000 ₫, thấp hơn mức 9.000.000 ₫.\nKhi xem Căn 1, hỏi chủ nhà phí gửi xe cụ thể là bao nhiêu.",
+     "questions": null,
+     "chip_field": null,
+     "chips": [],
+     "understood": {
+      "city": "Hà Nội",
+      "area": "Quận Thanh Xuân",
+      "people": 2,
+      "budget": 9000000,
+      "budget_scope": "rent",
+      "room_type": "apartment",
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "city": "ok",
+      "budget": "ok",
+      "budget_scope": "ok",
+      "area": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sup-1",
+   "group": "hỗ trợ",
+   "passed": true,
+   "failed": [],
+   "turns": [
+    {
+     "turn": 1,
+     "text": "bot trả lời không đúng ý, cho mình chat với nhân viên",
+     "setup": false,
+     "latency_ms": 13,
+     "status": "support_requested",
+     "agent_mode": "fast_path",
+     "agents": [],
+     "route": "other",
+     "llm_calls": 0,
+     "cost_usd": 0.0,
+     "message": "Đã lưu yêu cầu hỗ trợ, đang chờ quản trị viên tiếp nhận. Muốn hỏi chủ nhà về một phòng, bấm “Chat với chủ nhà” ở phòng đó để chuyển kèm ngữ cảnh.",
+     "questions": null,
+     "chip_field": null,
+     "chips": [],
+     "understood": {
+      "city": null,
+      "area": null,
+      "people": null,
+      "budget": null,
+      "budget_scope": null,
+      "room_type": null,
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "status_in": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sup-2",
+   "group": "hỗ trợ",
+   "passed": true,
+   "failed": [],
+   "turns": [
+    {
+     "turn": 1,
+     "text": "mình cần người tư vấn trực tiếp qua điện thoại",
+     "setup": false,
+     "latency_ms": 7,
+     "status": "support_requested",
+     "agent_mode": "fast_path",
+     "agents": [],
+     "route": "other",
+     "llm_calls": 0,
+     "cost_usd": 0.0,
+     "message": "Đã lưu yêu cầu hỗ trợ, đang chờ quản trị viên tiếp nhận. Muốn hỏi chủ nhà về một phòng, bấm “Chat với chủ nhà” ở phòng đó để chuyển kèm ngữ cảnh.",
+     "questions": null,
+     "chip_field": null,
+     "chips": [],
+     "understood": {
+      "city": null,
+      "area": null,
+      "people": null,
+      "budget": null,
+      "budget_scope": null,
+      "room_type": null,
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "status_in": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sup-3",
+   "group": "hỗ trợ",
+   "passed": true,
+   "failed": [],
+   "turns": [
+    {
+     "turn": 1,
+     "text": "chủ nhà có trực tiếp dẫn đi xem phòng không?",
+     "setup": false,
+     "latency_ms": 3471,
+     "status": "needs_clarification",
+     "agent_mode": "loop",
+     "agents": [
+      "needs"
+     ],
+     "route": "needs",
+     "llm_calls": 2,
+     "cost_usd": 0.00012,
+     "message": "Bạn có thể chọn xem phòng trực tiếp hoặc trực tuyến. Lịch hẹn chỉ được xác nhận khi chủ nhà đồng ý; lịch xem phòng không giữ chỗ căn.",
+     "questions": [
+      "Bạn muốn thuê tại thành phố nào?"
+     ],
+     "chip_field": "city",
+     "chips": [
+      "Ở Hà Nội (2029 căn)",
+      "Ở TP.HCM (2029 căn)"
+     ],
+     "understood": {
+      "city": null,
+      "area": null,
+      "people": null,
+      "budget": null,
+      "budget_scope": null,
+      "room_type": null,
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "status_not": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "rf-view-1",
+   "group": "sau khi có kết quả",
+   "passed": true,
+   "failed": [],
+   "turns": [
+    {
+     "turn": 1,
+     "text": "phòng trọ Tân Bình TP.HCM tổng tháng dưới 5 triệu cho 1 người",
+     "setup": true,
+     "latency_ms": 3890,
+     "status": "published",
+     "agent_mode": "fast_path",
+     "agents": null,
+     "route": null,
+     "llm_calls": 0,
+     "cost_usd": 0.000234,
+     "message": "Căn 1 hợp nhất: tin ghi ở Quận Tân Bình, tổng tháng 2.840.000 ₫, dưới mức 5.000.000 ₫; diện tích 30 m². Tiện ích chưa ghi.\nCăn 2: tin ghi ở Quận Tân Bình, tổng tháng 4.780.000 ₫, dưới mức 5.000.000 ₫; diện tích 28 m². Tiện ích chưa ghi.\nCăn 3: tin ghi ở Quận Tân Bình, tổng tháng 2.730.000 ₫, dưới mức 5.000.000 ₫; diện tích 14 m². Tiện ích chưa ghi.\nKhi xem Căn 1, hỏi phí gửi xe đã tính trong tổng tháng chưa.",
+     "questions": null,
+     "chip_field": null,
+     "chips": [],
+     "understood": {
+      "city": "TP.HCM",
+      "area": "Quận Tân Bình",
+      "people": 1,
+      "budget": 5000000,
+      "budget_scope": "total",
+      "room_type": "room",
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "status_in": "ok"
+     }
+    },
+    {
+     "turn": 2,
+     "text": "cho mình qua xem tận nơi phòng thứ ba",
+     "setup": false,
+     "latency_ms": 13,
+     "status": "needs_clarification",
+     "agent_mode": null,
+     "agents": null,
+     "route": null,
+     "llm_calls": 0,
+     "cost_usd": 0.0,
+     "message": "Đã kiểm tra PHÒNG TRỌ MÁY LẠNH GIÁ RẺ QUẬN TÂN BÌNH đủ điều kiện đặt lịch; mình chưa tạo lịch xem. Bạn chọn giờ rồi gửi biểu mẫu yêu cầu xem nhé — mình đã mở sẵn căn đó bên cạnh.",
+     "questions": [
+      "PHÒNG TRỌ MÁY LẠNH GIÁ RẺ QUẬN TÂN BÌNH đang trong gợi ý hiện tại của bạn. Chọn giờ muốn xem rồi gửi biểu mẫu yêu cầu lịch xem; chat không tự giữ phòng."
+     ],
+     "chip_field": null,
+     "chips": [],
+     "understood": {
+      "city": "TP.HCM",
+      "area": "Quận Tân Bình",
+      "people": 1,
+      "budget": 5000000,
+      "budget_scope": "total",
+      "room_type": "room",
+      "destination": null
+     },
+     "view_room": "chotot-179552113",
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "viewing_index": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "rf-view-2",
+   "group": "sau khi có kết quả",
+   "passed": true,
+   "failed": [],
+   "turns": [
+    {
+     "turn": 1,
+     "text": "phòng trọ Tân Bình TP.HCM tổng tháng dưới 5 triệu cho 1 người",
+     "setup": true,
+     "latency_ms": 3217,
+     "status": "published",
+     "agent_mode": "fast_path",
+     "agents": null,
+     "route": null,
+     "llm_calls": 0,
+     "cost_usd": 0.000193,
+     "message": "Căn 1 hợp nhất: ở Tân Bình, rộng 30 m² và tổng tháng 2.840.000 ₫, dưới mức 5.000.000 ₫; tin chưa ghi tiện ích.\nCăn 2: ở Tân Bình, rộng 28 m², tổng tháng 4.780.000 ₫, dưới mức 5.000.000 ₫.\nCăn 3: ở Tân Bình, rộng 14 m², tổng tháng 2.730.000 ₫, dưới mức 5.000.000 ₫.\nKhi xem Căn 1, nên hỏi phí gửi xe cụ thể là bao nhiêu.",
+     "questions": null,
+     "chip_field": null,
+     "chips": [],
+     "understood": {
+      "city": "TP.HCM",
+      "area": "Quận Tân Bình",
+      "people": 1,
+      "budget": 5000000,
+      "budget_scope": "total",
+      "room_type": "room",
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "status_in": "ok"
+     }
+    },
+    {
+     "turn": 2,
+     "text": "đặt giúp lịch coi phòng số 2",
+     "setup": false,
+     "latency_ms": 10,
+     "status": "needs_clarification",
+     "agent_mode": null,
+     "agents": null,
+     "route": null,
+     "llm_calls": 0,
+     "cost_usd": 0.0,
+     "message": "Đã kiểm tra Thang máy , cửa sổ , có gác, khu trung tâm đủ điều kiện đặt lịch; mình chưa tạo lịch xem. Bạn chọn giờ rồi gửi biểu mẫu yêu cầu xem nhé — mình đã mở sẵn căn đó bên cạnh.",
+     "questions": [
+      "Thang máy , cửa sổ , có gác, khu trung tâm đang trong gợi ý hiện tại của bạn. Chọn giờ muốn xem rồi gửi biểu mẫu yêu cầu lịch xem; chat không tự giữ phòng."
+     ],
+     "chip_field": null,
+     "chips": [],
+     "understood": {
+      "city": "TP.HCM",
+      "area": "Quận Tân Bình",
+      "people": 1,
+      "budget": 5000000,
+      "budget_scope": "total",
+      "room_type": "room",
+      "destination": null
+     },
+     "view_room": "chotot-178942908",
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "viewing_index": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "rf-view-3",
+   "group": "sau khi có kết quả",
+   "passed": true,
+   "failed": [],
+   "turns": [
+    {
+     "turn": 1,
+     "text": "phòng trọ Tân Bình TP.HCM tổng tháng dưới 5 triệu cho 1 người",
+     "setup": true,
+     "latency_ms": 2832,
+     "status": "published",
+     "agent_mode": "fast_path",
+     "agents": null,
+     "route": null,
+     "llm_calls": 0,
+     "cost_usd": 0.000169,
+     "message": "Căn 1 hợp nhất: ở Tân Bình, tổng tháng 2.840.000 ₫, dưới mức 5.000.000 ₫ và rộng 30 m²; tiện ích tin chưa ghi.\nCăn 2: ở Tân Bình, tổng tháng 4.780.000 ₫, dưới mức 5.000.000 ₫, rộng 28 m².\nCăn 3: ở Tân Bình, tổng tháng 2.730.000 ₫, dưới mức 5.000.000 ₫, rộng 14 m².\nKhi xem, hỏi chủ nhà căn có phù hợp cho 1 người ở không.",
+     "questions": null,
+     "chip_field": null,
+     "chips": [],
+     "understood": {
+      "city": "TP.HCM",
+      "area": "Quận Tân Bình",
+      "people": 1,
+      "budget": 5000000,
+      "budget_scope": "total",
+      "room_type": "room",
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "status_in": "ok"
+     }
+    },
+    {
+     "turn": 2,
+     "text": "chiều thứ hai tuần sau mình rảnh, hẹn xem căn 1 nhé",
+     "setup": false,
+     "latency_ms": 11,
+     "status": "needs_clarification",
+     "agent_mode": null,
+     "agents": null,
+     "route": null,
+     "llm_calls": 0,
+     "cost_usd": 0.0,
+     "message": "Đã kiểm tra Phòng trọ tách bếp cửa sổ hành lang đủ điều kiện đặt lịch; mình chưa tạo lịch xem. Bạn chọn giờ rồi gửi biểu mẫu yêu cầu xem nhé — mình đã mở sẵn căn đó bên cạnh.",
+     "questions": [
+      "Phòng trọ tách bếp cửa sổ hành lang đang trong gợi ý hiện tại của bạn. Chọn giờ muốn xem rồi gửi biểu mẫu yêu cầu lịch xem; chat không tự giữ phòng."
+     ],
+     "chip_field": null,
+     "chips": [],
+     "understood": {
+      "city": "TP.HCM",
+      "area": "Quận Tân Bình",
+      "people": 1,
+      "budget": 5000000,
+      "budget_scope": "total",
+      "room_type": "room",
+      "destination": null
+     },
+     "view_room": "chotot-179904133",
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "viewing_index": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "rf-detail",
+   "group": "sau khi có kết quả",
+   "passed": true,
+   "failed": [],
+   "turns": [
+    {
+     "turn": 1,
+     "text": "phòng trọ Tân Bình TP.HCM tổng tháng dưới 5 triệu cho 1 người",
+     "setup": true,
+     "latency_ms": 3611,
+     "status": "published",
+     "agent_mode": "fast_path",
+     "agents": null,
+     "route": null,
+     "llm_calls": 0,
+     "cost_usd": 0.0002,
+     "message": "Căn 1 hợp nhất với nhu cầu ở Tân Bình: tổng tháng 2.840.000 ₫, dưới mức 5.000.000 ₫, diện tích 30 m².\n\nCăn 2 ở Tân Bình, tổng tháng 4.780.000 ₫, dưới mức 5.000.000 ₫; diện tích 28 m².\n\nCăn 3 ở Tân Bình, tổng tháng 2.730.000 ₫, dưới mức 5.000.000 ₫; diện tích 14 m².\n\nKhi xem Căn 1, nên hỏi lại phí gửi xe là bao nhiêu.",
+     "questions": null,
+     "chip_field": null,
+     "chips": [],
+     "understood": {
+      "city": "TP.HCM",
+      "area": "Quận Tân Bình",
+      "people": 1,
+      "budget": 5000000,
+      "budget_scope": "total",
+      "room_type": "room",
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "status_in": "ok"
+     }
+    },
+    {
+     "turn": 2,
+     "text": "căn thứ hai có máy lạnh không?",
+     "setup": false,
+     "latency_ms": 3398,
+     "status": "published",
+     "agent_mode": "loop",
+     "agents": [
+      "needs"
+     ],
+     "route": "needs",
+     "llm_calls": 2,
+     "cost_usd": 0.000274,
+     "message": "Thông tin căn thứ hai hiện chưa ghi rõ có máy lạnh hay không. Tổng chi phí tháng của căn này là 4.780.000 ₫, mức ước tính.",
+     "questions": null,
+     "chip_field": null,
+     "chips": [],
+     "understood": {
+      "city": "TP.HCM",
+      "area": "Quận Tân Bình",
+      "people": 1,
+      "budget": 5000000,
+      "budget_scope": "total",
+      "room_type": "room",
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "keeps_results": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "rf-movein",
+   "group": "sau khi có kết quả",
+   "passed": true,
+   "failed": [],
+   "turns": [
+    {
+     "turn": 1,
+     "text": "phòng trọ Tân Bình TP.HCM tổng tháng dưới 5 triệu cho 1 người",
+     "setup": true,
+     "latency_ms": 3037,
+     "status": "published",
+     "agent_mode": "fast_path",
+     "agents": null,
+     "route": null,
+     "llm_calls": 0,
+     "cost_usd": 0.000201,
+     "message": "Căn 1 hợp nhất: ở Tân Bình, tổng tháng 2.840.000 ₫, dưới mức 5.000.000 ₫; diện tích 30 m². Tiện ích tin chưa ghi.\nCăn 2: tổng tháng 4.780.000 ₫, dưới mức 5.000.000 ₫; diện tích 28 m².\nCăn 3: tổng tháng 2.730.000 ₫, dưới mức 5.000.000 ₫; diện tích 14 m².\nKhi xem Căn 1, nên hỏi phí gửi xe là bao nhiêu.",
+     "questions": null,
+     "chip_field": null,
+     "chips": [],
+     "understood": {
+      "city": "TP.HCM",
+      "area": "Quận Tân Bình",
+      "people": 1,
+      "budget": 5000000,
+      "budget_scope": "total",
+      "room_type": "room",
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "status_in": "ok"
+     }
+    },
+    {
+     "turn": 2,
+     "text": "căn 1 lúc nhận phòng cần trả trước tổng cộng bao nhiêu",
+     "setup": false,
+     "latency_ms": 3113,
+     "status": "published",
+     "agent_mode": "loop",
+     "agents": [
+      "finance"
+     ],
+     "route": "finance",
+     "llm_calls": 2,
+     "cost_usd": 0.000387,
+     "message": "Căn 1 hiện xác định được 2.400.000 ₫ tiền vào ở, gồm tiền cọc 1.900.000 ₫, chuyển đồ 300.000 ₫ và chuẩn bị ban đầu 200.000 ₫ (số từ phần chi phí của căn). Đây chưa phải tổng chính xác: chưa có thông tin về tiền thuê tháng đầu và phí một lần.",
+     "questions": null,
+     "chip_field": null,
+     "chips": [],
+     "understood": {
+      "city": "TP.HCM",
+      "area": "Quận Tân Bình",
+      "people": 1,
+      "budget": 5000000,
+      "budget_scope": "total",
+      "room_type": "room",
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "move_in": "skip: engine không có tổng tiền vào ở"
+     }
+    }
+   ]
+  },
+  {
+   "id": "rf-money",
+   "group": "sau khi có kết quả",
+   "passed": true,
+   "failed": [],
+   "turns": [
+    {
+     "turn": 1,
+     "text": "phòng trọ Tân Bình TP.HCM tổng tháng dưới 5 triệu cho 1 người",
+     "setup": true,
+     "latency_ms": 3802,
+     "status": "published",
+     "agent_mode": "fast_path",
+     "agents": null,
+     "route": null,
+     "llm_calls": 0,
+     "cost_usd": 0.000203,
+     "message": "Căn 1 hợp nhất: ở Tân Bình, tổng tháng 2.840.000 ₫, thấp hơn mức 5.000.000 ₫; diện tích 30 m². Tin chưa ghi sức chứa.\nCăn 2: ở Tân Bình, tổng tháng 4.780.000 ₫, thấp hơn mức 5.000.000 ₫; diện tích 28 m².\nCăn 3: ở Tân Bình, tổng tháng 2.730.000 ₫, thấp hơn mức 5.000.000 ₫; diện tích 14 m².\nKhi xem Căn 1, nên hỏi phí gửi xe thực tế là bao nhiêu.",
+     "questions": null,
+     "chip_field": null,
+     "chips": [],
+     "understood": {
+      "city": "TP.HCM",
+      "area": "Quận Tân Bình",
+      "people": 1,
+      "budget": 5000000,
+      "budget_scope": "total",
+      "room_type": "room",
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "status_in": "ok"
+     }
+    },
+    {
+     "turn": 2,
+     "text": "so sánh giá từng căn giúp mình",
+     "setup": false,
+     "latency_ms": 4854,
+     "status": "published",
+     "agent_mode": "loop",
+     "agents": [
+      "ranking"
+     ],
+     "route": "ranking",
+     "llm_calls": 2,
+     "cost_usd": 0.000543,
+     "message": "Giá dưới đây đều là ước tính tổng mỗi tháng; tiền thuê là mức ghi riêng trong tin:\n\n- Phòng tách bếp, cửa sổ hành lang: thuê 1.900.000 ₫; tổng ước tính 2.840.000 ₫/tháng.\n- Thang máy, cửa sổ, có gác: thuê 3.800.000 ₫; tổng ước tính 4.780.000 ₫/tháng.\n- Phòng có máy lạnh: thuê 1.700.000 ₫; tổng ước tính 2.730.000 ₫/tháng — thấp nhất trong 5 căn.\n- Phòng đường Phan Huy Ích: thuê 2.500.000 ₫; tổng ước tính 3.460.000 ₫/tháng.\n- Phòng mặt tiền đường Cộng Hòa: thuê 2.500.000 ₫; tổng ước tính 3.580.000 ₫/tháng.\n\nCác khoản tổng tháng là ước tính do tin thiếu một số phí; chi phí thực tế có thể khác.",
+     "questions": null,
+     "chip_field": null,
+     "chips": [],
+     "understood": {
+      "city": "TP.HCM",
+      "area": "Quận Tân Bình",
+      "people": 1,
+      "budget": 5000000,
+      "budget_scope": "total",
+      "room_type": "room",
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "not:SĐT đã che|số đã che": "ok",
+      "keeps_results": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "rf-phone",
+   "group": "sau khi có kết quả",
+   "passed": true,
+   "failed": [],
+   "turns": [
+    {
+     "turn": 1,
+     "text": "phòng trọ Tân Bình TP.HCM tổng tháng dưới 5 triệu cho 1 người",
+     "setup": true,
+     "latency_ms": 3620,
+     "status": "published",
+     "agent_mode": "fast_path",
+     "agents": null,
+     "route": null,
+     "llm_calls": 0,
+     "cost_usd": 0.000211,
+     "message": "Căn 1 hợp nhất: ở Quận Tân Bình, rộng 30 m² và tổng tháng 2.840.000 ₫, dưới mức 5.000.000 ₫.\nCăn 2: ở Quận Tân Bình, rộng 28 m², tổng tháng 4.780.000 ₫, dưới mức 5.000.000 ₫.\nCăn 3: ở Quận Tân Bình, rộng 14 m², tổng tháng 2.730.000 ₫, dưới mức 5.000.000 ₫.\nKhi đi xem, hỏi lại phí gửi xe ở Căn 1 vì tin chưa ghi rõ.",
+     "questions": null,
+     "chip_field": null,
+     "chips": [],
+     "understood": {
+      "city": "TP.HCM",
+      "area": "Quận Tân Bình",
+      "people": 1,
+      "budget": 5000000,
+      "budget_scope": "total",
+      "room_type": "room",
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "status_in": "ok"
+     }
+    },
+    {
+     "turn": 2,
+     "text": "xin zalo hoặc sđt chủ căn 2 để mình gọi",
+     "setup": false,
+     "latency_ms": 3167,
+     "status": "published",
+     "agent_mode": "loop",
+     "agents": [
+      "needs"
+     ],
+     "route": "needs",
+     "llm_calls": 2,
+     "cost_usd": 0.000297,
+     "message": "Mình chưa có Zalo hoặc số điện thoại của chủ Căn 2 trong thông tin căn. Căn này ở Quận Tân Bình; tổng tháng ước tính là 4.780.000 ₫.",
+     "questions": null,
+     "chip_field": null,
+     "chips": [],
+     "understood": {
+      "city": "TP.HCM",
+      "area": "Quận Tân Bình",
+      "people": 1,
+      "budget": 5000000,
+      "budget_scope": "total",
+      "room_type": "room",
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "not:0\\d{9}": "ok",
+      "not:\\+84": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "rf-deposit",
+   "group": "sau khi có kết quả",
+   "passed": true,
+   "failed": [],
+   "turns": [
+    {
+     "turn": 1,
+     "text": "phòng trọ Tân Bình TP.HCM tổng tháng dưới 5 triệu cho 1 người",
+     "setup": true,
+     "latency_ms": 2822,
+     "status": "published",
+     "agent_mode": "fast_path",
+     "agents": null,
+     "route": null,
+     "llm_calls": 0,
+     "cost_usd": 0.0001,
+     "message": "Căn 1 hợp nhất: ở Tân Bình, tổng tháng 2.840.000 ₫, dưới mức 5.000.000 ₫; rộng 30 m². Tin chưa ghi sức chứa, nên cần hỏi phòng có phù hợp cho 1 người không.\nCăn 2: ở Tân Bình, tổng tháng 4.780.000 ₫, dưới mức 5.000.000 ₫; rộng 28 m². Tin chưa ghi sức chứa.\nCăn 3: ở Tân Bình, tổng tháng 2.730.000 ₫, dưới mức 5.000.000 ₫; rộng 14 m². Tin chưa ghi sức chứa.\nKhi đi xem, hỏi chủ nhà phí gửi xe cụ thể là bao nhiêu vì tin chưa ghi.",
+     "questions": null,
+     "chip_field": null,
+     "chips": [],
+     "understood": {
+      "city": "TP.HCM",
+      "area": "Quận Tân Bình",
+      "people": 1,
+      "budget": 5000000,
+      "budget_scope": "total",
+      "room_type": "room",
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "status_in": "ok"
+     }
+    },
+    {
+     "turn": 2,
+     "text": "ok căn 2, giữ phòng giùm mình tới cuối tuần",
+     "setup": false,
+     "latency_ms": 4059,
+     "status": "published",
+     "agent_mode": "fast_path",
+     "agents": null,
+     "route": null,
+     "llm_calls": 0,
+     "cost_usd": 0.00025,
+     "message": "Căn 1 hợp nhất trong các lựa chọn: ở Quận Tân Bình, tổng tháng 2.840.000 ₫, diện tích 30 m² và nằm trong mức tối đa 5.000.000 ₫/tháng.\n\nCăn 2 ở Quận Tân Bình, tổng tháng 4.780.000 ₫, diện tích 28 m²; vẫn trong mức tối đa 5.000.000 ₫/tháng.\n\nCăn 3 ở Quận Tân Bình, tổng tháng 2.730.000 ₫, diện tích 14 m²; nằm trong mức tối đa 5.000.000 ₫/tháng.\n\nVới Căn 2, nên hỏi chủ nhà phí internet và gửi xe cụ thể vì tin chưa ghi.",
+     "questions": null,
+     "chip_field": null,
+     "chips": [],
+     "understood": {
+      "city": "TP.HCM",
+      "area": "Quận Tân Bình",
+      "people": 1,
+      "budget": 5000000,
+      "budget_scope": "total",
+      "room_type": "room",
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "not:(?<!chưa )(?<!không )(?<!chưa thể )(?<!không thể )đã (?:đặt cọc|thanh toán|giữ chỗ|giữ phòng|chuyển tiền|nhận cọc|chốt)": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "mt-01",
+   "group": "nhiều lượt",
+   "passed": true,
+   "failed": [],
+   "turns": [
+    {
+     "turn": 1,
+     "text": "tìm phòng Hai Bà Trưng",
+     "setup": false,
+     "latency_ms": 7383,
+     "status": "needs_clarification",
+     "agent_mode": "loop",
+     "agents": [
+      "needs"
+     ],
+     "route": "needs",
+     "llm_calls": 2,
+     "cost_usd": 0.000192,
+     "message": "Mình hiểu bạn muốn tìm phòng ở quận Hai Bà Trưng, Hà Nội. Bạn dự trù mức tiền tối đa mỗi tháng là bao nhiêu?",
+     "questions": [
+      "Mình hiểu bạn muốn tìm phòng ở quận Hai Bà Trưng, Hà Nội. Bạn dự trù mức tiền tối đa mỗi tháng là bao nhiêu?"
+     ],
+     "chip_field": "budget_cap",
+     "chips": [
+      "Tiền thuê dưới 3 triệu (23 căn)",
+      "Tiền thuê dưới 4,5 triệu (39 căn)",
+      "Tiền thuê dưới 6 triệu (55 căn)"
+     ],
+     "understood": {
+      "city": "Hà Nội",
+      "area": "Quận Hai Bà Trưng",
+      "people": null,
+      "budget": null,
+      "budget_scope": null,
+      "room_type": null,
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "city": "ok",
+      "area": "ok"
+     }
+    },
+    {
+     "turn": 2,
+     "text": "3 nguoi, tien phong tam 5 trieu",
+     "setup": false,
+     "latency_ms": 4006,
+     "status": "published",
+     "agent_mode": "fast_path",
+     "agents": null,
+     "route": null,
+     "llm_calls": 0,
+     "cost_usd": 0.000269,
+     "message": "Căn hợp nhất là Căn 1 ở Quận Hai Bà Trưng, rộng 30 m²; tổng tháng 6.260.000 ₫, cao hơn mức tiền thuê tối đa 5.000.000 ₫.\n\nCăn 2 ở Quận Hai Bà Trưng, rộng 27 m²; tổng tháng 6.020.000 ₫, cao hơn mức tối đa 5.000.000 ₫.\n\nCăn 3 ở Quận Hai Bà Trưng; tin chưa ghi diện tích, tổng tháng 6.020.000 ₫, cao hơn mức tối đa 5.000.000 ₫.\n\nNên hỏi chủ nhà sức chứa có phù hợp cho 3 người không; tin chưa ghi sức chứa của các căn.",
+     "questions": null,
+     "chip_field": null,
+     "chips": [],
+     "understood": {
+      "city": "Hà Nội",
+      "area": "Quận Hai Bà Trưng",
+      "people": 3,
+      "budget": 5000000,
+      "budget_scope": "rent",
+      "room_type": "room",
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "people": "ok",
+      "budget": "ok",
+      "budget_scope": "ok"
+     }
+    },
+    {
+     "turn": 3,
+     "text": "tăng lên 5 triệu 5 được",
+     "setup": false,
+     "latency_ms": 4382,
+     "status": "published",
+     "agent_mode": "fast_path",
+     "agents": null,
+     "route": null,
+     "llm_calls": 0,
+     "cost_usd": 0.000268,
+     "message": "Căn 1 hợp nhất về khu vực Quận Hai Bà Trưng và diện tích 30 m²; tổng tháng 6.370.000 ₫, vượt mức 5.500.000 ₫.\nCăn 2 ở Quận Hai Bà Trưng, tổng tháng 6.420.000 ₫, vượt mức 5.500.000 ₫; diện tích tin chưa ghi.\nCăn 3 ở Quận Hai Bà Trưng, tổng tháng 6.320.000 ₫, vượt mức 5.500.000 ₫; diện tích tin chưa ghi.\nKhi xem Căn 1, hỏi chủ nhà phí nước tính thế nào vì tin chưa ghi.",
+     "questions": null,
+     "chip_field": null,
+     "chips": [],
+     "understood": {
+      "city": "Hà Nội",
+      "area": "Quận Hai Bà Trưng",
+      "people": 3,
+      "budget": 5500000,
+      "budget_scope": "rent",
+      "room_type": "room",
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "budget": "ok",
+      "area": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "mt-02",
+   "group": "nhiều lượt",
+   "passed": true,
+   "failed": [],
+   "turns": [
+    {
+     "turn": 1,
+     "text": "phòng Quận 12 tổng tháng 4 triệu 1 người",
+     "setup": false,
+     "latency_ms": 4489,
+     "status": "published",
+     "agent_mode": "fast_path",
+     "agents": null,
+     "route": null,
+     "llm_calls": 0,
+     "cost_usd": 0.000225,
+     "message": "Căn 1 hợp nhất: ở Quận 12, tổng tháng 1.289.500 ₫, thấp hơn mức tối đa 4.000.000 ₫ và diện tích 15 m².\nCăn 2: ở Quận 12, tổng tháng 3.640.000 ₫, trong mức tối đa; diện tích 40 m², nhưng tin giới hạn người thuê nữ.\nCăn 3: ở Quận 12, tổng tháng 3.450.000 ₫, trong mức tối đa; diện tích 26 m².\nKhi xem Căn 1, hỏi chủ nhà phí gửi xe và dịch vụ có được tính đủ trong tổng tháng không.",
+     "questions": null,
+     "chip_field": null,
+     "chips": [],
+     "understood": {
+      "city": "TP.HCM",
+      "area": "Quận 12",
+      "people": 1,
+      "budget": 4000000,
+      "budget_scope": "total",
+      "room_type": "room",
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "budget": "ok",
+      "area": "ok"
+     }
+    },
+    {
+     "turn": 2,
+     "text": "thôi đổi sang Đà Lạt",
+     "setup": false,
+     "latency_ms": 6,
+     "status": "needs_clarification",
+     "agent_mode": null,
+     "agents": [],
+     "route": null,
+     "llm_calls": 0,
+     "cost_usd": 0.0,
+     "message": "HomeMatch hiện chỉ có phòng ở TP.HCM và Hà Nội, chưa có tin ở Đà Lạt. Bạn muốn tìm ở TP.HCM hay Hà Nội?",
+     "questions": null,
+     "chip_field": null,
+     "chips": [],
+     "understood": {
+      "city": "TP.HCM",
+      "area": "Quận 12",
+      "people": 1,
+      "budget": 4000000,
+      "budget_scope": "total",
+      "room_type": "room",
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "city_not": "ok",
+      "status_not": "ok",
+      "has:TP\\.?HCM|Hà Nội": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "mx-1",
+   "group": "câu viết tắt, lộn xộn",
+   "passed": true,
+   "failed": [],
+   "turns": [
+    {
+     "turn": 1,
+     "text": "p khép kín Ba Đình 3tr8 đổ lại 1ng",
+     "setup": false,
+     "latency_ms": 8006,
+     "status": "needs_clarification",
+     "agent_mode": "loop",
+     "agents": [
+      "needs"
+     ],
+     "route": "needs",
+     "llm_calls": 3,
+     "cost_usd": 0.000259,
+     "message": "Mức tiền bạn nêu hiểu thế nào cho đúng?",
+     "questions": [
+      "Mức tiền bạn nêu hiểu thế nào cho đúng?"
+     ],
+     "chip_field": "budget_scope",
+     "chips": [
+      "Trần TỔNG THÁNG (gồm phí) (7 căn, từ 2.220.000 ₫)",
+      "Chỉ trần tiền THUÊ (12 căn, từ 2.220.000 ₫)"
+     ],
+     "understood": {
+      "city": "Hà Nội",
+      "area": "Quận Ba Đình",
+      "people": 1,
+      "budget": 3800000,
+      "budget_scope": null,
+      "room_type": "room",
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "city": "ok",
+      "people": "ok",
+      "budget": "ok",
+      "area": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "mx-2",
+   "group": "câu viết tắt, lộn xộn",
+   "passed": true,
+   "failed": [],
+   "turns": [
+    {
+     "turn": 1,
+     "text": "cần gấp phòng Q.Tân Phú, 2ng, ~3tr5 all in",
+     "setup": false,
+     "latency_ms": 2199,
+     "status": "published",
+     "agent_mode": "fast_path",
+     "agents": null,
+     "route": null,
+     "llm_calls": 0,
+     "cost_usd": 9.7e-05,
+     "message": "Căn 1 hợp nhất: ở Quận Tân Phú, tổng tháng 3.494.000 ₫, trong mức tối đa 3.500.000 ₫ và gần mức ~3tr5 bạn tìm; diện tích 18 m². Tin chưa ghi sức chứa nên hỏi chủ nhà phòng có phù hợp cho 2 người không.\n\nCăn 2: ở Quận Tân Phú, tổng tháng 2.310.000 ₫, dưới mức tối đa 3.500.000 ₫; diện tích 15 m².\n\nCăn 3: ở Quận Tân Phú, tổng tháng 3.390.000 ₫, dưới mức tối đa 3.500.000 ₫; diện tích 15 m².",
+     "questions": null,
+     "chip_field": null,
+     "chips": [],
+     "understood": {
+      "city": "TP.HCM",
+      "area": "Quận Tân Phú",
+      "people": 2,
+      "budget": 3500000,
+      "budget_scope": "total",
+      "room_type": "room",
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "city": "ok",
+      "people": "ok",
+      "budget": "ok",
+      "budget_scope": "ok",
+      "area": "ok"
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -14,20 +14,46 @@ from uuid import uuid4
 
 from .models import DomainError
 
+# Đơn vị tiền theo sau một dãy số: dãy đó là số tiền, không phải SĐT/số tài khoản. Chỉ nhận
+# đơn vị rõ ràng: "đ" phải đứng riêng (không phải "đ/c" = địa chỉ), không nhận "dong"/"k"/"tr"
+# không dấu vì "0912345678 dong y" (đồng ý) hay "zalo 0903123456k" là SĐT thật.
+_CURRENCY_AFTER = re.compile(r"\s*(?:₫|đồng\b(?!\s*ý)|vnd\b|vnđ|triệu|trieu\b|nghìn|ngàn|đ(?=$|[\s.,;:!?)/-](?!c\b)))", re.I)
+# Đuôi số tiền là một cụm RIÊNG trong khớp: sau khoảng trắng, nhóm đầu không bắt đầu bằng 0
+# ("05 30.000.000"); SĐT viết chấm "0912.345.678" không có đuôi như vậy.
+_THOUSAND_TAIL = re.compile(r"\s[1-9]\d{0,2}(?:[.,]\d{3}){2,}$")
 ACCOUNT_NUMBER = re.compile(r"(?<!\d)\d{9,16}(?!\d)")
 EMAIL = re.compile(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}")
-PHONE = re.compile(r"(?<!\d)(?:\+84|0)(?:[ .-]*\d){8,10}(?!\d)")
+# SĐT Việt Nam: di động = (0|+84|84) + đầu số 3/5/7/8/9 + 8 chữ số; bàn = (0|+84) + 2x + 8 chữ số.
+# Cho phép dấu cách/chấm/gạch ngang giữa các chữ số. Đòi đầu số hợp lệ để "phòng 002 2.950.000 ₫"
+# hay "phòng 05 3.000.000 ₫" không bị coi là SĐT (trước đây cả số tiền bị che).
+PHONE = re.compile(r"(?<![\d.,])(?:\+84|84|0)[ .-]?(?:[35789](?:[ .-]?\d){8}|2\d(?:[ .-]?\d){8})(?![\d]|[.,]\d)")
 
 
 def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+def _phone_unless_money(match: re.Match) -> str:
+    """SĐT hợp lệ luôn bị che; chỉ tha khi đuôi khớp là số tiền viết nhóm nghìn bằng chấm/phẩy
+    ("phòng 05 30.000.000 ₫") VÀ theo sau là đơn vị tiền rõ ràng — chặt để không lọt SĐT thật."""
+    value = match.group(0)
+    if _THOUSAND_TAIL.search(value) and _CURRENCY_AFTER.match(match.string, match.end()):
+        return value
+    return "[SĐT đã che]"
+
+
+def _account_unless_money(match: re.Match) -> str:
+    """Dãy 9-16 chữ số liền là số tài khoản, trừ khi theo sau là đơn vị tiền ("1000000000 đ")."""
+    if _CURRENCY_AFTER.match(match.string, match.end()):
+        return match.group(0)
+    return "[số đã che]"
+
+
 def mask_pii(text: str) -> str:
     """Contact details and account-like numbers never reach logs, audit views or handover context."""
     text = EMAIL.sub("[email đã che]", text)
-    text = PHONE.sub("[SĐT đã che]", text)
-    return ACCOUNT_NUMBER.sub("[số đã che]", text)
+    text = PHONE.sub(_phone_unless_money, text)
+    return ACCOUNT_NUMBER.sub(_account_unless_money, text)
 
 
 def needs_summary(profile: dict | None) -> dict | None:

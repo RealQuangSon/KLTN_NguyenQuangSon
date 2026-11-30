@@ -106,7 +106,7 @@ def test_cache_excludes_profile_income_and_is_scoped_to_session(service, renter,
 def test_retry_after_confirm_keeps_one_run_and_identical_response(storage, renter):
     responses = [
         SimpleNamespace(content=None, tool_calls=[SimpleNamespace(id="c1", function=SimpleNamespace(
-            name="update_needs", arguments=json.dumps({"patch": {"city": "TP.HCM"}})))]),
+            name="update_needs", arguments=json.dumps({"patch": {"area": "Quận 7"}})))]),
         SimpleNamespace(content=None, tool_calls=[SimpleNamespace(id="c2", function=SimpleNamespace(
             name="confirm_and_search", arguments="{}"))]),
         SimpleNamespace(content="Mình đã tìm phòng dưới 4 triệu.", tool_calls=None),

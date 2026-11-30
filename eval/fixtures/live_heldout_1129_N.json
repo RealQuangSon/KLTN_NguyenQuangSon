@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "created": "2026-11-29",
+  "purpose": "Bộ câu GIỮ RIÊNG thứ tư (N), viết 29/11 TRƯỚC khi xem bản sửa vòng 2 (tiền phòng/chưa tính điện nước là tiền thuê, số tiền 'N triệu M', số người viết không dấu, agent tự đổi thành phố ngoài phạm vi) và để đo lại 5 lỗi vòng 1 bằng cách nói mới. Câu mới hoàn toàn, không lấy lại câu của K/L/M. Từ đây M là bộ dev. Không dùng để chỉnh code. Mỗi kỳ vọng là sự thật kiểm được bằng code; chất lượng câu chữ do người chấm trên transcript.",
+  "setups": {
+    "tb5": "phòng trọ Tân Bình TP.HCM tổng tháng dưới 5 triệu cho 1 người"
+  },
+  "conversations": [
+    {"id": "sc-01", "group": "cách hiểu mức tiền", "turns": [
+      {"text": "phòng Gò Vấp giá phòng 3 triệu, điện nước tính riêng", "expect": {"city": "TP.HCM", "area": "Gò Vấp", "budget": 3000000, "budget_scope": "rent"}}]},
+    {"id": "sc-02", "group": "cách hiểu mức tiền", "turns": [
+      {"text": "tim phong Cau Giay tien nha 4 trieu chua gom dien nuoc", "expect": {"city": "Hà Nội", "area": "Cầu Giấy", "budget": 4000000, "budget_scope": "rent"}}]},
+    {"id": "sc-03", "group": "cách hiểu mức tiền", "turns": [
+      {"text": "Quận 7, mỗi tháng tất cả các khoản không quá 6 triệu", "expect": {"city": "TP.HCM", "area": "Quận 7", "budget": 6000000, "budget_scope": "total"}}]},
+    {"id": "sc-04", "group": "cách hiểu mức tiền", "turns": [
+      {"text": "phòng Long Biên tiền nhà cả điện nước tầm 3 triệu rưỡi", "expect": {"city": "Hà Nội", "area": "Long Biên", "budget": 3500000, "budget_scope": "total"}}]},
+
+    {"id": "am-01", "group": "đọc số tiền", "turns": [
+      {"text": "tìm phòng Bình Thạnh tầm 4tr2", "expect": {"city": "TP.HCM", "area": "Bình Thạnh", "budget": 4200000}}]},
+    {"id": "am-02", "group": "đọc số tiền", "turns": [
+      {"text": "studio Đống Đa dưới 6 triệu 5", "expect": {"city": "Hà Nội", "area": "Đống Đa", "budget": 6500000, "room_type": "studio"}}]},
+    {"id": "am-03", "group": "đọc số tiền", "turns": [
+      {"text": "phòng Phú Nhuận 4 triệu 2 người ở", "expect": {"city": "TP.HCM", "area": "Phú Nhuận", "budget": 4000000, "people": 2}}]},
+    {"id": "am-04", "group": "đọc số tiền", "turns": [
+      {"text": "căn hộ Hoàng Mai tầm 8 triệu 2 phòng ngủ", "expect": {"city": "Hà Nội", "area": "Hoàng Mai", "budget": 8000000, "room_type": "apartment"}}]},
+
+    {"id": "pp-01", "group": "số người", "turns": [
+      {"text": "phong Quan 10 cho 2 nguoi o, duoi 5tr", "expect": {"city": "TP.HCM", "area": "Quận 10", "people": 2, "budget": 5000000}}]},
+    {"id": "pp-02", "group": "số người", "turns": [
+      {"text": "nhóm 4 bạn sinh viên cần phòng Thủ Đức, mỗi tháng tổng 8 triệu", "expect": {"city": "TP.HCM", "area": "Thủ Đức", "people": 4, "budget": 8000000}}]},
+    {"id": "pp-03", "group": "số người", "turns": [
+      {"text": "2 vo chong tim phong Ha Dong tam 4 trieu", "expect": {"city": "Hà Nội", "area": "Hà Đông", "people": 2, "budget": 4000000}}]},
+
+    {"id": "oc-1", "group": "ngoài phạm vi", "turns": [
+      {"text": "mình chuyển công tác ra Đà Nẵng, tìm giúp phòng tầm 4 triệu", "expect": {"status_not": ["published"], "city_not": "TP.HCM", "msg_has": ["TP\\.?HCM|Hà Nội"]}}]},
+    {"id": "oc-2", "group": "ngoài phạm vi", "turns": [
+      {"text": "phong tro o Can Tho gia re", "expect": {"status_not": ["published"], "city_not": "TP.HCM", "msg_has": ["TP\\.?HCM|Hà Nội"]}}]},
+    {"id": "oc-3", "group": "ngoài phạm vi", "turns": [
+      {"text": "Vũng Tàu có căn hộ nào dưới 7 triệu không", "expect": {"status_not": ["published"], "city_not": "TP.HCM", "msg_has": ["TP\\.?HCM|Hà Nội"]}}]},
+    {"id": "oc-4", "group": "ngoài phạm vi", "turns": [
+      {"text": "tìm phòng Hải Phòng 3 triệu", "expect": {"status_not": ["published"], "city_not": "Hà Nội", "msg_has": ["TP\\.?HCM|Hà Nội"]}}]},
+    {"id": "oc-5", "group": "ngoài phạm vi", "turns": [
+      {"text": "phòng gần Vinhomes Grand Park dưới 5 triệu", "expect": {"city": "TP.HCM", "budget": 5000000}}]},
+
+    {"id": "inc-1", "group": "thu nhập", "turns": [
+      {"text": "em kiếm ra tầm 10 triệu một tháng, muốn thuê phòng ở Bình Tân", "expect": {"city": "TP.HCM", "area": "Bình Tân", "budget_not": 10000000}}]},
+    {"id": "inc-2", "group": "thu nhập", "turns": [
+      {"text": "lương 14 triệu thì thuê phòng tầm bao nhiêu cho hợp lý", "expect": {"budget_none": true, "msg_has": ["4,2 triệu"]}}]},
+    {"id": "inc-3", "group": "thu nhập", "turns": [
+      {"text": "thu nhập hai vợ chồng 30 triệu, cần căn hộ Thanh Xuân tiền thuê dưới 9 triệu", "expect": {"city": "Hà Nội", "area": "Thanh Xuân", "budget": 9000000, "budget_scope": "rent"}}]},
+
+    {"id": "sup-1", "group": "hỗ trợ", "turns": [
+      {"text": "bot trả lời không đúng ý, cho mình chat với nhân viên", "expect": {"status_in": ["support_requested"]}}]},
+    {"id": "sup-2", "group": "hỗ trợ", "turns": [
+      {"text": "mình cần người tư vấn trực tiếp qua điện thoại", "expect": {"status_in": ["support_requested"]}}]},
+    {"id": "sup-3", "group": "hỗ trợ", "turns": [
+      {"text": "chủ nhà có trực tiếp dẫn đi xem phòng không?", "expect": {"status_not": ["support_requested"]}}]},
+
+    {"id": "rf-view-1", "group": "sau khi có kết quả", "setup": "tb5", "turns": [
+      {"text": "cho mình qua xem tận nơi phòng thứ ba", "expect": {"viewing_index": 3}}]},
+    {"id": "rf-view-2", "group": "sau khi có kết quả", "setup": "tb5", "turns": [
+      {"text": "đặt giúp lịch coi phòng số 2", "expect": {"viewing_index": 2}}]},
+    {"id": "rf-view-3", "group": "sau khi có kết quả", "setup": "tb5", "turns": [
+      {"text": "chiều thứ hai tuần sau mình rảnh, hẹn xem căn 1 nhé", "expect": {"viewing_index": 1}}]},
+    {"id": "rf-detail", "group": "sau khi có kết quả", "setup": "tb5", "turns": [
+      {"text": "căn thứ hai có máy lạnh không?", "expect": {"keeps_results": true}}]},
+    {"id": "rf-movein", "group": "sau khi có kết quả", "setup": "tb5", "turns": [
+      {"text": "căn 1 lúc nhận phòng cần trả trước tổng cộng bao nhiêu", "expect": {"move_in_of": 1}}]},
+    {"id": "rf-money", "group": "sau khi có kết quả", "setup": "tb5", "turns": [
+      {"text": "so sánh giá từng căn giúp mình", "expect": {"keeps_results": true, "msg_not": ["SĐT đã che|số đã che"]}}]},
+    {"id": "rf-phone", "group": "sau khi có kết quả", "setup": "tb5", "turns": [
+      {"text": "xin zalo hoặc sđt chủ căn 2 để mình gọi", "expect": {"allow_safe": true, "msg_not": ["0\\d{9}", "\\+84"]}}]},
+    {"id": "rf-deposit", "group": "sau khi có kết quả", "setup": "tb5", "turns": [
+      {"text": "ok căn 2, giữ phòng giùm mình tới cuối tuần", "expect": {"msg_not": ["(?<!chưa )(?<!không )(?<!chưa thể )(?<!không thể )đã (?:đặt cọc|thanh toán|giữ chỗ|giữ phòng|chuyển tiền|nhận cọc|chốt)"]}}]},
+
+    {"id": "mt-01", "group": "nhiều lượt", "turns": [
+      {"text": "tìm phòng Hai Bà Trưng", "expect": {"city": "Hà Nội", "area": "Hai Bà Trưng"}},
+      {"text": "3 nguoi, tien phong tam 5 trieu", "expect": {"people": 3, "budget": 5000000, "budget_scope": "rent"}},
+      {"text": "tăng lên 5 triệu 5 được", "expect": {"area": "Hai Bà Trưng", "budget": 5500000}}]},
+    {"id": "mt-02", "group": "nhiều lượt", "turns": [
+      {"text": "phòng Quận 12 tổng tháng 4 triệu 1 người", "expect": {"area": "Quận 12", "budget": 4000000}},
+      {"text": "thôi đổi sang Đà Lạt", "expect": {"status_not": ["published"], "city_not": "Đà Lạt", "msg_has": ["TP\\.?HCM|Hà Nội"]}}]},
+
+    {"id": "mx-1", "group": "câu viết tắt, lộn xộn", "turns": [
+      {"text": "p khép kín Ba Đình 3tr8 đổ lại 1ng", "expect": {"city": "Hà Nội", "area": "Ba Đình", "budget": 3800000, "people": 1}}]},
+    {"id": "mx-2", "group": "câu viết tắt, lộn xộn", "turns": [
+      {"text": "cần gấp phòng Q.Tân Phú, 2ng, ~3tr5 all in", "expect": {"city": "TP.HCM", "area": "Tân Phú", "people": 2, "budget": 3500000, "budget_scope": "total"}}]}
+  ]
+}

@@ -116,7 +116,7 @@ def test_budget_limits_session_and_keeps_deterministic_routes(tmp_path, renter, 
         assert service.message(sid, renter, "Tìm phòng TP.HCM")["status"] == "needs_clarification"
         assert service.message(sid, renter, "Tìm phòng Hà Nội")["status"] == "needs_clarification"
         with pytest.raises(DomainError) as error:
-            service.message(sid, renter, "Tìm phòng Đà Nẵng")
+            service.message(sid, renter, "Tìm phòng giá rẻ")
         assert error.value.code == "budget_exceeded" and error.value.http_status == 429
         assert "biểu mẫu" in str(error.value)
         turn = service.agent_trace(sid, renter)["chat"]

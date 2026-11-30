@@ -11,6 +11,7 @@
 | Agent, harness, memory, xếp hạng | [Thiết kế agent](thiet-ke-agent.md) |
 | Thêm công cụ cho agent | [Thêm công cụ](them-tool-agent.md) |
 | Kiến trúc và dữ liệu | [Kiến trúc](kien-truc-trien-khai.md) |
+| Đóng gói Docker, CI/CD, deploy bản demo (Docker Agentic Platform) | [Triển khai Docker](trien-khai-docker.md) |
 | API | [Hợp đồng API](api-contract.md), [OpenAPI](openapi.json) |
 | Các bước demo trên trình duyệt | [Kịch bản demo](kich-ban-demo.md) |
 

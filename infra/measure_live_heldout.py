@@ -231,6 +231,9 @@ def run(args) -> None:
                     "chips": [option.get("label") for option in clarification.get("options") or []],
                     "understood": understood(body),
                     "view_room": (body.get("view_payload") or {}).get("room_id"),
+                    # 30/11: mã guard đầu ra đã thay câu trả lời (không chép nội dung câu).
+                    "guards": [step for step in body.get("steps") or []
+                               if isinstance(step, str) and "guard" in step.lower()],
                     "checks": {"http": "ok", **check_turn(body, turn.get("expect") or {}, results_before,
                                                            safe_templates, INTERNAL_TERMS)},
                 })

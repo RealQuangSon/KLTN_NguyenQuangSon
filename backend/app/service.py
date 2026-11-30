@@ -37,9 +37,10 @@ from .catalog import Catalog, StoredCatalog
 from .catalog import distance_m as catalog_distance_m
 from .costs import estimate_cost, estimate_with_affordability, income_housing_levels
 from .interpreter import (DemoInterpreter, OpenAIInterpreter, Interpreter, budget_hint, fixed_intent,
-                          income_amount, income_question, make_interpreter, redact, relative_budget,
-                          rent_budget_hint)
-from .locations import city_for_area, resolve_place
+                          income_amount, income_question, income_without_budget, make_interpreter, redact, relative_budget,
+                          rent_budget_hint, strip_income, NEAR_PLACE)
+from .meeting import meeting_url
+from .locations import city_for_area, find_unsupported_city, resolve_place
 from .models import (AMENITY_KEYS, Actor, CatalogStatus, CostRequest, Destination,
                      DomainError, DraftPatch, DraftProfile, Profile, RoomInput, RoomUpdate, Scenario,
                      SimulationRequest, redact_destination)
@@ -454,6 +455,22 @@ class HomeMatchService:
                     # 18/11: "lương X thì nên thuê bao nhiêu?" — trả lời tất định (0 LLM,
                     # số lương không vào prompt hay nháp), không đọc lương thành trần thuê.
                     response, provenance = self._income_advice_reply(session_id, text)
+                elif (explicit_route is None and income_without_budget(text)
+                        and self._draft(session_id).budget_hint_vnd is None
+                        and not find_unsupported_city(text) and not NEAR_PLACE.search(text)):
+                    # 30/11: nêu thu nhập + nơi thuê, chưa nêu mức thuê — ghi nơi/số người
+                    # vào nháp rồi trả cùng ngưỡng tham khảo kèm nút (0 LLM). Câu có điểm
+                    # đến ("gần HUST") vẫn để vòng lặp tra địa điểm như fast path.
+                    self._record_place_from_text(session_id, text)
+                    response, provenance = self._income_advice_reply(session_id, text)
+                    draft = self._draft(session_id)
+                    if draft.area or draft.city:
+                        where = ", ".join(item for item in (draft.area, draft.city) if item)
+                        response["message"] = f"Mình ghi nhận bạn tìm phòng ở {where}. " + response["message"]
+                elif explicit_route is None and find_unsupported_city(text):
+                    # 29/11: khách nêu thành phố ngoài vùng phục vụ (Nha Trang, Đà Nẵng…) —
+                    # trả lời tất định, không để model đổi sang TP.HCM rồi công bố phòng.
+                    response, provenance = self._out_of_coverage_reply(session_id, text)
                 elif isinstance(self.interpreter, OpenAIInterpreter):
                     # HN-01 đường tắt tất định + HN-13 multi-agent. HOMEMATCH_INPUT_ANALYST=off
                     # giữ nguyên hành vi một vòng lặp cũ (test cũ, cassette không đổi);
@@ -798,6 +815,38 @@ class HomeMatchService:
                     "questions": [question], "clarification": clarification, "agents": []}
         return response, stamp("deterministic-engine", "income_advice", outcome="income_advice")
 
+    def _record_place_from_text(self, session_id: str, text: str) -> None:
+        """Ghi thành phố/quận/loại phòng/số người đọc TẤT ĐỊNH từ câu (không tiền, không
+        thu nhập) ở trạng thái inferred — dùng cho nhánh trả lời tất định không qua LLM."""
+        from .locations import city_for_area
+        extraction = DemoInterpreter().extract(strip_income(text))
+        patch = {key: value for key in ("city", "area", "room_type", "bedrooms", "people")
+                 for value in [getattr(extraction, key, None)] if value}
+        if not patch.get("city") and patch.get("area"):
+            city = city_for_area(str(patch["area"]))
+            if city:
+                patch["city"] = city
+        if patch:
+            self._apply_agent_patch(session_id, patch)
+
+    def _out_of_coverage_reply(self, session_id: str, text: str) -> tuple[dict, dict]:
+        """29/11: thành phố ngoài vùng phục vụ → nói rõ chỉ có TP.HCM và Hà Nội, kèm nút
+        chọn thành phố khi nháp chưa có. Không ghi nháp, không tìm, không công bố, 0 LLM."""
+        name = find_unsupported_city(text)
+        question = "Bạn muốn tìm ở TP.HCM hay Hà Nội?"
+        message = f"HomeMatch hiện chỉ có phòng ở TP.HCM và Hà Nội, chưa có tin ở {name}. {question}"
+        clarification = None
+        try:
+            from . import clarify as clarify_layer
+            built = clarify_layer.build_clarification(self, session_id, field="city")
+            clarification = clarify_layer.to_dto(built, "rules", question=question) if built else None
+        except Exception:
+            clarification = None
+        response = {"intent": "find_room", "status": "needs_clarification", "message": message,
+                    "questions": [question] if clarification else None,
+                    "clarification": clarification, "agents": []}
+        return response, stamp("deterministic-engine", "out_of_coverage", outcome="out_of_coverage")
+
     def _room_reference_without_results_reply(self, session_id: str) -> tuple[dict, dict]:
         """Lỗi 3a (15/11): khách hỏi về "căn đầu tiên/căn này" khi phiên CHƯA có kết
         quả — trả lời tất định (0 lần gọi LLM, không xác nhận hồ sơ, không tìm):
@@ -917,7 +966,9 @@ class HomeMatchService:
             kind = place_ref
         elif place_ref in {"named", "none"} and kind in {"current", "personal"}:
             kind = None
+        from .locations import stated_area
         return {"city": find_city(text) or city_for_area(find_area(text)),
+                "district": stated_area(text),
                 "range": budget_range(text), "area": area_m2_hint(text), "cheapest": wants_cheapest(text),
                 "approx": budget_approx_hint(text),
                 "scope": budget_scope_hint(text),
@@ -942,6 +993,13 @@ class HomeMatchService:
         if extras.get("city") and draft.city is None:
             draft.city = extras["city"]
             touched.add("city")
+        # 30/11 (đo live L mt-01): "tìm phòng Cầu Giấy" mà model chỉ hỏi mức tiền — trước
+        # đây ghim thành phố từ quận nhưng bỏ chính quận. Quận nêu rõ (stated_area: một
+        # quận, không phủ định) thuộc thành phố của nháp thì ghi luôn khi nháp chưa có quận.
+        district = extras.get("district")
+        if district and draft.area is None and draft.city and city_for_area(district) == draft.city:
+            draft.area = district
+            touched.add("area")
         span = extras.get("range")
         if span and (draft.budget_min_vnd, draft.budget_hint_vnd) != tuple(span):
             draft.budget_min_vnd, draft.budget_hint_vnd = span
@@ -1794,9 +1852,11 @@ class HomeMatchService:
         draft = DraftProfile.model_validate_json(session["draft_json"])
         confirmed = json.loads(session["profile_json"]) if session["profile_json"] else {}
         questions = []
-        # Không thẩm vấn. Số người/xe mặc định 1/1, mức tiền
-        # nhắc được hiểu là trần TỔNG THÁNG; điểm đến chưa rõ thì tạm xếp theo
-        # khu vực (không chặn vòng tìm). Chỉ hỏi khi chưa biết tìm ở đâu.
+        # Không thẩm vấn. Số người/xe mặc định 1/1; mức tiền nói không rõ phạm vi
+        # được hiểu là trần TIỀN THUÊ (khách nói "tổng tháng"/"gồm điện nước" thì
+        # mới là tổng); điểm đến chưa rõ thì tạm xếp theo khu vực. Chỉ hỏi điều
+        # chặn vòng tìm: chưa biết thành phố, chưa có mức tiền, hoặc điểm đến/số
+        # người đã nhắc nhưng chưa rõ và kho dựng được nút (blocking_field).
         from . import clarify as clarify_layer
         if not draft.city and not draft.area:
             questions.append("Bạn muốn thuê tại thành phố nào?")
@@ -1819,9 +1879,6 @@ class HomeMatchService:
             outcome = ("Kết quả sẽ tự hiện ở khung bên phải trong chốc lát." if has_changes
                        else "Danh sách hiện tại vẫn đúng với nhu cầu của bạn.")
             questions.append(f"Mình chạy tìm theo nhu cầu đã nắm ({tail}). {outcome}")
-        # AG-03: run hiện tại bị giữ vì thiếu sức chứa/bảng phí → hỏi rõ kèm số
-        # tin, đề nghị "chấp nhận dữ liệu ước tính" (khách bấm mới bật, không
-        # bao giờ bật ngầm).
         return questions[:2]
 
     def results(self, session_id: str, actor: Actor) -> dict:
@@ -2596,6 +2653,8 @@ class HomeMatchService:
                 "note", "proposed_at", "feedback_rating", "feedback_note",
                 "lease_id", "created_at", "updated_at", "lease_status", "lease_visible")
         data = {key: viewing.get(key) for key in keys}
+        # Dựng lại link từ mã lịch: đổi HOMEMATCH_MEETING_BASE_URL thì lịch cũ cũng theo.
+        data["meeting_url"] = meeting_url(viewing["id"], viewing.get("mode"))
         contact = self.viewing_contact_of(viewing, actor) if actor is not None             else {"contact_name": None, "contact_phone": None}
         data.update(contact)
         data["contact_shared"] = bool(data["contact_name"] or data["contact_phone"])

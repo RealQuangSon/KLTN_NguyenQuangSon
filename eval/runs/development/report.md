@@ -1,6 +1,6 @@
 # Bằng chứng đánh giá phát triển HomeMatch — split `dev`
 
-Stage: `development` · rankings hash: `d0b2db5687211a3f…` · catalog hash: `8627d20d4072cebc…`
+Stage: `development` · rankings hash: `361b740ba975819b…` · catalog hash: `8627d20d4072cebc…`
 
 Mọi bảng dưới đây truy được về artifact trong `evidence_index.csv`. Đây là kết quả phát triển/khám phá, **không phải kết quả nghiên cứu**: nhãn relevance người chấm và phép đo GPT/P thật còn thiếu.
 
@@ -109,10 +109,10 @@ Items kiểm tra: 54 · claims: 160 · không hỗ trợ: 0
 
 | Pha | Số mẫu | p50 | p95 | Model calls |
 |---|---|---|---|---|
-| extraction | 18 | 0.2073 | 0.9815 | 0 |
-| finance_oracle | 22 | 0.0721 | 0.3054 | 0 |
-| ranking_B1 | 15 | 14.8099 | 42.6941 | 0 |
-| ranking_P | 15 | 13.9586 | 39.8622 | 0 |
+| extraction | 18 | 0.1826 | 0.866 | 0 |
+| finance_oracle | 22 | 0.0446 | 0.343 | 0 |
+| ranking_B1 | 15 | 10.5661 | 35.7894 | 0 |
+| ranking_P | 15 | 9.9559 | 12.7711 | 0 |
 
 Tổng logical model calls: 0 · thời gian chờ duyệt: `excluded_machine_phases_only`. Không suy ra latency provider thật từ các số này.
 

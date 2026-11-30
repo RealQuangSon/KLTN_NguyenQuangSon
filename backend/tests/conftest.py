@@ -22,6 +22,7 @@ def offline_mode(monkeypatch):
     monkeypatch.setenv("HOMEMATCH_INPUT_ANALYST", "off")
     # MP-01: không gọi Goong/OSRM thật; test chỉ đường tự gắn fetch giả.
     monkeypatch.setenv("HOMEMATCH_ROUTE_PROVIDER", "off")
+    monkeypatch.delenv("HOMEMATCH_MEETING_BASE_URL", raising=False)
     # LOC-001: không gọi Goong/Nominatim thật; test tra bản đồ tự gắn fetch giả.
     monkeypatch.setenv("HOMEMATCH_GEOCODER", "off")
     from backend.app import provider_breaker

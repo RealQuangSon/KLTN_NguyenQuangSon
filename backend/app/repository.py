@@ -8,6 +8,7 @@ from uuid import uuid4
 
 from .models import DEFAULT_LANDLORD, DomainError, DraftProfile, Profile
 from .database import Database
+from .meeting import meeting_url as meeting_link
 from .migrations import migrate
 from .organizations import ensure_bootstrap
 
@@ -163,7 +164,7 @@ class Repository:
             return dict(existing)
         viewing_id = str(uuid4())
         # Online viewings get a meeting room link; Jitsi rooms need no account or API key.
-        meeting_url = f"https://meet.jit.si/homematch-{viewing_id}" if mode == "online" else None
+        meeting_url = meeting_link(viewing_id, mode)
         now = utc_now()
         contact = contact or {}
         with self.db:
@@ -195,7 +196,7 @@ class Repository:
                 raise DomainError("idempotency_conflict", "Mã yêu cầu đã dùng cho nội dung khác.")
             return dict(existing)
         viewing_id = str(uuid4())
-        meeting_url = f"https://meet.jit.si/homematch-{viewing_id}" if mode == "online" else None
+        meeting_url = meeting_link(viewing_id, mode)
         now = utc_now()
         contact = contact or {}
         with self.db:

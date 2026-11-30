@@ -848,7 +848,7 @@ def test_turn_that_cannot_search_yet_asks_for_the_missing_amount(agent, renter):
         message(tool_calls=[call("c1", "update_needs", patch={"city": "Hà Nội", "room_type": "studio"})]),
         message(content="Mình đã ghi nhận studio ở Hà Nội."),
     ])
-    reply = agent.message(sid, renter, "Mình cần một studio yên tĩnh để đi làm cho tiện")
+    reply = agent.message(sid, renter, "Mình cần một studio yên tĩnh ở Hà Nội để đi làm cho tiện")
     dto = reply.get("clarification") or {}
     assert dto.get("field") == "budget_cap", reply
     assert reply["message"].startswith("Mình đã ghi nhận studio ở Hà Nội.")

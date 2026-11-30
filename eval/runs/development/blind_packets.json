@@ -3013,6 +3013,7 @@
           "latitude": 10.735,
           "longitude": 106.721,
           "max_distance_m": 1100.0,
+          "source": "place",
           "uncertainty_m": 50.0
         },
         "loan": null,
@@ -4953,6 +4954,7 @@
           "latitude": 10.735,
           "longitude": 106.721,
           "max_distance_m": 1100.0,
+          "source": "place",
           "uncertainty_m": 50.0
         },
         "loan": null,
@@ -8216,6 +8218,7 @@
           "latitude": 10.735,
           "longitude": 106.721,
           "max_distance_m": 1100.0,
+          "source": "place",
           "uncertainty_m": 50.0
         },
         "loan": null,
@@ -9092,6 +9095,7 @@
           "latitude": 21.034,
           "longitude": 105.794,
           "max_distance_m": 2000.0,
+          "source": "place",
           "uncertainty_m": 50.0
         },
         "loan": null,

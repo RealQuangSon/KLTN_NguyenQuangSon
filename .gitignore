@@ -18,3 +18,4 @@ eval/labels/
 .neon
 .claude/settings.local.json
 .zcode/
+infra/compose.env

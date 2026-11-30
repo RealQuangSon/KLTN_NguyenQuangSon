@@ -55,9 +55,14 @@ _NUMBER_WORDS = {"mot": 1, "hai": 2, "ba": 3, "bon": 4, "nam": 5, "sau": 6,
                  "bay": 7, "tam": 8, "chin": 9, "muoi": 10}
 # 18/11 (đo live K dev): "for 1 person" — câu tiếng Anh giờ đọc được mức tiền nên đi
 # đường tắt luật; số người tiếng Anh ("1 person", "2 people") cũng là tổng số người.
+# 29/11 (đo live N, mx-2): "2ng" là viết tắt của "2 người"; chỉ nhận sau CHỮ SỐ ("hai ng"
+# không ai viết), \b sau "ng" nên "2 ngày"/"5 nghìn" không khớp. "Ng." còn là viết tắt
+# của "Nguyễn" trong địa chỉ ("12 Ng. Trãi") nên dính liền thì không có dấu chấm sau, có
+# cách thì chỉ nhận khi sau đó là hết câu/dấu câu/"ở".
 _PEOPLE_COUNT = re.compile(r"\b(\d{1,2}|" + "|".join(_NUMBER_WORDS) + r")\s*"
-                           r"(nguoi|thanh vien|persons?|people|dua|ban(?!\s*cong\b))\b")
-_TOTAL_UNITS = frozenset({"nguoi", "thanh vien", "person", "persons", "people"})
+                           r"(nguoi|thanh vien|sinh vien|sv|persons?|people|dua|ban(?!\s*cong\b)"
+                           r"|(?<=\d)ng(?![.\w])|(?<=\d\s)ng(?=\s*(?:$|[,;)/!?]|o\b)))\b")
+_TOTAL_UNITS = frozenset({"nguoi", "thanh vien", "sinh vien", "sv", "person", "persons", "people", "ng"})
 _COMPANION_BEFORE = re.compile(r"\b(?:voi|cung|va)\s*$")
 _ALONE = re.compile(r"\b(?:1|mot)\s+minh\b")
 _COUPLE = re.compile(r"\bvo chong\b|\bcap doi\b|\b(?:voi|cung)\s+(?:nguoi yeu|ny)\b")
@@ -230,7 +235,10 @@ def redact(text: str) -> str:
 # khoảng giữa từ khoá và số không được qua dấu ngắt câu hay từ nói về phòng/mức thuê
 # ("lương thấp nên cần phòng dưới 3 triệu" vẫn là trần 3 triệu).
 _INCOME_KEYWORD = re.compile(
-    r"(?<![\w])(?:lương|thu\s*nhập|thu\s*nhap|kiếm\s*được|kiem\s*duoc|income|salary"
+    r"(?<![\w])(?:lương|thu\s*nhập|thu\s*nhap|kiếm\s*được|kiem\s*duoc|kiếm\s*ra|kiem\s*ra|income|salary"
+    r"|làm\s*ra|lam\s*ra|làm\s*được|lam\s*duoc|lĩnh|linh\s*(?=\d)|thu\s*về|thu\s*ve|tiền\s*công|tien\s*cong"
+    # "mỗi tháng mình có/được 12 triệu": thu nhập, trừ "mình có thể trả ..." (khả năng chi)
+    r"|(?:mỗi\s*|moi\s*)?(?:tháng|thang)\s+(?:mình|minh|em|tôi|toi|tớ|to|anh|chị|chi)\s+(?:có|co|được|duoc)(?!\s*(?:thể|the)\b)"
     r"|(?<!chat )(?<!chất )(?<!so )(?<!dung )(?<!khoi )(?<!trong )luong)(?![\w])", re.I)
 _INCOME_AMOUNT = re.compile(
     r"\d+(?:[.,]\d+)?\s*(?:triệu|trieu|tr|củ|cu|cây|cay|millions?|mil)(?:\d(?!\d)|\s*(?:rưỡi|ruoi))?(?![\w])",
@@ -238,6 +246,10 @@ _INCOME_AMOUNT = re.compile(
 _INCOME_GAP_STOP = re.compile(
     r"phong|thue|duoi|toi da|khong qua|tran|gia\b|tro\b|can ho|studio|ngan sach|chi phi|tong thang"
     r"|tien nha|muc\b")
+
+
+_INCOME_HAS_VERB = re.compile(r"\s(?:có|co|được|duoc)$", re.I)
+_INCOME_SPEND_AFTER = re.compile(r"\s*(?:để|de|đi|di|cho|mà|ma)?\s*(?:thuê|thue|trả|tra|chi|bỏ|bo|ở|o)\b", re.I)
 
 
 def _income_spans(text: str) -> list[tuple[int, int]]:
@@ -250,7 +262,11 @@ def _income_spans(text: str) -> list[tuple[int, int]]:
         gap = text[keyword.end():amount.start()]
         if re.search(r"[\d,;.!?\n]", gap) or _INCOME_GAP_STOP.search(folded(gap)):
             continue
-        spans.append((amount.start(), amount.end()))
+        # "tháng mình có 3 triệu để thuê/trả" là khoản sẵn sàng chi, không phải thu nhập.
+        if _INCOME_HAS_VERB.search(keyword.group(0)) and _INCOME_SPEND_AFTER.match(text, amount.end()):
+            continue
+        tail = _spaced_tail(text, amount.end())
+        spans.append((amount.start(), tail[1] if tail else amount.end()))
     return spans
 
 
@@ -283,6 +299,48 @@ def income_question(text: str) -> bool:
     return "?" in text or bool(_INCOME_QUESTION.search(folded(text)))
 
 
+def income_without_budget(text: str) -> bool:
+    """30/11 (đo live M inc-2, N inc-1): khách nêu số tiền kiếm được kèm nơi muốn thuê
+    nhưng KHÔNG nêu mức thuê ("em kiếm 10 triệu, muốn thuê ở Bình Tân"). Vòng lặp LLM
+    hỏi lại mức tiền không ổn định (câu hỏi không nút, lộ "hệ thống chưa áp"); trả
+    lời tất định như income_question. Câu hỏi vay vẫn đi nhánh tài chính."""
+    if income_amount(text) is None or income_question(text):
+        return False
+    if re.search(r"\bvay\b|tra gop|lai suat", folded(text)):
+        return False
+    rest = strip_income(text)
+    return budget_hint(rest) is None and relative_budget(rest) is None and budget_range(rest) is None
+
+
+# 29/11: "3 triệu 8" = 3,8 triệu, "4 triệu 25" = 4,25 triệu (1 chữ số = chục nghìn... = phần
+# mười, 2 chữ số = phần trăm). Chữ số rời SAU khoảng trắng chỉ là phần lẻ khi nó không thuộc
+# về một đơn vị/danh từ đi sau: "3 triệu 2 người", "3 triệu 1 phòng ngủ", "5 triệu 20 m2",
+# "dưới 4 triệu 2 phòng", "3 triệu 5 năm" — những số đó là người/phòng/m2/năm, không cộng vào
+# tiền. Dấu phẩy/chấm ngăn ("3 triệu, 2 người") nên không bao giờ được nhận.
+_TAIL_NEXT_UNIT = re.compile(
+    r"(?:nguoi|phong|pn|m2|m\b|met|nam|thang|tang|lau|gac|xe\b|ban\b|dua|sv\b|sinh|con\b|em be|vo\b"
+    r"|toilet|wc|vs\b|ngay|tuan|lan\b|cai\b|tr\b|trieu|cu\b|cay\b|k\b|nghin|ngan|phan|tuoi|tieng|gio"
+    r"|km|ng\b|bn\b|buoi|thanh vien|person|people|bed)")
+_SPACED_TAIL = re.compile(r"\s+(\d{1,2})(?!\d)(?![.,]\d)")
+
+
+def _spaced_tail(text: str, end: int) -> tuple[Decimal, int] | None:
+    """(phần lẻ triệu, vị trí kết thúc) nếu sau số tiền có chữ số lẻ rời; None nếu không."""
+    found = _SPACED_TAIL.match(text, end)
+    if not found:
+        return None
+    rest = text[found.end():]
+    if rest[:1].isalpha() or rest[:1] == "%":  # "2pn", "20m2", "2%": dính đơn vị
+        return None
+    if _TAIL_NEXT_UNIT.match(folded(rest).lstrip()):
+        return None
+    digits = found.group(1)
+    return Decimal(digits) / (10 if len(digits) == 1 else 100), found.end()
+
+
+_MILLION_WORD = r"(?:triệu|trieu|tr|củ|cu|cây|cay)"
+
+
 def budget_hint(text: str) -> int | None:
     """Trần tiền đọc được từ câu khách, tất định (AG-02). Hiểu thêm kiểu viết
     phổ biến của người thuê: mốe lẻ đuôi ("3 triệu5", "3tr5"), "rưỡi"
@@ -293,7 +351,7 @@ def budget_hint(text: str) -> int | None:
     # "3 triệu5" / "3tr5": số lẻ 0-9 dính liền sau đơn vị là phần thập phân.
     # Có khoảng trắng ("3 triệu 5") thì KHÔNG nhận — "3 triệu 2 người" là
     # 3 triệu cho 2 người, không phải 3,2 triệu.
-    match = re.search(r"(\d+(?:[.,]\d+)?)\s*(?:triệu|trieu|tr)(\d)(?!\d)", text, re.I)
+    match = re.search(r"(\d+(?:[.,]\d+)?)\s*(?:triệu|trieu|tr|củ|cu|cây|cay)(\d)(?!\d)", text, re.I)
     if match:
         amount = int(
             (Decimal(match.group(1).replace(",", ".")) + Decimal(match.group(2)) / 10)
@@ -302,7 +360,7 @@ def budget_hint(text: str) -> int | None:
         if amount > 0:
             return amount
     # "5 triệu rưỡi" = 5,5 triệu.
-    match = re.search(r"(\d+(?:[.,]\d+)?)\s*(?:triệu|trieu|tr)\s*rưỡi", text, re.I)
+    match = re.search(r"(\d+(?:[.,]\d+)?)\s*(?:triệu|trieu|tr|củ|cu|cây|cay)\s*(?:rưỡi|ruoi)", text, re.I)
     if match:
         amount = int(
             (Decimal(match.group(1).replace(",", ".")) + Decimal("0.5")) * 1_000_000,
@@ -315,7 +373,13 @@ def budget_hint(text: str) -> int | None:
                       text, re.I)
     if not match:
         return None
-    amount = int(Decimal(match.group(1).replace(",", ".")) * 1_000_000)
+    base = Decimal(match.group(1).replace(",", "."))
+    unit_is_vn = re.match(r"\s*" + _MILLION_WORD + r"\b", text[match.start() + len(match.group(1)):], re.I)
+    if unit_is_vn and not re.search(r"[.,]", match.group(1)):
+        tail = _spaced_tail(text, match.end())
+        if tail:
+            base += tail[0]
+    amount = int(base * 1_000_000)
     return amount if amount > 0 else None
 
 
@@ -344,10 +408,15 @@ RELATIVE_BUDGET_DOWN_SET = re.compile(
     r"(?:^|\s)(?:giảm|giam|hạ|ha)[^\d]{0,16}?(?:xuống|xuong)\s*" + _REL_UNIT, re.I)
 
 
-def _relative_amount(raw: str, unit: str) -> int:
+def _relative_amount(raw: str, unit: str, text: str | None = None, end: int = 0) -> int:
     from decimal import Decimal
     factor = 1_000 if unit.lower() in {"nghìn", "nghin", "ngan", "k"} else 1_000_000
-    return int(Decimal(raw.replace(",", ".")) * factor)
+    value = Decimal(raw.replace(",", "."))
+    if factor == 1_000_000 and text is not None and not re.search(r"[.,]", raw):
+        tail = _spaced_tail(text, end)
+        if tail:
+            value += tail[0]
+    return int(value * factor)
 
 
 def relative_budget(text: str) -> dict | None:
@@ -357,20 +426,20 @@ def relative_budget(text: str) -> dict | None:
     text = strip_income(text)
     match = RELATIVE_BUDGET_UP_DELTA.search(text)
     if match:
-        return {"direction": "up", "amount_vnd": _relative_amount(match.group(1), match.group(2))}
+        return {"direction": "up", "amount_vnd": _relative_amount(match.group(1), match.group(2), text, match.end())}
     match = RELATIVE_BUDGET_SET.search(text)
     if match:
-        return {"direction": "set", "amount_vnd": _relative_amount(match.group(1), match.group(2))}
+        return {"direction": "set", "amount_vnd": _relative_amount(match.group(1), match.group(2), text, match.end())}
     match = RELATIVE_BUDGET_UP.search(text)
     if match:
-        return {"direction": "up", "amount_vnd": _relative_amount(match.group(1), match.group(2))}
+        return {"direction": "up", "amount_vnd": _relative_amount(match.group(1), match.group(2), text, match.end())}
     match = RELATIVE_BUDGET_DOWN_SET.search(text)
     if match:
         # "giảm ... xuống 4 triệu" là mức mới, không phải delta.
-        return {"direction": "set", "amount_vnd": _relative_amount(match.group(1), match.group(2))}
+        return {"direction": "set", "amount_vnd": _relative_amount(match.group(1), match.group(2), text, match.end())}
     match = RELATIVE_BUDGET_DOWN_DELTA.search(text)
     if match:
-        return {"direction": "down", "amount_vnd": _relative_amount(match.group(1), match.group(2))}
+        return {"direction": "down", "amount_vnd": _relative_amount(match.group(1), match.group(2), text, match.end())}
     return None
 
 
@@ -392,15 +461,49 @@ def rent_budget_hint(text: str) -> int | None:
     return amount if amount > 0 else None
 
 
+# Dấu hiệu khách nói mức tiền là TỔNG chi mỗi tháng. "điện nước" đứng một mình (ví dụ
+# "ưu tiên phòng có điện nước riêng") không phải dấu hiệu — phải đi kèm cụm bao gồm/tính cả/cả.
+_TOTAL_SCOPE = re.compile(
+    r"\btong (?:thang|chi phi|tien|cong|so tien|chi|cac chi phi|cong chi phi|ngan sach)\b"
+    r"|\ball[ -]?in\b|\btron goi\b|\btat ca (?:chi phi|cac khoan|khoan phi|phi)\b"
+    r"|\b(?:bao gom|gom|tinh ca|ke ca|kem|cong ca|luon|bao luon|da bao gom|tinh luon)\s+(?:ca\s+|luon\s+)?"
+    r"(?:tien\s+)?(?:dien|nuoc|phi|internet|wifi|gui xe|dich vu|chi phi|moi chi phi)\b"
+    r"|\bca (?:tien\s+)?(?:dien|nuoc|phi dich vu|phi|chi phi|internet)\b"
+    r"|\bchi tieu (?:moi|hang) thang\b|\bmoi thang (?:het|ton|chi) (?:khoang |toi da )?\d")
+
+
+_UTIL = r"(?:dien|nuoc|phi dich vu|internet|wifi|dich vu|gui xe)"
+# Cụm PHỦ ĐỊNH tiện ích ("chưa tính/chưa gồm/không bao gồm/ngoài/ngoài ra điện nước (và wifi)")
+# nói mức tiền KHÔNG phải tổng — chính nó là dấu hiệu tiền thuê (29/11), nên bỏ khỏi câu trước
+# khi tìm dấu hiệu "tổng" và ghi nhận rent.
+_NEGATED_UTILITIES = re.compile(
+    r"\b(?:chua|khong|ko|chang|ngoai(?:\s+ra)?)\s+(?:(?:bao gom|gom|tinh(?: them)?|ke|kem|tinh ca|ke ca|gom ca)\s+)?"
+    r"(?:ca\s+)?(?:tien\s+)?" + _UTIL + r"(?:\s*(?:,|va|voi|\+)?\s*(?:tien\s+)?" + _UTIL + r")*")
+# "điện nước tính/trả/đóng riêng", "tính riêng điện nước" — nhưng "phòng có điện nước riêng" (công
+# tơ riêng) KHÔNG phải dấu hiệu: phải có động từ tính/trả/đóng đi cùng "riêng".
+_UTILITIES_SEPARATE = re.compile(
+    r"\b(?:dien|nuoc)(?:\s+(?:nuoc|dien))?\s+(?:tinh|tra|dong|thanh toan|tu tra|tu dong|tach)\s+rieng\b"
+    r"|\b(?:tinh|tra|thanh toan|tach)\s+rieng\s+(?:tien\s+)?(?:dien|nuoc)\b")
+# "ưu tiên phòng"/"ưu tiên nhà" bỏ dấu thành "uu tien phong": không phải "tiền phòng".
+_RENT_WORDS = re.compile(r"(?<!uu )\b(?:tien|gia)\s+(?:thue|phong|nha(?!\s+nuoc))\b")
+# "tiền phòng và điện nước", "giá phòng cộng điện nước": tiền phòng + tiện ích = tổng.
+_PLUS_UTILITIES = re.compile(r"\b(?:va|cong|them|voi|\+)\s+(?:tien\s+)?(?:dien|nuoc|internet|wifi|phi dich vu)\b")
+
+
 def budget_scope_hint(text: str) -> str | None:
     """HN-13.2: cách hiểu mức tiền đọc TẤT ĐỊNH từ câu khách (kể cả câu chip
-    khách bấm gửi): "tiền thuê/giá thuê" → rent; "tổng tháng" → total. Không
+    khách bấm gửi): "tiền thuê/giá thuê/tiền phòng/giá phòng/tiền nhà", hoặc nói rõ
+    điện nước chưa tính/tính riêng → rent; "tổng tháng", "cả điện nước" → total. Không
     đoán khi câu không nêu — budget_scope chỉ áp khi chưa có giá trị."""
     value = folded(text)
-    if "tien thue" in value or "gia thue" in value:
-        return "rent"
-    if "tong thang" in value or "tong chi phi" in value:
+    rent_signal = bool(_UTILITIES_SEPARATE.search(value))
+    value, negated = _NEGATED_UTILITIES.subn(" ", value)
+    rent_signal = rent_signal or negated > 0
+    if _TOTAL_SCOPE.search(value) or (_RENT_WORDS.search(value) and _PLUS_UTILITIES.search(value)):
+        # "tổng tiền thuê"/"tiền thuê cả điện nước" vẫn là tổng; chỉ "tiền thuê" trơn là rent.
         return "total"
+    if rent_signal or _RENT_WORDS.search(value):
+        return "rent"
     return None
 
 
@@ -415,7 +518,12 @@ def budget_range(text: str) -> tuple[int, int] | None:
     if not match:
         return None
     low = int(Decimal(match.group(1).replace(",", ".")) * 1_000_000)
-    high = int(Decimal(match.group(2).replace(",", ".")) * 1_000_000)
+    high_value = Decimal(match.group(2).replace(",", "."))
+    if not re.search(r"[.,]", match.group(2)):
+        tail = _spaced_tail(text, match.end())
+        if tail:
+            high_value += tail[0]
+    high = int(high_value * 1_000_000)
     return (low, high) if 0 < low < high else None
 
 
@@ -475,6 +583,34 @@ _HUMAN_SUPPORT = re.compile(
     + _SUPPORT_PERSON + r"\b")
 
 
+# 29/11 (live): "có ai trực không, mình cần được tư vấn trực tiếp" → model đáp "Mình đang
+# trực đây" (giả làm người); "kết nối mình với admin" → "chưa thể kết nối". Mọi lời xin một
+# NGƯỜI của nền tảng đều là ticket hỗ trợ, nhận bằng luật. Nhóm này KHÔNG áp khi câu nhắc
+# chủ nhà/môi giới/xem phòng ("chủ nhà có trực tiếp dẫn xem không" là chuyện xem phòng).
+_PRONOUN = r"(?:minh|em|toi|tui|to|anh|chi|con)"
+_HUMAN_ASK = re.compile(
+    r"\bco ai (?:dang\s+)?(?:truc|online|o day|ho tro|tu van|giup|tra loi|san sang)\b"
+    r"|\bco (?:nhan vien|tu van vien|admin|nguoi|ai do)\s+(?:nao\s+)?(?:dang\s+)?(?:truc|online|ho tro|tu van|giup|tra loi)\b"
+    r"|\bai (?:do\s+)?(?:ho tro|tu van|giup|tra loi)\s+" + _PRONOUN + r"\b"
+    r"|\b(?:tu van|ho tro|noi chuyen|trao doi|gap|goi|tra loi)\s+truc tiep\b"
+    r"|\b(?:can|muon|xin|cho|nho)\s+(?:duoc\s+)?(?:" + _PRONOUN + r"\s+)?(?:gap|noi chuyen|chat|lien he|lien lac|goi)\s+(?:voi\s+)?(?:mot\s+)?"
+    r"(?:nguoi that|nguoi (?:ho tro|phu trach|truc|tu van|co chuyen mon)|admin|nhan vien|tu van vien)\b"
+    r"|\b(?:gap|goi|goi cho|noi chuyen voi|chat voi|nhan tin cho|lien he(?: voi)?|lien lac(?: voi)?|ket noi(?: voi)?"
+    r"|chuyen|noi voi|nho)\s+(?:" + _PRONOUN + r"\s+)?(?:voi\s+|sang\s+|qua\s+|cho\s+|toi\s+|den\s+)?(?:mot\s+|1\s+|ben\s+)?"
+    r"(?:nguoi that|nguoi (?:ho tro|phu trach|truc|tu van|co chuyen mon)|admin|quan tri vien|ban quan tri"
+    r"|nhan vien(?! van phong| ngan hang| cong ty)|tu van vien|cskh|tong dai|ho tro vien|bo phan ho tro)\b"
+    r"|\b(?:noi chuyen|chat|gap|lien he) voi nguoi(?!\s+(?:cho|thue|o\b|khac|ban|quen|nha|dung|dang|ta))"
+    r"|\bhotline\b|\bso tong dai\b|\bdoi ngu ho tro\b|\bcustomer (?:service|support)\b|\bsupport team\b")
+_HUMAN_ASK_EXCLUDE = re.compile(r"chu nha|moi gioi|dan (?:minh |em |toi )?(?:di )?xem|xem phong")
+
+
+def human_support_request(value: str) -> bool:
+    """value đã folded. True khi khách xin nói chuyện với người/nhân viên/admin của nền tảng."""
+    if _HUMAN_SUPPORT.search(value):
+        return True
+    return bool(_HUMAN_ASK.search(value)) and not _HUMAN_ASK_EXCLUDE.search(value)
+
+
 def fixed_intent(text: str) -> str | None:
     value = folded(text)
     # Loan what-if questions take the deterministic finance path; the branch sits
@@ -490,7 +626,7 @@ def fixed_intent(text: str) -> str | None:
                                       "nhan tin cho chu nha", "gap chu nha")):
         return "landlord_handover"
     if any(term in value for term in ("nguoi that", "nhan vien tu van", "gap quan ly")) \
-            or _HUMAN_SUPPORT.search(value):
+            or human_support_request(value):
         return "human_support"
     if any(term in value for term in ("noi quy", "quy dinh", "tam tru", "hoan coc", "lay lai coc", "quyen loi",
                                       "dieu khoan", "phap ly", "cam nang")):

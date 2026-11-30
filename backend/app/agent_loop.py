@@ -193,8 +193,21 @@ def _strip_income(payload):
     return payload
 
 
+# 30/11 (đo live L rf-compare, 2/2 lần): tin đăng ghi "gác cao 1m65", model viết lại đúng
+# "cao 1,65 m" nhưng "165" không nằm nguyên văn trong "1m65" → cả câu so sánh bị thay bằng
+# template. Số viết kiểu "1m65"/"4tr2" (đơn vị chen giữa phần nguyên và phần lẻ) được thêm
+# dạng ghép "165"/"42" vào nguồn đối chiếu; chỉ nối hai chữ số đã có sẵn, không sinh số mới.
+_UNIT_SPLIT_NUMBER = re.compile(r"(\d)\s?(?:m|tr|triệu|trieu)(\d{1,2})(?!\d)", re.I)
+
+
 def _number_key(value: str) -> str:
     return re.sub(r"[.,]", "", value)
+
+
+def _grounding_key(value: str) -> str:
+    key = _number_key(value)
+    joined = _UNIT_SPLIT_NUMBER.sub(r"\1\2", key)
+    return key if joined == key else key + "|" + joined
 
 
 def check_numbers(answer: str, user_text: str, tool_payloads: list[str]) -> str:
@@ -209,7 +222,7 @@ def check_numbers(answer: str, user_text: str, tool_payloads: list[str]) -> str:
     nó là HIỆU hoặc TỔNG của hai số khác cùng xuất hiện trong chính câu trả lời và
     bản thân hai số đó đã có căn cứ — phép tính kiểm được, không mở cửa cho số bịa
     (số chỉ khớp một hiệu/tổng tình cờ của dữ liệu ngoài câu vẫn bị chặn)."""
-    allowed = _number_key(user_text) + "|" + "|".join(_number_key(part) for part in tool_payloads)
+    allowed = _grounding_key(user_text) + "|" + "|".join(_grounding_key(part) for part in tool_payloads)
     keys = [_number_key(match.group(0)) for match in _NUMBER.finditer(answer)]
     grounded = {int(key) for key in keys if key.isdigit() and key in allowed}
     derived = {str(abs(a - b)) for a in grounded for b in grounded if a != b} \
@@ -726,6 +739,47 @@ def build_tools(service, session: dict, actor, text: str, toolbox: ToolBox,
             texts.extend([*(record.get("names") or []), *(record.get("aliases") or [])])
         return place, texts
 
+    def _require_city_backed(city: str, destination_place: dict | None, model_area: str | None = None):
+        """29/11: thành phố do MODEL ghi phải có căn cứ từ chính khách: câu khách (cả phiên) nêu
+        thành phố/quận của nó, điểm mốc khách nêu thuộc thành phố đó (find_place), hoặc nháp/
+        hồ sơ đã chốt thành phố đó từ trước. Không thì từ chối — model không tự đổi Nha Trang
+        thành TP.HCM."""
+        from .locations import canonical_area, city_for_area, find_area, find_city, find_unsupported_city
+        draft_city = service._draft(session["id"]).city
+        row = service.repo.session(session["id"])
+        confirmed_city = None
+        if row.get("profile_json"):
+            try:
+                confirmed_city = service._confirmed_profile(session["id"]).city
+            except Exception:
+                confirmed_city = None
+        if city in {draft_city, confirmed_city}:
+            return
+        history = service.repo.db.execute(
+            "SELECT text FROM hm_chat_transcripts WHERE session_id=? AND speaker='user'",
+            (session["id"],)).fetchall()
+        messages = [text, *(item["text"] for item in history)]
+        said = " . ".join(messages)
+        # 30/11 (đo live hội thoại change-mind): xét TỪNG câu — gộp cả phiên rồi lấy thành phố
+        # đầu tiên thì "phòng Hà Nội…" ở lượt trước che mất "đổi sang Quận 7 TP.HCM" lượt này.
+        if any(find_city(item) == city or city_for_area(find_area(item)) == city for item in messages):
+            return
+        if destination_place is not None and destination_place.get("city") == city:
+            return
+        if any(f'"city": "{city}"' in payload for payload in toolbox.grounding):
+            return
+        # 30/11 (đo live K, mx-1): "q.bthanh" không có trong bảng alias nhưng model đọc ra
+        # Bình Thạnh. Quận model ghi là quận THẬT của kho (canonical_area) thuộc đúng thành
+        # phố đó thì là căn cứ — miễn khách không nhắc thành phố ngoài phạm vi.
+        area = canonical_area(model_area) if model_area else None
+        if area and city_for_area(area) == city and find_unsupported_city(said) is None:
+            return
+        raise DomainError(
+            "city_not_stated",
+            "Khách chưa nêu thành phố này (và không nêu quận/điểm mốc thuộc nó). KHÔNG tự ghi "
+            "thành phố: nếu khách nhắc nơi ngoài TP.HCM/Hà Nội thì nói rõ HomeMatch chỉ phục vụ hai "
+            "thành phố đó; nếu chưa rõ thì gọi ask_user(field=\"city\").", 422)
+
     def update_needs(patch: dict):
         forbidden = {"rent_budget_hint_vnd", "monthly_budget_vnd", "monthly_income_vnd", "budget_hint_vnd",
                      "max_monthly_cost_vnd", "budget_hint", "role", "approved", "destination"}
@@ -734,6 +788,7 @@ def build_tools(service, session: dict, actor, text: str, toolbox: ToolBox,
                               f"Chỉ ghi nhu cầu qua các trường được cấp; trường tiền/quyền bị cấm: {sorted(forbidden & set(patch))}",
                               422)
         patch = dict(patch)
+        model_city = patch.get("city")
         if patch.get("people") is not None:
             from .clarify import blocking_people
             from .interpreter import people_hint
@@ -788,7 +843,9 @@ def build_tools(service, session: dict, actor, text: str, toolbox: ToolBox,
             history_rows = service.repo.db.execute(
                 "SELECT text FROM hm_chat_transcripts WHERE session_id=? AND speaker='user'",
                 (session["id"],)).fetchall()
+            from .locations import _expand_place_abbreviations
             user_folded = folded(text + " " + " ".join(row["text"] for row in history_rows))
+            user_folded = user_folded + " " + _expand_place_abbreviations(user_folded)
             if not any(_fold_contains(user_folded, value) for value in trace_texts if value):
                 raise DomainError(
                     "destination_not_mentioned",
@@ -820,6 +877,18 @@ def build_tools(service, session: dict, actor, text: str, toolbox: ToolBox,
                 if pinned_city:
                     patch["city"] = pinned_city
         patch.pop("destination_text", None)
+        # 30/11 (đo live M nd-06): điểm mốc của danh mục ("Landmark 81") thuộc đúng một thành
+        # phố — nháp chưa có thành phố thì ghim theo điểm mốc, như quận ở trên.
+        if destination_place is not None and destination_place.get("city") and not patch.get("city") \
+                and not service._draft(session["id"]).city:
+            patch["city"] = destination_place["city"]
+        # 30/11 (đo live L mt-01): model ghi thành phố mà bỏ sót quận khách nêu rõ trong câu
+        # ("tìm phòng Cầu Giấy") — thêm quận đọc tất định từ câu khi nó thuộc thành phố đó.
+        if patch.get("city") and "area" not in patch and not service._draft(session["id"]).area:
+            from .locations import city_for_area, stated_area
+            said_area = stated_area(text)
+            if said_area and city_for_area(said_area) == patch["city"]:
+                patch["area"] = said_area
         if destination_place is not None:
             current_draft = service._draft(session["id"])
             place = destination_place
@@ -876,6 +945,8 @@ def build_tools(service, session: dict, actor, text: str, toolbox: ToolBox,
             patch["destination"] = old if same_place else Destination(
                 label=place["label"], latitude=place["latitude"], longitude=place["longitude"],
                 uncertainty_m=place["uncertainty_m"], max_distance_m=3000)
+        if model_city:
+            _require_city_backed(str(model_city), destination_place, patch.get("area"))
         updated = service._apply_agent_patch(session["id"], patch)
         return {"saved": True, "fields": sorted(updated),
                 "destination_radius_m": service._draft(session["id"]).destination.max_distance_m
@@ -2087,11 +2158,12 @@ def run_turn(service, session: dict, actor, text: str,
                                               applied_budget_vnd=hint or None)
             if violation is not None:
                 guard_replaced = True
+                # 30/11: ghi MÃ vi phạm (không chép câu trả lời) để trace cho biết guard nào chặn.
                 steps.append({"tool": "guard_output",
-                              "detail": "Đã thay câu trả lời vi phạm guard đầu ra",
+                              "detail": f"Đã thay câu trả lời vi phạm guard đầu ra ({violation})",
                               "ok": True, "duration_ms": 0})
                 service._record_step("guard", "guard_output", True,
-                                     "Đã thay câu trả lời vi phạm guard đầu ra")
+                                     f"Đã thay câu trả lời vi phạm guard đầu ra ({violation})")
                 if emit is not None:
                     emit({"name": "guardrail", "kind": "guardrail",
                           "detail": "Câu trả lời vi phạm guard đầu ra — đã thay bằng câu an toàn"})

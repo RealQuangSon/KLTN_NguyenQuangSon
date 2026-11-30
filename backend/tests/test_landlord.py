@@ -71,13 +71,29 @@ def test_online_viewing_goes_to_the_rooms_landlord_with_a_meeting_link(two_landl
     room = two_landlords.results(sid, renter)["results"][0]
     when = datetime.now(timezone.utc) + timedelta(days=1)
     viewing = two_landlords.request_viewing(sid, renter, room["room_id"], when, "v1", mode="online")
-    assert viewing["landlord_id"] == room["landlord_id"] and viewing["meeting_url"].startswith("https://meet.jit.si/")
+    assert viewing["landlord_id"] == room["landlord_id"] and viewing["meeting_url"] == f"https://jitsi.riot.im/homematch-{viewing['id']}"
     other = OWNER_B if room["landlord_id"] == "owner2" else OWNER_2
     with pytest.raises(DomainError):
         two_landlords.respond_viewing(viewing["id"], other, "confirmed")
     owner = Actor(id=room["landlord_id"], role="owner")
     assert [item["id"] for item in two_landlords.viewings(owner)] == [viewing["id"]]
     assert two_landlords.respond_viewing(viewing["id"], owner, "confirmed")["status"] == "confirmed"
+
+
+def test_meeting_server_is_configurable_and_old_viewings_follow_it(two_landlords, renter, monkeypatch):
+    sid, _ = shortlist(two_landlords, renter)
+    room = two_landlords.results(sid, renter)["results"][0]
+    when = datetime.now(timezone.utc) + timedelta(days=1)
+    viewing = two_landlords.request_viewing(sid, renter, room["room_id"], when, "v-meet", mode="online")
+    monkeypatch.setenv("HOMEMATCH_MEETING_BASE_URL", "https://jitsi.example.org/")
+    shown = next(item for item in two_landlords.viewings(renter) if item["id"] == viewing["id"])
+    assert shown["meeting_url"] == f"https://jitsi.example.org/homematch-{viewing['id']}"
+    offline = two_landlords.request_viewing(sid, renter, room["room_id"], when + timedelta(hours=3), "v-off")
+    assert next(item for item in two_landlords.viewings(renter) if item["id"] == offline["id"])["meeting_url"] is None
+    from backend.app.meeting import meeting_url
+    monkeypatch.setenv("HOMEMATCH_MEETING_BASE_URL", "http://insecure.example")
+    with pytest.raises(ValueError):
+        meeting_url("x", "online")
 
 
 def test_published_run_notifies_renter_and_nothing_to_landlords(two_landlords, renter):

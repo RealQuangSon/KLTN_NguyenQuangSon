@@ -1,0 +1,468 @@
+{
+ "kind": "live_heldout",
+ "label": "heldout-N-ng-run2",
+ "run": 2,
+ "catalog": ".local/chotot/chotot-2026-11-07-5k-r2/catalog.json",
+ "fixture": "/private/tmp/claude-501/-Users-son-KLTN-NguyenQuangSon/b06d941f-d702-4459-b958-581f27aa2dd1/scratchpad/N_people_subset.json",
+ "fixture_sha256_16": "304b9d8f19c81c36",
+ "script_sha256_16": "866b7215421b4d4c",
+ "model": "openai/gpt-6-luna",
+ "analyst": "jev",
+ "measured_at": "2026-11-29T16:45:05.536405+00:00",
+ "elapsed_s": 34.6,
+ "total_cost_usd": 0.0012,
+ "conversations": [
+  {
+   "id": "sc-01",
+   "group": "cách hiểu mức tiền",
+   "passed": true,
+   "failed": [],
+   "turns": [
+    {
+     "turn": 1,
+     "text": "phòng Gò Vấp giá phòng 3 triệu, điện nước tính riêng",
+     "setup": false,
+     "latency_ms": 5742,
+     "status": "published",
+     "agent_mode": "fast_path",
+     "agents": null,
+     "route": null,
+     "llm_calls": 0,
+     "cost_usd": 0.000259,
+     "message": "Căn 1 hợp nhất về khu vực: ở Gò Vấp, rộng 24 m². Tổng tháng 3.840.000 ₫, cao hơn mức thuê tối đa 3.000.000 ₫ bạn nêu; tin chưa ghi tiền điện nước.\n\nCăn 2 ở Gò Vấp, rộng 15 m²; tổng tháng 3.426.000 ₫, cao hơn mức 3.000.000 ₫.\n\nCăn 3 ở Gò Vấp, rộng 25 m²; tổng tháng 3.872.000 ₫, cao hơn mức 3.000.000 ₫.\n\nKhi xem, hỏi chủ nhà tiền điện nước tính riêng cụ thể thế nào.",
+     "questions": null,
+     "chip_field": null,
+     "chips": [],
+     "understood": {
+      "city": "TP.HCM",
+      "area": "Quận Gò Vấp",
+      "people": 1,
+      "budget": 3000000,
+      "budget_scope": "rent",
+      "room_type": "room",
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "city": "ok",
+      "budget": "ok",
+      "budget_scope": "ok",
+      "area": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sc-02",
+   "group": "cách hiểu mức tiền",
+   "passed": true,
+   "failed": [],
+   "turns": [
+    {
+     "turn": 1,
+     "text": "tim phong Cau Giay tien nha 4 trieu chua gom dien nuoc",
+     "setup": false,
+     "latency_ms": 217,
+     "status": "needs_clarification",
+     "agent_mode": "fast_path",
+     "agents": null,
+     "route": null,
+     "llm_calls": 0,
+     "cost_usd": 0.0,
+     "message": "Bạn dự định ở mấy người?",
+     "questions": [
+      "Bạn dự định ở mấy người?"
+     ],
+     "chip_field": "people",
+     "chips": [
+      "Ở 1 người (22 căn, từ 1.820.000 ₫)",
+      "Ở 2 người (21 căn, từ 1.820.000 ₫)",
+      "Ở 3 người (19 căn, từ 1.820.000 ₫)"
+     ],
+     "understood": {
+      "city": "Hà Nội",
+      "area": "Quận Cầu Giấy",
+      "people": null,
+      "budget": 4000000,
+      "budget_scope": "rent",
+      "room_type": "room",
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "city": "ok",
+      "budget": "ok",
+      "budget_scope": "ok",
+      "area": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sc-03",
+   "group": "cách hiểu mức tiền",
+   "passed": true,
+   "failed": [],
+   "turns": [
+    {
+     "turn": 1,
+     "text": "Quận 7, mỗi tháng tất cả các khoản không quá 6 triệu",
+     "setup": false,
+     "latency_ms": 9346,
+     "status": "needs_clarification",
+     "agent_mode": "loop",
+     "agents": [
+      "needs"
+     ],
+     "route": "needs",
+     "llm_calls": 3,
+     "cost_usd": 0.000187,
+     "message": "Mình đã ghi nhận khu vực Quận 7 và tổng chi phí mỗi tháng tối đa 6 triệu. Bạn dự định có bao nhiêu người ở?",
+     "questions": [
+      "Mình đã ghi nhận khu vực Quận 7 và tổng chi phí mỗi tháng tối đa 6 triệu. Bạn dự định có bao nhiêu người ở?"
+     ],
+     "chip_field": "people",
+     "chips": [
+      "Ở 1 người (45 căn, từ 2.120.000 ₫)",
+      "Ở 2 người (42 căn, từ 2.120.000 ₫)",
+      "Ở 3 người (42 căn, từ 2.120.000 ₫)"
+     ],
+     "understood": {
+      "city": "TP.HCM",
+      "area": "Quận 7",
+      "people": null,
+      "budget": 6000000,
+      "budget_scope": "total",
+      "room_type": "room",
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "city": "ok",
+      "budget": "ok",
+      "budget_scope": "ok",
+      "area": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "sc-04",
+   "group": "cách hiểu mức tiền",
+   "passed": true,
+   "failed": [],
+   "turns": [
+    {
+     "turn": 1,
+     "text": "phòng Long Biên tiền nhà cả điện nước tầm 3 triệu rưỡi",
+     "setup": false,
+     "latency_ms": 4483,
+     "status": "published",
+     "agent_mode": "fast_path",
+     "agents": null,
+     "route": null,
+     "llm_calls": 0,
+     "cost_usd": 0.000234,
+     "message": "Căn 1 hợp nhất vì ở Long Biên, rộng 20 m² và tổng tháng 3.420.000 ₫, không vượt mức 3.500.000 ₫.\n\nCăn 2 ở Long Biên, rộng 20 m²; tổng tháng 3.420.000 ₫, không vượt mức 3.500.000 ₫.\n\nCăn 3 ở Long Biên, rộng 14 m²; tổng tháng 3.150.000 ₫, không vượt mức 3.500.000 ₫.\n\nKhi xem, hỏi chủ nhà tiền điện và nước tính thế nào để biết tổng chi phí thực tế.",
+     "questions": null,
+     "chip_field": null,
+     "chips": [],
+     "understood": {
+      "city": "Hà Nội",
+      "area": "Quận Long Biên",
+      "people": 1,
+      "budget": 3500000,
+      "budget_scope": "total",
+      "room_type": "room",
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "city": "ok",
+      "budget": "ok",
+      "budget_scope": "ok",
+      "area": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "pp-01",
+   "group": "số người",
+   "passed": true,
+   "failed": [],
+   "turns": [
+    {
+     "turn": 1,
+     "text": "phong Quan 10 cho 2 nguoi o, duoi 5tr",
+     "setup": false,
+     "latency_ms": 96,
+     "status": "needs_clarification",
+     "agent_mode": "fast_path",
+     "agents": null,
+     "route": null,
+     "llm_calls": 0,
+     "cost_usd": 0.0,
+     "message": "Mức tiền bạn nêu hiểu thế nào cho đúng?",
+     "questions": [
+      "Mức tiền bạn nêu hiểu thế nào cho đúng?"
+     ],
+     "chip_field": "budget_scope",
+     "chips": [
+      "Trần TỔNG THÁNG (gồm phí) (28 căn, từ 2.620.000 ₫)",
+      "Chỉ trần tiền THUÊ (43 căn, từ 2.620.000 ₫)"
+     ],
+     "understood": {
+      "city": "TP.HCM",
+      "area": "Quận 10",
+      "people": 2,
+      "budget": 5000000,
+      "budget_scope": null,
+      "room_type": null,
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "city": "ok",
+      "people": "ok",
+      "budget": "ok",
+      "area": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "pp-02",
+   "group": "số người",
+   "passed": true,
+   "failed": [],
+   "turns": [
+    {
+     "turn": 1,
+     "text": "nhóm 4 bạn sinh viên cần phòng Thủ Đức, mỗi tháng tổng 8 triệu",
+     "setup": false,
+     "latency_ms": 261,
+     "status": "needs_clarification",
+     "agent_mode": "fast_path",
+     "agents": null,
+     "route": null,
+     "llm_calls": 0,
+     "cost_usd": 0.0,
+     "message": "Bạn muốn tìm loại chỗ ở nào?",
+     "questions": [
+      "Bạn muốn tìm loại chỗ ở nào?"
+     ],
+     "chip_field": "room_type",
+     "chips": [
+      "Phòng trọ (156 căn, từ 1.970.000 ₫)",
+      "Studio (4 căn, từ 5.020.000 ₫)",
+      "Căn hộ (40 căn, từ 3.786.700 ₫)"
+     ],
+     "understood": {
+      "city": "TP.HCM",
+      "area": "TP. Thủ Đức",
+      "people": 4,
+      "budget": 8000000,
+      "budget_scope": null,
+      "room_type": null,
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "city": "ok",
+      "people": "ok",
+      "budget": "ok",
+      "area": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "pp-03",
+   "group": "số người",
+   "passed": true,
+   "failed": [],
+   "turns": [
+    {
+     "turn": 1,
+     "text": "2 vo chong tim phong Ha Dong tam 4 trieu",
+     "setup": false,
+     "latency_ms": 75,
+     "status": "needs_clarification",
+     "agent_mode": "fast_path",
+     "agents": null,
+     "route": null,
+     "llm_calls": 0,
+     "cost_usd": 0.0,
+     "message": "Mức tiền bạn nêu hiểu thế nào cho đúng?",
+     "questions": [
+      "Mức tiền bạn nêu hiểu thế nào cho đúng?"
+     ],
+     "chip_field": "budget_scope",
+     "chips": [
+      "Trần TỔNG THÁNG (gồm phí) (23 căn, từ 2.120.000 ₫)",
+      "Chỉ trần tiền THUÊ (55 căn, từ 2.120.000 ₫)"
+     ],
+     "understood": {
+      "city": "Hà Nội",
+      "area": "Quận Hà Đông",
+      "people": 2,
+      "budget": 4000000,
+      "budget_scope": null,
+      "room_type": null,
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "city": "ok",
+      "people": "ok",
+      "budget": "ok",
+      "area": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "mx-1",
+   "group": "câu viết tắt, lộn xộn",
+   "passed": true,
+   "failed": [],
+   "turns": [
+    {
+     "turn": 1,
+     "text": "p khép kín Ba Đình 3tr8 đổ lại 1ng",
+     "setup": false,
+     "latency_ms": 9034,
+     "status": "needs_clarification",
+     "agent_mode": "loop",
+     "agents": [
+      "needs"
+     ],
+     "route": "needs",
+     "llm_calls": 3,
+     "cost_usd": 0.000296,
+     "message": "Mức tiền bạn nêu hiểu thế nào cho đúng?",
+     "questions": [
+      "Mức tiền bạn nêu hiểu thế nào cho đúng?"
+     ],
+     "chip_field": "budget_scope",
+     "chips": [
+      "Trần TỔNG THÁNG (gồm phí) (7 căn, từ 2.220.000 ₫)",
+      "Chỉ trần tiền THUÊ (12 căn, từ 2.220.000 ₫)"
+     ],
+     "understood": {
+      "city": "Hà Nội",
+      "area": "Quận Ba Đình",
+      "people": 1,
+      "budget": 3800000,
+      "budget_scope": null,
+      "room_type": "room",
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "city": "ok",
+      "people": "ok",
+      "budget": "ok",
+      "area": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "mx-2",
+   "group": "câu viết tắt, lộn xộn",
+   "passed": true,
+   "failed": [],
+   "turns": [
+    {
+     "turn": 1,
+     "text": "cần gấp phòng Q.Tân Phú, 2ng, ~3tr5 all in",
+     "setup": false,
+     "latency_ms": 5092,
+     "status": "published",
+     "agent_mode": "fast_path",
+     "agents": null,
+     "route": null,
+     "llm_calls": 0,
+     "cost_usd": 0.00022,
+     "message": "Căn 1 hợp nhất: ở Quận Tân Phú, tổng tháng 3.494.000 ₫, sát mức khoảng 3tr5 all in; diện tích 18 m². Tin chưa ghi sức chứa.\n\nCăn 2: tổng tháng 2.310.000 ₫, diện tích 15 m²; tin ghi chỉ dành cho nữ.\n\nCăn 3: tổng tháng 3.390.000 ₫, diện tích 15 m².\n\nKhi xem Căn 1, hỏi chủ nhà có nhận 2 người không.",
+     "questions": null,
+     "chip_field": null,
+     "chips": [],
+     "understood": {
+      "city": "TP.HCM",
+      "area": "Quận Tân Phú",
+      "people": 2,
+      "budget": 3500000,
+      "budget_scope": "total",
+      "room_type": "room",
+      "destination": null
+     },
+     "view_room": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_empty_chip": "ok",
+      "no_internal_terms": "ok",
+      "no_code_leak": "ok",
+      "city": "ok",
+      "people": "ok",
+      "budget": "ok",
+      "budget_scope": "ok",
+      "area": "ok"
+     }
+    }
+   ]
+  }
+ ]
+}

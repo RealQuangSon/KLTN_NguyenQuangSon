@@ -1,0 +1,52 @@
+# HomeMatch bằng Docker Compose: PostgreSQL (pgvector) + API + giao diện (nginx, cổng 8080).
+# Chạy:  cp infra/compose.env.example infra/compose.env  (sửa mật khẩu)  rồi
+#        docker compose -f infra/compose.yaml --env-file infra/compose.env up -d
+# Có image dựng sẵn từ CI thì `pull` thay cho `--build` (xem docs/trien-khai-docker.md).
+name: homematch
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: homematch
+      POSTGRES_USER: homematch
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?đặt POSTGRES_PASSWORD trong compose.env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U homematch -d homematch"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    image: ${HOMEMATCH_IMAGE_PREFIX:-homematch}-api:${HOMEMATCH_IMAGE_TAG:-local}
+    build:
+      context: ..
+      dockerfile: infra/docker/Dockerfile.api
+    restart: unless-stopped
+    env_file: compose.env
+    environment:
+      HOMEMATCH_DATABASE_URL: postgresql://homematch:${POSTGRES_PASSWORD}@db:5432/homematch
+      HOMEMATCH_AUTH_MODE: seed
+    volumes:
+      - media:/app/.local/media
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    image: ${HOMEMATCH_IMAGE_PREFIX:-homematch}-web:${HOMEMATCH_IMAGE_TAG:-local}
+    build:
+      context: ..
+      dockerfile: infra/docker/Dockerfile.web
+    restart: unless-stopped
+    ports:
+      - "${HOMEMATCH_WEB_PORT:-8080}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  media:

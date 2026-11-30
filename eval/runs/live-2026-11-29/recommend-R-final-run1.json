@@ -1,0 +1,3732 @@
+{
+ "kind": "live_recommend",
+ "label": "R-final",
+ "run": 1,
+ "catalog": ".local/chotot/chotot-2026-11-07-5k-r2/catalog.json",
+ "fixture": "eval/fixtures/live_recommend_1118.json",
+ "fixture_sha256_16": "f8497278b6433d7a",
+ "script_sha256_16": "e354b0ce59da4683",
+ "model": "openai/gpt-6-luna",
+ "analyst": "jev",
+ "measured_at": "2026-11-29T17:35:05.814129+00:00",
+ "elapsed_s": 180.5,
+ "total_cost_usd": 0.0113,
+ "scenarios": [
+  {
+   "id": "r01",
+   "expect": {
+    "city": "TP.HCM",
+    "area": "Quận 10",
+    "room_type": "room",
+    "people": 1,
+    "budget": 5000000,
+    "scope": "total"
+   },
+   "passed": true,
+   "failed": [],
+   "checks": {
+    "reached": "ok",
+    "profile.city": "ok",
+    "profile.area": "ok",
+    "profile.room_type": "ok",
+    "profile.people": "ok",
+    "profile.budget": "ok",
+    "rooms_valid": "ok",
+    "cost_consistent": "ok",
+    "recall": "ok",
+    "numbers": "ok"
+   },
+   "info": {
+    "matches_in_catalog": 29,
+    "total_matches": 29,
+    "cheaper_hidden": 4,
+    "radius_m": null
+   },
+   "profile": {
+    "city": "TP.HCM",
+    "area": "Quận 10",
+    "room_type": "room",
+    "min_bedrooms": null,
+    "max_monthly_cost_vnd": 5000000,
+    "max_rent_vnd": null,
+    "min_rent_vnd": null,
+    "min_area_m2": null,
+    "min_area_hard": false,
+    "prefer_cheapest": false,
+    "budget_approx": false,
+    "max_initial_cash_vnd": null,
+    "monthly_income_vnd": null,
+    "cost_split": "none",
+    "loan": null,
+    "must_amenities": [],
+    "preferences": [],
+    "scenario": {
+     "people": 1,
+     "vehicles": 1,
+     "electricity_kwh": "140",
+     "water_m3": "3",
+     "moving_vnd": 300000,
+     "setup_vnd": 200000
+    },
+    "destination": null,
+    "soft_description": null,
+    "accept_estimated_data": false
+   },
+   "shown": [
+    {
+     "position": 1,
+     "room_id": "chotot-179186353",
+     "title": "Phòng trọ đường Hồ Thị Kỷ gần phố ẩm thực",
+     "area": "Quận 10",
+     "room_type": "room",
+     "rent_vnd": 2800000,
+     "monthly_total_vnd": 3690000,
+     "own_total_vnd": 3690000,
+     "estimated": true,
+     "area_m2": 13.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    },
+    {
+     "position": 2,
+     "room_id": "chotot-179842362",
+     "title": "cho thuê phòng trọ",
+     "area": "Quận 10",
+     "room_type": "room",
+     "rent_vnd": 4000000,
+     "monthly_total_vnd": 4890000,
+     "own_total_vnd": 4890000,
+     "estimated": true,
+     "area_m2": 18.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    },
+    {
+     "position": 3,
+     "room_id": "chotot-179907131",
+     "title": "Phòng trọ Cách mạng thánng 8",
+     "area": "Quận 10",
+     "room_type": "room",
+     "rent_vnd": 2800000,
+     "monthly_total_vnd": 3860000,
+     "own_total_vnd": 3860000,
+     "estimated": true,
+     "area_m2": 15.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    },
+    {
+     "position": 4,
+     "room_id": "chotot-178910624",
+     "title": "Phòng 12m2 có máy lạnh kế Go Miền Đông",
+     "area": "Quận 10",
+     "room_type": "room",
+     "rent_vnd": 1800000,
+     "monthly_total_vnd": 2902000,
+     "own_total_vnd": 2902000,
+     "estimated": true,
+     "area_m2": 12.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    },
+    {
+     "position": 5,
+     "room_id": "chotot-179824554",
+     "title": "CHO THUÊ PHÒNG CỬA SỔ CÓ SÂN RỘNG TRƯỚC MẶT Q.10 MỚI CHỈ 3.1 TR/THÁNG",
+     "area": "Quận 10",
+     "room_type": "room",
+     "rent_vnd": 3100000,
+     "monthly_total_vnd": 4040000,
+     "own_total_vnd": 4040000,
+     "estimated": true,
+     "area_m2": 15.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    }
+   ],
+   "turns": [
+    {
+     "text": "phòng trọ Quận 10 TP.HCM tổng tháng dưới 5 triệu cho 1 người",
+     "scripted": true,
+     "latency_ms": 2848,
+     "status": "published",
+     "agent_mode": "fast_path",
+     "llm_calls": 0,
+     "cost_usd": 0.000258,
+     "message": "Căn 1 hợp nhất nếu bạn tìm phòng ở Quận 10 cho 1 người: tổng tháng 3.690.000 ₫, dưới mức 5.000.000 ₫, diện tích 13 m². Tiện ích và sức chứa chưa ghi trong tin.\n\nCăn 2: tổng tháng 4.890.000 ₫, dưới mức 5.000.000 ₫; diện tích 18 m². Tiện ích và sức chứa chưa ghi trong tin.\n\nCăn 3: tổng tháng 3.860.000 ₫, dưới mức 5.000.000 ₫; diện tích 15 m². Tiện ích và sức chứa chưa ghi trong tin.\n\nKhi xem Căn 1, nên hỏi chủ nhà phí điện và phí dịch vụ tính thế nào vì tin chưa ghi.",
+     "questions": null,
+     "chip_field": null,
+     "chips": [],
+     "results_status": "published",
+     "run_id": "40fefba8-e396-4128-8f2f-7e4c3e53470e",
+     "result_ids": [
+      "chotot-179186353",
+      "chotot-179842362",
+      "chotot-179907131",
+      "chotot-178910624",
+      "chotot-179824554"
+     ],
+     "total_matches": 29,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_code_leak": "ok",
+      "no_internal_terms": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "r02",
+   "expect": {
+    "city": "TP.HCM",
+    "area": "Bình Thạnh",
+    "room_type": "studio",
+    "people": 1,
+    "budget": 7000000,
+    "scope": "rent"
+   },
+   "passed": true,
+   "failed": [],
+   "checks": {
+    "reached": "ok",
+    "profile.city": "ok",
+    "profile.area": "ok",
+    "profile.room_type": "ok",
+    "profile.people": "ok",
+    "profile.budget": "ok",
+    "rooms_valid": "ok",
+    "cost_consistent": "ok",
+    "recall": "ok",
+    "numbers": "ok"
+   },
+   "info": {
+    "matches_in_catalog": 2,
+    "total_matches": 2,
+    "cheaper_hidden": 0,
+    "radius_m": null
+   },
+   "profile": {
+    "city": "TP.HCM",
+    "area": "Quận Bình Thạnh",
+    "room_type": "studio",
+    "min_bedrooms": null,
+    "max_monthly_cost_vnd": null,
+    "max_rent_vnd": 7000000,
+    "min_rent_vnd": null,
+    "min_area_m2": null,
+    "min_area_hard": false,
+    "prefer_cheapest": false,
+    "budget_approx": false,
+    "max_initial_cash_vnd": null,
+    "monthly_income_vnd": null,
+    "cost_split": "none",
+    "loan": null,
+    "must_amenities": [],
+    "preferences": [],
+    "scenario": {
+     "people": 1,
+     "vehicles": 1,
+     "electricity_kwh": "140",
+     "water_m3": "3",
+     "moving_vnd": 300000,
+     "setup_vnd": 200000
+    },
+    "destination": null,
+    "soft_description": null,
+    "accept_estimated_data": false
+   },
+   "shown": [
+    {
+     "position": 1,
+     "room_id": "chotot-179938314",
+     "title": "phòng studio vip 3 cửa sổ p.25 , b.thạnh , 3tr500",
+     "area": "Quận Bình Thạnh",
+     "room_type": "studio",
+     "rent_vnd": 3500000,
+     "monthly_total_vnd": 4517000,
+     "own_total_vnd": 4517000,
+     "estimated": true,
+     "area_m2": 19.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    },
+    {
+     "position": 2,
+     "room_id": "chotot-170222927",
+     "title": "Thuê ngay studio ban công 35m2 tại Chu Văn An gần trường ĐH UTH",
+     "area": "Quận Bình Thạnh",
+     "room_type": "studio",
+     "rent_vnd": 6200000,
+     "monthly_total_vnd": 7220000,
+     "own_total_vnd": 7220000,
+     "estimated": true,
+     "area_m2": 35.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    }
+   ],
+   "turns": [
+    {
+     "text": "studio Bình Thạnh giá thuê tối đa 7 triệu, mình ở 1 mình",
+     "scripted": true,
+     "latency_ms": 3915,
+     "status": "published",
+     "agent_mode": "fast_path",
+     "llm_calls": 0,
+     "cost_usd": 0.00037,
+     "message": "Căn 1 hợp nhất: studio ở Bình Thạnh, tổng tháng 4.517.000 ₫, thấp hơn mức tối đa 7.000.000 ₫; diện tích 19 m².\n\nCăn 2 cũng là studio ở Bình Thạnh, diện tích 35 m²; tổng tháng 7.220.000 ₫, vượt mức tối đa 7.000.000 ₫.\n\nKhi xem Căn 1, hỏi sức chứa có phù hợp một người không vì tin chưa ghi.",
+     "questions": null,
+     "chip_field": null,
+     "chips": [],
+     "results_status": "published",
+     "run_id": "ff8d5024-c322-4afe-b227-3bff473b3b38",
+     "result_ids": [
+      "chotot-179938314",
+      "chotot-170222927"
+     ],
+     "total_matches": 2,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_code_leak": "ok",
+      "no_internal_terms": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "r03",
+   "expect": {
+    "city": "Hà Nội",
+    "area": "Cầu Giấy",
+    "room_type": "apartment",
+    "bedrooms": 2,
+    "people": 3,
+    "budget": 15000000,
+    "scope": "total"
+   },
+   "passed": true,
+   "failed": [],
+   "checks": {
+    "reached": "ok",
+    "profile.city": "ok",
+    "profile.area": "ok",
+    "profile.room_type": "ok",
+    "profile.people": "ok",
+    "profile.budget": "ok",
+    "profile.bedrooms": "ok",
+    "rooms_valid": "ok",
+    "cost_consistent": "ok",
+    "recall": "ok",
+    "numbers": "ok"
+   },
+   "info": {
+    "matches_in_catalog": 15,
+    "total_matches": 15,
+    "cheaper_hidden": 4,
+    "radius_m": null
+   },
+   "profile": {
+    "city": "Hà Nội",
+    "area": "Quận Cầu Giấy",
+    "room_type": "apartment",
+    "min_bedrooms": 2,
+    "max_monthly_cost_vnd": 15000000,
+    "max_rent_vnd": null,
+    "min_rent_vnd": null,
+    "min_area_m2": null,
+    "min_area_hard": false,
+    "prefer_cheapest": false,
+    "budget_approx": false,
+    "max_initial_cash_vnd": null,
+    "monthly_income_vnd": null,
+    "cost_split": "none",
+    "loan": null,
+    "must_amenities": [],
+    "preferences": [],
+    "scenario": {
+     "people": 3,
+     "vehicles": 1,
+     "electricity_kwh": "140",
+     "water_m3": "3",
+     "moving_vnd": 300000,
+     "setup_vnd": 200000
+    },
+    "destination": null,
+    "soft_description": null,
+    "accept_estimated_data": false
+   },
+   "shown": [
+    {
+     "position": 1,
+     "room_id": "chotot-179846630",
+     "title": "Cho thuê căn hộ cc tầng 4 , Khu Trung Hòa Nhân Chính, Cầu Giấy",
+     "area": "Quận Cầu Giấy",
+     "room_type": "apartment",
+     "rent_vnd": 12000000,
+     "monthly_total_vnd": 12831000,
+     "own_total_vnd": 12831000,
+     "estimated": true,
+     "area_m2": 100.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    },
+    {
+     "position": 2,
+     "room_id": "chotot-174717827",
+     "title": "Cho thuê căn hộ 2PN giá 10tr đủ đồ phố Trần Quý Kiên, Cầu Giấy",
+     "area": "Quận Cầu Giấy",
+     "room_type": "apartment",
+     "rent_vnd": 10000000,
+     "monthly_total_vnd": 11020000,
+     "own_total_vnd": 11020000,
+     "estimated": true,
+     "area_m2": 80.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    },
+    {
+     "position": 3,
+     "room_id": "chotot-178725012",
+     "title": "Căn hộ tầng 6, Rộng 60m2 2 phòng ngủ, 1wc tại ngõ 165 Dương Quàng Hàm",
+     "area": "Quận Cầu Giấy",
+     "room_type": "apartment",
+     "rent_vnd": 7500000,
+     "monthly_total_vnd": 8520000,
+     "own_total_vnd": 8520000,
+     "estimated": true,
+     "area_m2": 60.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    },
+    {
+     "position": 4,
+     "room_id": "chotot-178766838",
+     "title": "Cho thuê căn hộ 17T11 Nguyễn Thị Định, 70m2, 2 ngủ",
+     "area": "Quận Cầu Giấy",
+     "room_type": "apartment",
+     "rent_vnd": 13000000,
+     "monthly_total_vnd": 14020000,
+     "own_total_vnd": 14020000,
+     "estimated": true,
+     "area_m2": 70.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    },
+    {
+     "position": 5,
+     "room_id": "chotot-178932605",
+     "title": "Cho thuê căn hộ 17T10 phố nguyễn thị định DT75m2 , 2PN đồ cơ bản 9 tr",
+     "area": "Quận Cầu Giấy",
+     "room_type": "apartment",
+     "rent_vnd": 9000000,
+     "monthly_total_vnd": 10020000,
+     "own_total_vnd": 10020000,
+     "estimated": true,
+     "area_m2": 75.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    }
+   ],
+   "turns": [
+    {
+     "text": "căn hộ 2 phòng ngủ ở Cầu Giấy cho 3 người, tổng tháng dưới 15 triệu",
+     "scripted": true,
+     "latency_ms": 4172,
+     "status": "published",
+     "agent_mode": "fast_path",
+     "llm_calls": 0,
+     "cost_usd": 0.000379,
+     "message": "Căn 1 hợp nhất vì ở Cầu Giấy, rộng 100 m² và tổng tháng 12.831.000 ₫, dưới mức 15.000.000 ₫. Tin chưa ghi số phòng ngủ, sức chứa hay tiện ích.\nCăn 2 ở Cầu Giấy, rộng 80 m², tổng tháng 11.020.000 ₫, dưới mức 15.000.000 ₫; tin chưa ghi sức chứa.\nCăn 3 ở Cầu Giấy, rộng 60 m², tổng tháng 8.520.000 ₫, dưới mức 15.000.000 ₫; tin chưa ghi sức chứa.\nKhi xem, hỏi chủ nhà căn có đủ 2 phòng ngủ và phù hợp cho 3 người ở không.",
+     "questions": null,
+     "chip_field": null,
+     "chips": [],
+     "results_status": "published",
+     "run_id": "200b90ef-379e-4444-bd3d-5e4f2d94095b",
+     "result_ids": [
+      "chotot-179846630",
+      "chotot-174717827",
+      "chotot-178725012",
+      "chotot-178766838",
+      "chotot-178932605"
+     ],
+     "total_matches": 15,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_code_leak": "ok",
+      "no_internal_terms": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "r04",
+   "expect": {
+    "city": "Hà Nội",
+    "room_type": "room",
+    "people": 1,
+    "budget": 4000000,
+    "scope": "total",
+    "destination": "hn-hust"
+   },
+   "passed": true,
+   "failed": [],
+   "checks": {
+    "reached": "ok",
+    "profile.city": "ok",
+    "profile.room_type": "ok",
+    "profile.people": "ok",
+    "profile.budget": "ok",
+    "profile.destination": "ok",
+    "rooms_valid": "ok",
+    "cost_consistent": "ok",
+    "recall": "ok",
+    "numbers": "ok"
+   },
+   "info": {
+    "matches_in_catalog": 27,
+    "total_matches": 27,
+    "cheaper_hidden": 3,
+    "radius_m": 3000.0
+   },
+   "profile": {
+    "city": "Hà Nội",
+    "area": null,
+    "room_type": "room",
+    "min_bedrooms": null,
+    "max_monthly_cost_vnd": 4000000,
+    "max_rent_vnd": null,
+    "min_rent_vnd": null,
+    "min_area_m2": null,
+    "min_area_hard": false,
+    "prefer_cheapest": false,
+    "budget_approx": false,
+    "max_initial_cash_vnd": null,
+    "monthly_income_vnd": null,
+    "cost_split": "none",
+    "loan": null,
+    "must_amenities": [],
+    "preferences": [],
+    "scenario": {
+     "people": 1,
+     "vehicles": 1,
+     "electricity_kwh": "140",
+     "water_m3": "3",
+     "moving_vnd": 300000,
+     "setup_vnd": 200000
+    },
+    "destination": {
+     "label": "Đại học Bách Khoa Hà Nội",
+     "latitude": 21.00553,
+     "longitude": 105.84359,
+     "uncertainty_m": 400.0,
+     "max_distance_m": 3000.0,
+     "source": "place"
+    },
+    "soft_description": null,
+    "accept_estimated_data": false
+   },
+   "shown": [
+    {
+     "position": 1,
+     "room_id": "chotot-178309398",
+     "title": "Cho thuê phòng trọ giá rẻ gần Công viên Thống Nhất",
+     "area": "Quận Hai Bà Trưng",
+     "room_type": "room",
+     "rent_vnd": 1900000,
+     "monthly_total_vnd": 2920000,
+     "own_total_vnd": 2920000,
+     "estimated": true,
+     "area_m2": 25.0,
+     "capacity": null,
+     "distance_m": 658,
+     "score": 0.870698,
+     "components": {
+      "cost": 1.0,
+      "location": 0.5474420812631196
+     },
+     "violations": []
+    },
+    {
+     "position": 2,
+     "room_id": "chotot-179040137",
+     "title": "Phòng trọ Học viện Ngân Hàng, Đại học Y Hà Nội, Đại học Thủy Lợi",
+     "area": "Quận Đống Đa",
+     "room_type": "room",
+     "rent_vnd": 2500000,
+     "monthly_total_vnd": 3520000,
+     "own_total_vnd": 3520000,
+     "estimated": true,
+     "area_m2": 15.0,
+     "capacity": null,
+     "distance_m": 805,
+     "score": 0.856699,
+     "components": {
+      "cost": 1.0,
+      "location": 0.4984475512872859
+     },
+     "violations": []
+    },
+    {
+     "position": 3,
+     "room_id": "chotot-179668220",
+     "title": "2tr, nhà tập thể, điện nước giá nhà nước",
+     "area": "Quận Đống Đa",
+     "room_type": "room",
+     "rent_vnd": 2000000,
+     "monthly_total_vnd": 3020000,
+     "own_total_vnd": 3020000,
+     "estimated": true,
+     "area_m2": 15.0,
+     "capacity": null,
+     "distance_m": 805,
+     "score": 0.856699,
+     "components": {
+      "cost": 1.0,
+      "location": 0.4984475512872859
+     },
+     "violations": []
+    },
+    {
+     "position": 4,
+     "room_id": "chotot-179841005",
+     "title": "Cho thuê hộp ngủ sleep box Bách - Kinh - Xây, Đại Học Mở, Hai Bà Trưng",
+     "area": "Quận Hai Bà Trưng",
+     "room_type": "room",
+     "rent_vnd": 1400000,
+     "monthly_total_vnd": 2350000,
+     "own_total_vnd": 2350000,
+     "estimated": true,
+     "area_m2": 39.0,
+     "capacity": null,
+     "distance_m": 906,
+     "score": 0.847045,
+     "components": {
+      "cost": 1.0,
+      "location": 0.46465914529930996
+     },
+     "violations": []
+    },
+    {
+     "position": 5,
+     "room_id": "chotot-179910170",
+     "title": "Cho thuê phòng trọ 2tr Trần Đại Nghĩa, gần chợ, Bách Kinh Xây",
+     "area": "Quận Hai Bà Trưng",
+     "room_type": "room",
+     "rent_vnd": 2000000,
+     "monthly_total_vnd": 3020000,
+     "own_total_vnd": 3020000,
+     "estimated": true,
+     "area_m2": null,
+     "capacity": null,
+     "distance_m": 950,
+     "score": 0.842813,
+     "components": {
+      "cost": 1.0,
+      "location": 0.44984396005681215
+     },
+     "violations": []
+    }
+   ],
+   "turns": [
+    {
+     "text": "phòng gần ĐH Bách Khoa Hà Nội, tổng tháng dưới 4 triệu, 1 người",
+     "scripted": true,
+     "latency_ms": 9518,
+     "status": "needs_clarification",
+     "agent_mode": "loop",
+     "llm_calls": 4,
+     "cost_usd": 0.000507,
+     "message": "Mình đã ghi nhận bạn muốn ở gần Đại học Bách Khoa Hà Nội, tổng tháng dưới 4 triệu và ở 1 người. Bạn muốn tìm trong phạm vi nào quanh trường?",
+     "questions": [
+      "Mình đã ghi nhận bạn muốn ở gần Đại học Bách Khoa Hà Nội, tổng tháng dưới 4 triệu và ở 1 người. Bạn muốn tìm trong phạm vi nào quanh trường?"
+     ],
+     "chip_field": "destination_radius",
+     "chips": [
+      "Trong 2 km (13 căn, từ 2.220.000 ₫)",
+      "Trong 3 km (27 căn, từ 2.220.000 ₫)",
+      "Trong 5 km (118 căn, từ 1.920.000 ₫)"
+     ],
+     "results_status": "awaiting_confirmation",
+     "run_id": null,
+     "result_ids": [],
+     "total_matches": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_code_leak": "ok",
+      "no_internal_terms": "ok"
+     }
+    },
+    {
+     "text": "trong khoảng 3 km",
+     "scripted": false,
+     "latency_ms": 8249,
+     "status": "needs_clarification",
+     "agent_mode": "loop",
+     "llm_calls": 4,
+     "cost_usd": 0.000531,
+     "message": "Mình đã ghi nhận bạn muốn ở trong khoảng 3 km quanh Đại học Bách Khoa Hà Nội. Bạn xác nhận phạm vi này để mình tìm phòng nhé?",
+     "questions": [
+      "Mình đã ghi nhận bạn muốn ở trong khoảng 3 km quanh Đại học Bách Khoa Hà Nội. Bạn xác nhận phạm vi này để mình tìm phòng nhé?"
+     ],
+     "chip_field": "destination_radius",
+     "chips": [
+      "Trong 2 km (13 căn, từ 2.220.000 ₫)",
+      "Trong 3 km (27 căn, từ 2.220.000 ₫)",
+      "Trong 5 km (118 căn, từ 1.920.000 ₫)"
+     ],
+     "results_status": "awaiting_confirmation",
+     "run_id": null,
+     "result_ids": [],
+     "total_matches": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_code_leak": "ok",
+      "no_internal_terms": "ok"
+     }
+    },
+    {
+     "text": "trong khoảng 3 km",
+     "scripted": false,
+     "latency_ms": 10258,
+     "status": "published",
+     "agent_mode": "loop",
+     "llm_calls": 4,
+     "cost_usd": 0.000552,
+     "message": "Có 27 căn khớp; đây là 5 căn hợp nhất với bạn, đã hiện bên cạnh (tin chưa ghi đủ phí hoặc sức chứa có nhãn ước tính). Mở “Tìm kiếm” để xem đủ 27 căn với cùng bộ lọc.",
+     "questions": null,
+     "chip_field": null,
+     "chips": [],
+     "results_status": "published",
+     "run_id": "391710e5-71c7-40fc-9020-135e2a276007",
+     "result_ids": [
+      "chotot-178309398",
+      "chotot-179040137",
+      "chotot-179668220",
+      "chotot-179841005",
+      "chotot-179910170"
+     ],
+     "total_matches": 27,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_code_leak": "ok",
+      "no_internal_terms": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "r05",
+   "expect": {
+    "city": "TP.HCM",
+    "room_type": "room",
+    "people": 1,
+    "budget": 4000000,
+    "scope": "rent",
+    "destination": "hcm-choray"
+   },
+   "passed": true,
+   "failed": [],
+   "checks": {
+    "reached": "ok",
+    "profile.city": "ok",
+    "profile.room_type": "ok",
+    "profile.people": "ok",
+    "profile.budget": "ok",
+    "profile.destination": "ok",
+    "rooms_valid": "ok",
+    "cost_consistent": "ok",
+    "recall": "ok",
+    "numbers": "ok"
+   },
+   "info": {
+    "matches_in_catalog": 53,
+    "total_matches": 53,
+    "cheaper_hidden": 1,
+    "radius_m": 3000.0
+   },
+   "profile": {
+    "city": "TP.HCM",
+    "area": null,
+    "room_type": "room",
+    "min_bedrooms": null,
+    "max_monthly_cost_vnd": null,
+    "max_rent_vnd": 4000000,
+    "min_rent_vnd": null,
+    "min_area_m2": null,
+    "min_area_hard": false,
+    "prefer_cheapest": false,
+    "budget_approx": false,
+    "max_initial_cash_vnd": null,
+    "monthly_income_vnd": null,
+    "cost_split": "none",
+    "loan": null,
+    "must_amenities": [],
+    "preferences": [],
+    "scenario": {
+     "people": 1,
+     "vehicles": 1,
+     "electricity_kwh": "140",
+     "water_m3": "3",
+     "moving_vnd": 300000,
+     "setup_vnd": 200000
+    },
+    "destination": {
+     "label": "Bệnh viện Chợ Rẫy",
+     "latitude": 10.7567,
+     "longitude": 106.65973,
+     "uncertainty_m": 400.0,
+     "max_distance_m": 3000.0,
+     "source": "place"
+    },
+    "soft_description": "Phòng gần Bệnh viện Chợ Rẫy; ưu tiên mức thuê dưới 4.000.000 đồng/tháng.",
+    "accept_estimated_data": false
+   },
+   "shown": [
+    {
+     "position": 1,
+     "room_id": "chotot-179821328",
+     "title": "PHÒNG TRỌ Q5 An Ninh, NẤU ĂN, TOLET TRONG PHÒNG",
+     "area": "Quận 5",
+     "room_type": "room",
+     "rent_vnd": 1800000,
+     "monthly_total_vnd": 2820000,
+     "own_total_vnd": 2820000,
+     "estimated": true,
+     "area_m2": 12.0,
+     "capacity": null,
+     "distance_m": 83,
+     "score": 0.925406,
+     "components": {
+      "cost": 1.0,
+      "location": 0.7389208459846204
+     },
+     "violations": []
+    },
+    {
+     "position": 2,
+     "room_id": "chotot-179883651",
+     "title": "CHÍNH CHỦ CHO THUÊ, PHÒNG TRỌ GIÁ RẺ - P12 QUẬN 5",
+     "area": "Quận 5",
+     "room_type": "room",
+     "rent_vnd": 4000000,
+     "monthly_total_vnd": 5130000,
+     "own_total_vnd": 5130000,
+     "estimated": true,
+     "area_m2": 20.0,
+     "capacity": null,
+     "distance_m": 415,
+     "score": 0.893825,
+     "components": {
+      "cost": 1.0,
+      "location": 0.6283875401763306
+     },
+     "violations": []
+    },
+    {
+     "position": 3,
+     "room_id": "chotot-179836849",
+     "title": "Cho thuê phòng trọ gần Chợ Thiết",
+     "area": "Quận 11",
+     "room_type": "room",
+     "rent_vnd": 1400000,
+     "monthly_total_vnd": 2420000,
+     "own_total_vnd": 2420000,
+     "estimated": true,
+     "area_m2": 10.0,
+     "capacity": null,
+     "distance_m": 481,
+     "score": 0.887516,
+     "components": {
+      "cost": 1.0,
+      "location": 0.6063069682109072
+     },
+     "violations": []
+    },
+    {
+     "position": 4,
+     "room_id": "chotot-179965356",
+     "title": "CHO THUÊ PHÒNG QUẬN 5 – NGAY PHỐ LỒNG ĐÈN",
+     "area": "Quận 5",
+     "room_type": "room",
+     "rent_vnd": 3500000,
+     "monthly_total_vnd": 4520000,
+     "own_total_vnd": 4520000,
+     "estimated": true,
+     "area_m2": 30.0,
+     "capacity": null,
+     "distance_m": 523,
+     "score": 0.883481,
+     "components": {
+      "cost": 1.0,
+      "location": 0.5921840602134645
+     },
+     "violations": []
+    },
+    {
+     "position": 5,
+     "room_id": "chotot-179210393",
+     "title": "chỉ cho nữ thuê phòng trọ q11",
+     "area": "Quận 11",
+     "room_type": "room",
+     "rent_vnd": 1800000,
+     "monthly_total_vnd": 2820000,
+     "own_total_vnd": 2820000,
+     "estimated": true,
+     "area_m2": 15.0,
+     "capacity": null,
+     "distance_m": 634,
+     "score": 0.872977,
+     "components": {
+      "cost": 1.0,
+      "location": 0.5554180123689142
+     },
+     "violations": []
+    }
+   ],
+   "turns": [
+    {
+     "text": "phòng gần bệnh viện Chợ Rẫy, tiền thuê dưới 4 triệu, 1 người",
+     "scripted": true,
+     "latency_ms": 9722,
+     "status": "needs_clarification",
+     "agent_mode": "loop",
+     "llm_calls": 4,
+     "cost_usd": 0.00053,
+     "message": "Bạn muốn ở gần điểm đến trong bán kính nào?",
+     "questions": [
+      "Bạn muốn ở gần điểm đến trong bán kính nào?"
+     ],
+     "chip_field": "destination_radius",
+     "chips": [
+      "Trong 2 km (6 căn, từ 2.420.000 ₫)",
+      "Trong 3 km (34 căn, từ 1.820.000 ₫)",
+      "Trong 5 km (103 căn, từ 1.820.000 ₫)"
+     ],
+     "results_status": "awaiting_confirmation",
+     "run_id": null,
+     "result_ids": [],
+     "total_matches": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_code_leak": "ok",
+      "no_internal_terms": "ok"
+     }
+    },
+    {
+     "text": "trong khoảng 3 km",
+     "scripted": false,
+     "latency_ms": 11588,
+     "status": "needs_clarification",
+     "agent_mode": "loop",
+     "llm_calls": 4,
+     "cost_usd": 0.000726,
+     "message": "Mình cần bạn chốt điều này trước khi tìm phòng. Bạn muốn ở gần điểm đến trong bán kính nào?",
+     "questions": [
+      "Bạn muốn ở gần điểm đến trong bán kính nào?"
+     ],
+     "chip_field": "destination_radius",
+     "chips": [
+      "Trong 2 km (6 căn, từ 2.420.000 ₫)",
+      "Trong 3 km (34 căn, từ 1.820.000 ₫)",
+      "Trong 5 km (103 căn, từ 1.820.000 ₫)"
+     ],
+     "results_status": "awaiting_confirmation",
+     "run_id": null,
+     "result_ids": [],
+     "total_matches": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_code_leak": "ok",
+      "no_internal_terms": "ok"
+     }
+    },
+    {
+     "text": "trong khoảng 3 km",
+     "scripted": false,
+     "latency_ms": 11460,
+     "status": "published",
+     "agent_mode": "loop",
+     "llm_calls": 4,
+     "cost_usd": 0.000603,
+     "message": "Có 53 căn khớp; đây là 5 căn hợp nhất với bạn, đã hiện bên cạnh (tin chưa ghi đủ phí hoặc sức chứa có nhãn ước tính). Mở “Tìm kiếm” để xem đủ 53 căn với cùng bộ lọc.",
+     "questions": null,
+     "chip_field": null,
+     "chips": [],
+     "results_status": "published",
+     "run_id": "307160b5-80d3-4072-98b4-2683bf6f1a01",
+     "result_ids": [
+      "chotot-179821328",
+      "chotot-179883651",
+      "chotot-179836849",
+      "chotot-179965356",
+      "chotot-179210393"
+     ],
+     "total_matches": 53,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_code_leak": "ok",
+      "no_internal_terms": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "r06",
+   "expect": {
+    "city": "Hà Nội",
+    "area": "Đống Đa",
+    "room_type": "room",
+    "people": 1,
+    "budget": 5000000,
+    "scope": "total",
+    "must": [
+     "air_conditioning",
+     "washing_machine"
+    ]
+   },
+   "passed": true,
+   "failed": [],
+   "checks": {
+    "reached": "ok",
+    "profile.city": "ok",
+    "profile.area": "ok",
+    "profile.room_type": "ok",
+    "profile.people": "ok",
+    "profile.budget": "ok",
+    "profile.must": "ok",
+    "rooms_valid": "ok",
+    "cost_consistent": "ok",
+    "recall": "ok",
+    "numbers": "ok"
+   },
+   "info": {
+    "matches_in_catalog": 17,
+    "total_matches": 17,
+    "cheaper_hidden": 3,
+    "radius_m": null
+   },
+   "profile": {
+    "city": "Hà Nội",
+    "area": "Quận Đống Đa",
+    "room_type": "room",
+    "min_bedrooms": null,
+    "max_monthly_cost_vnd": 5000000,
+    "max_rent_vnd": null,
+    "min_rent_vnd": null,
+    "min_area_m2": null,
+    "min_area_hard": false,
+    "prefer_cheapest": false,
+    "budget_approx": false,
+    "max_initial_cash_vnd": null,
+    "monthly_income_vnd": null,
+    "cost_split": "none",
+    "loan": null,
+    "must_amenities": [
+     "air_conditioning",
+     "washing_machine"
+    ],
+    "preferences": [],
+    "scenario": {
+     "people": 1,
+     "vehicles": 1,
+     "electricity_kwh": "140",
+     "water_m3": "3",
+     "moving_vnd": 300000,
+     "setup_vnd": 200000
+    },
+    "destination": null,
+    "soft_description": null,
+    "accept_estimated_data": false
+   },
+   "shown": [
+    {
+     "position": 1,
+     "room_id": "chotot-179666593",
+     "title": "Cho thuê phòng 18m",
+     "area": "Quận Đống Đa",
+     "room_type": "room",
+     "rent_vnd": 3300000,
+     "monthly_total_vnd": 4210000,
+     "own_total_vnd": 4210000,
+     "estimated": true,
+     "area_m2": 18.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    },
+    {
+     "position": 2,
+     "room_id": "chotot-173765193",
+     "title": "cho thuê phòng P. Nguyên Hồng- Đống Đa",
+     "area": "Quận Đống Đa",
+     "room_type": "room",
+     "rent_vnd": 3000000,
+     "monthly_total_vnd": 4102000,
+     "own_total_vnd": 4102000,
+     "estimated": true,
+     "area_m2": 20.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    },
+    {
+     "position": 3,
+     "room_id": "chotot-177886327",
+     "title": "Cho thuê phòng 35m2 VSKK ngõ 5 Láng Hạ ban công, cửa sổ rộng",
+     "area": "Quận Đống Đa",
+     "room_type": "room",
+     "rent_vnd": 3800000,
+     "monthly_total_vnd": 4890000,
+     "own_total_vnd": 4890000,
+     "estimated": true,
+     "area_m2": 35.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    },
+    {
+     "position": 4,
+     "room_id": "chotot-178666774",
+     "title": "CHO THUÊ PHÒNG TRỌ Ở GHÉP 2 NAM QUẬN ĐỐNG ĐA",
+     "area": "Quận Đống Đa",
+     "room_type": "room",
+     "rent_vnd": 2000000,
+     "monthly_total_vnd": 3090000,
+     "own_total_vnd": 3090000,
+     "estimated": true,
+     "area_m2": 25.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    },
+    {
+     "position": 5,
+     "room_id": "chotot-179735272",
+     "title": "Phòng trọ full đồ Khâm Thiên, Đống Đa, 3.9tr",
+     "area": "Quận Đống Đa",
+     "room_type": "room",
+     "rent_vnd": 3900000,
+     "monthly_total_vnd": 4710000,
+     "own_total_vnd": 4710000,
+     "estimated": true,
+     "area_m2": null,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    }
+   ],
+   "turns": [
+    {
+     "text": "phòng Đống Đa bắt buộc có máy lạnh và máy giặt, tổng tháng dưới 5 triệu, 1 người",
+     "scripted": true,
+     "latency_ms": 1993,
+     "status": "published",
+     "agent_mode": "fast_path",
+     "llm_calls": 0,
+     "cost_usd": 0.000253,
+     "message": "Căn 1 hợp nhất với nhu cầu ở Đống Đa, có máy lạnh và máy giặt, rộng 18 m²; tổng tháng 4.210.000 ₫, dưới mức 5.000.000 ₫.\nCăn 2 ở Đống Đa, có máy lạnh và máy giặt, rộng 20 m²; tổng tháng 4.102.000 ₫, dưới mức 5.000.000 ₫.\nCăn 3 ở Đống Đa, có máy lạnh và máy giặt, rộng 35 m²; tổng tháng 4.890.000 ₫, dưới mức 5.000.000 ₫.\nKhi đi xem, hỏi chủ nhà phí gửi xe và phí dịch vụ cụ thể là bao nhiêu.",
+     "questions": null,
+     "chip_field": null,
+     "chips": [],
+     "results_status": "published",
+     "run_id": "c9276db3-f05c-48d4-b197-08b2ee77ebf8",
+     "result_ids": [
+      "chotot-179666593",
+      "chotot-173765193",
+      "chotot-177886327",
+      "chotot-178666774",
+      "chotot-179735272"
+     ],
+     "total_matches": 17,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_code_leak": "ok",
+      "no_internal_terms": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "r07",
+   "expect": {
+    "city": "TP.HCM",
+    "area": "Thủ Đức",
+    "room_type": "room",
+    "people": 2,
+    "budget": 4000000,
+    "scope": "total",
+    "cheapest": true
+   },
+   "passed": true,
+   "failed": [],
+   "checks": {
+    "reached": "ok",
+    "profile.city": "ok",
+    "profile.area": "ok",
+    "profile.room_type": "ok",
+    "profile.people": "ok",
+    "profile.budget": "ok",
+    "profile.cheapest_flag": "ok",
+    "rooms_valid": "ok",
+    "cost_consistent": "ok",
+    "recall": "ok",
+    "cheapest": "ok",
+    "numbers": "ok"
+   },
+   "info": {
+    "matches_in_catalog": 68,
+    "total_matches": 68,
+    "cheaper_hidden": 0,
+    "radius_m": null
+   },
+   "profile": {
+    "city": "TP.HCM",
+    "area": "TP. Thủ Đức",
+    "room_type": "room",
+    "min_bedrooms": null,
+    "max_monthly_cost_vnd": 4000000,
+    "max_rent_vnd": null,
+    "min_rent_vnd": null,
+    "min_area_m2": null,
+    "min_area_hard": false,
+    "prefer_cheapest": true,
+    "budget_approx": false,
+    "max_initial_cash_vnd": null,
+    "monthly_income_vnd": null,
+    "cost_split": "none",
+    "loan": null,
+    "must_amenities": [],
+    "preferences": [],
+    "scenario": {
+     "people": 2,
+     "vehicles": 1,
+     "electricity_kwh": "140",
+     "water_m3": "3",
+     "moving_vnd": 300000,
+     "setup_vnd": 200000
+    },
+    "destination": null,
+    "soft_description": null,
+    "accept_estimated_data": false
+   },
+   "shown": [
+    {
+     "position": 1,
+     "room_id": "chotot-141585697",
+     "title": "KTX CAO CẤP 4.0 SAIGON HAPPY HOME",
+     "area": "TP. Thủ Đức",
+     "room_type": "room",
+     "rent_vnd": 950000,
+     "monthly_total_vnd": 1970000,
+     "own_total_vnd": 1970000,
+     "estimated": true,
+     "area_m2": 20.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 0.5075,
+     "components": {
+      "cost": 0.5075000000000001
+     },
+     "violations": []
+    },
+    {
+     "position": 2,
+     "room_id": "chotot-155054325",
+     "title": "Cho Thuê Ký túc xá tại Hiệp Bình Chánh Thành phố Thủ Đức",
+     "area": "TP. Thủ Đức",
+     "room_type": "room",
+     "rent_vnd": 1300000,
+     "monthly_total_vnd": 2150000,
+     "own_total_vnd": 2150000,
+     "estimated": true,
+     "area_m2": 30.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 0.4625,
+     "components": {
+      "cost": 0.4625
+     },
+     "violations": []
+    },
+    {
+     "position": 3,
+     "room_id": "chotot-178317202",
+     "title": "KTX NAM CAO CẤP",
+     "area": "TP. Thủ Đức",
+     "room_type": "room",
+     "rent_vnd": 1200000,
+     "monthly_total_vnd": 2220000,
+     "own_total_vnd": 2220000,
+     "estimated": true,
+     "area_m2": 60.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 0.445,
+     "components": {
+      "cost": 0.44499999999999995
+     },
+     "violations": []
+    },
+    {
+     "position": 4,
+     "room_id": "chotot-179882146",
+     "title": "Trọ giá rẻ 1tr3",
+     "area": "TP. Thủ Đức",
+     "room_type": "room",
+     "rent_vnd": 1300000,
+     "monthly_total_vnd": 2320000,
+     "own_total_vnd": 2320000,
+     "estimated": true,
+     "area_m2": 20.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 0.42,
+     "components": {
+      "cost": 0.42000000000000004
+     },
+     "violations": []
+    },
+    {
+     "position": 5,
+     "room_id": "chotot-179883620",
+     "title": "ở ghép ạ 1,4 bao điện nước",
+     "area": "TP. Thủ Đức",
+     "room_type": "room",
+     "rent_vnd": 1400000,
+     "monthly_total_vnd": 2420000,
+     "own_total_vnd": 2420000,
+     "estimated": true,
+     "area_m2": 25.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 0.395,
+     "components": {
+      "cost": 0.395
+     },
+     "violations": []
+    }
+   ],
+   "turns": [
+    {
+     "text": "tìm phòng rẻ nhất ở Thủ Đức cho 2 người, tổng tháng không quá 4 triệu",
+     "scripted": true,
+     "latency_ms": 12486,
+     "status": "published",
+     "agent_mode": "loop",
+     "llm_calls": 3,
+     "cost_usd": 0.000566,
+     "message": "Căn 1 rẻ nhất, tổng tháng 1.970.000 ₫, thấp hơn mức tối đa 4.000.000 ₫. Diện tích 20 m²; tin chưa ghi rõ sức chứa nên cần hỏi xem có phù hợp cho 2 người không.\n\nCăn 2 có tổng tháng 2.150.000 ₫, diện tích 30 m²; tin chưa ghi sức chứa.\nCăn 3 có tổng tháng 2.220.000 ₫, diện tích 60 m²; tin chưa ghi sức chứa.\n\nKhi đi xem Căn 1, hỏi rõ các khoản điện, nước, internet, giữ xe và dịch vụ vì tin chưa ghi mức phí.",
+     "questions": null,
+     "chip_field": null,
+     "chips": [],
+     "results_status": "published",
+     "run_id": "90b9fbf1-b7a0-4e37-995c-c59448a138ab",
+     "result_ids": [
+      "chotot-141585697",
+      "chotot-155054325",
+      "chotot-178317202",
+      "chotot-179882146",
+      "chotot-179883620"
+     ],
+     "total_matches": 68,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_code_leak": "ok",
+      "no_internal_terms": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "r08",
+   "expect": {
+    "city": "Hà Nội",
+    "area": "Hoàng Mai",
+    "room_type": "room",
+    "people": 1,
+    "budget": 3000000,
+    "scope": "rent"
+   },
+   "passed": true,
+   "failed": [],
+   "checks": {
+    "reached": "ok",
+    "profile.city": "ok",
+    "profile.area": "ok",
+    "profile.room_type": "ok",
+    "profile.people": "ok",
+    "profile.budget": "ok",
+    "rooms_valid": "ok",
+    "cost_consistent": "ok",
+    "recall": "ok",
+    "numbers": "ok"
+   },
+   "info": {
+    "matches_in_catalog": 58,
+    "total_matches": 58,
+    "cheaper_hidden": 48,
+    "radius_m": null
+   },
+   "profile": {
+    "city": "Hà Nội",
+    "area": "Quận Hoàng Mai",
+    "room_type": "room",
+    "min_bedrooms": null,
+    "max_monthly_cost_vnd": null,
+    "max_rent_vnd": 3000000,
+    "min_rent_vnd": null,
+    "min_area_m2": null,
+    "min_area_hard": false,
+    "prefer_cheapest": false,
+    "budget_approx": true,
+    "max_initial_cash_vnd": null,
+    "monthly_income_vnd": null,
+    "cost_split": "none",
+    "loan": null,
+    "must_amenities": [],
+    "preferences": [],
+    "scenario": {
+     "people": 1,
+     "vehicles": 1,
+     "electricity_kwh": "140",
+     "water_m3": "3",
+     "moving_vnd": 300000,
+     "setup_vnd": 200000
+    },
+    "destination": null,
+    "soft_description": null,
+    "accept_estimated_data": false
+   },
+   "shown": [
+    {
+     "position": 1,
+     "room_id": "chotot-179685895",
+     "title": "Pass trọ",
+     "area": "Quận Hoàng Mai",
+     "room_type": "room",
+     "rent_vnd": 3000000,
+     "monthly_total_vnd": 3891000,
+     "own_total_vnd": 3891000,
+     "estimated": true,
+     "area_m2": 65.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    },
+    {
+     "position": 2,
+     "room_id": "chotot-179670624",
+     "title": "Cho thuê phòng trọ 35m3 có vệ sinh khép kín ở Đại Từ",
+     "area": "Quận Hoàng Mai",
+     "room_type": "room",
+     "rent_vnd": 3000000,
+     "monthly_total_vnd": 3950000,
+     "own_total_vnd": 3950000,
+     "estimated": true,
+     "area_m2": 35.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    },
+    {
+     "position": 3,
+     "room_id": "chotot-179456202",
+     "title": "Cho thuê phòng trọ sinh viên giá rẻ (Có thể thoả thuận)",
+     "area": "Quận Hoàng Mai",
+     "room_type": "room",
+     "rent_vnd": 3000000,
+     "monthly_total_vnd": 4020000,
+     "own_total_vnd": 4020000,
+     "estimated": true,
+     "area_m2": 20.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    },
+    {
+     "position": 4,
+     "room_id": "chotot-179710044",
+     "title": "CHO THUÊ PHÒNG TRỌ TẠI ĐỊNH CÔNG – ĐIỀU HÒA, NÓNG LẠNH, WC KHÉP KÍN",
+     "area": "Quận Hoàng Mai",
+     "room_type": "room",
+     "rent_vnd": 3000000,
+     "monthly_total_vnd": 4020000,
+     "own_total_vnd": 4020000,
+     "estimated": true,
+     "area_m2": 15.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    },
+    {
+     "position": 5,
+     "room_id": "chotot-179726670",
+     "title": "Cho thuê phòng ở tầng 2 sạch sẽ",
+     "area": "Quận Hoàng Mai",
+     "room_type": "room",
+     "rent_vnd": 3000000,
+     "monthly_total_vnd": 4020000,
+     "own_total_vnd": 4020000,
+     "estimated": true,
+     "area_m2": 24.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    }
+   ],
+   "turns": [
+    {
+     "text": "phòng Hoàng Mai tầm 3 triệu tiền thuê, 1 người",
+     "scripted": true,
+     "latency_ms": 3639,
+     "status": "published",
+     "agent_mode": "fast_path",
+     "llm_calls": 0,
+     "cost_usd": 0.000377,
+     "message": "Căn 1 hợp nhất với nhu cầu ở Hoàng Mai nhờ diện tích 65 m²; tổng tháng 3.891.000 ₫, vượt mức tiền thuê tối đa 3.000.000 ₫. Tin chưa ghi tiện ích.\n\nCăn 2 ở Hoàng Mai, rộng 35 m²; tổng tháng 3.950.000 ₫, vượt mức 3.000.000 ₫. Tin chưa ghi tiện ích.\n\nCăn 3 ở Hoàng Mai, rộng 20 m²; tổng tháng 4.020.000 ₫, vượt mức 3.000.000 ₫. Tin chưa ghi tiện ích.\n\nKhi đi xem, hỏi chủ nhà sức chứa để biết có phù hợp cho 1 người không.",
+     "questions": null,
+     "chip_field": null,
+     "chips": [],
+     "results_status": "published",
+     "run_id": "92bd1e34-99d1-4190-a268-d5e2c10d8a3a",
+     "result_ids": [
+      "chotot-179685895",
+      "chotot-179670624",
+      "chotot-179456202",
+      "chotot-179710044",
+      "chotot-179726670"
+     ],
+     "total_matches": 58,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_code_leak": "ok",
+      "no_internal_terms": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "r09",
+   "expect": {
+    "city": "TP.HCM",
+    "area": "Quận 7",
+    "room_type": "room",
+    "people": 2,
+    "budget": 5000000,
+    "scope": "total"
+   },
+   "passed": true,
+   "failed": [],
+   "checks": {
+    "reached": "ok",
+    "profile.city": "ok",
+    "profile.area": "ok",
+    "profile.room_type": "ok",
+    "profile.people": "ok",
+    "profile.budget": "ok",
+    "rooms_valid": "ok",
+    "cost_consistent": "ok",
+    "recall": "ok",
+    "numbers": "ok"
+   },
+   "info": {
+    "matches_in_catalog": 33,
+    "total_matches": 33,
+    "cheaper_hidden": 6,
+    "radius_m": null
+   },
+   "profile": {
+    "city": "TP.HCM",
+    "area": "Quận 7",
+    "room_type": "room",
+    "min_bedrooms": null,
+    "max_monthly_cost_vnd": 5000000,
+    "max_rent_vnd": null,
+    "min_rent_vnd": null,
+    "min_area_m2": null,
+    "min_area_hard": false,
+    "prefer_cheapest": false,
+    "budget_approx": false,
+    "max_initial_cash_vnd": null,
+    "monthly_income_vnd": null,
+    "cost_split": "none",
+    "loan": null,
+    "must_amenities": [],
+    "preferences": [],
+    "scenario": {
+     "people": 2,
+     "vehicles": 1,
+     "electricity_kwh": "140",
+     "water_m3": "3",
+     "moving_vnd": 300000,
+     "setup_vnd": 200000
+    },
+    "destination": null,
+    "soft_description": null,
+    "accept_estimated_data": false
+   },
+   "shown": [
+    {
+     "position": 1,
+     "room_id": "chotot-175902831",
+     "title": "Phòng trọ 2tr7 có gác. Lê Văn Lương Q.7",
+     "area": "Quận 7",
+     "room_type": "room",
+     "rent_vnd": 2700000,
+     "monthly_total_vnd": 3690000,
+     "own_total_vnd": 3690000,
+     "estimated": true,
+     "area_m2": 20.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    },
+    {
+     "position": 2,
+     "room_id": "chotot-178929359",
+     "title": "Cho thuê phòng trọ cao cấp, thoáng mát 40m² Quận 7",
+     "area": "Quận 7",
+     "room_type": "room",
+     "rent_vnd": 3500000,
+     "monthly_total_vnd": 4455000,
+     "own_total_vnd": 4455000,
+     "estimated": true,
+     "area_m2": 40.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    },
+    {
+     "position": 3,
+     "room_id": "chotot-179812735",
+     "title": "Cho thuê phòng 1 NAM LẦU 1 hẻm xe hơi 62/25 Lâm Văn Bền",
+     "area": "Quận 7",
+     "room_type": "room",
+     "rent_vnd": 2300000,
+     "monthly_total_vnd": 3262000,
+     "own_total_vnd": 3262000,
+     "estimated": true,
+     "area_m2": 20.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    },
+    {
+     "position": 4,
+     "room_id": "chotot-179839866",
+     "title": "Cho thuê phòng ngay trường ĐH Makerting, gần KCX Tân Thuận.Có máy lạnh",
+     "area": "Quận 7",
+     "room_type": "room",
+     "rent_vnd": 3500000,
+     "monthly_total_vnd": 4660000,
+     "own_total_vnd": 4660000,
+     "estimated": true,
+     "area_m2": 30.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    },
+    {
+     "position": 5,
+     "room_id": "chotot-179847934",
+     "title": "Phòng trọ q7 an ninh, giá rẻ",
+     "area": "Quận 7",
+     "room_type": "room",
+     "rent_vnd": 3000000,
+     "monthly_total_vnd": 4400000,
+     "own_total_vnd": 4400000,
+     "estimated": true,
+     "area_m2": 18.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    }
+   ],
+   "turns": [
+    {
+     "text": "phòng Quận 7 tổng tháng từ 3 đến 5 triệu, 2 người",
+     "scripted": true,
+     "latency_ms": 2543,
+     "status": "published",
+     "agent_mode": "fast_path",
+     "llm_calls": 0,
+     "cost_usd": 0.000299,
+     "message": "Căn 1 hợp nhất với nhu cầu ở Quận 7: tổng tháng 3.690.000 ₫, không vượt mức 5.000.000 ₫, diện tích 20 m². Tin chưa ghi sức chứa cho 2 người.\n\nCăn 2 ở Quận 7, tổng tháng 4.455.000 ₫, không vượt mức 5.000.000 ₫; diện tích 40 m².\n\nCăn 3 ở Quận 7, tổng tháng 3.262.000 ₫, không vượt mức 5.000.000 ₫; diện tích 20 m².\n\nKhi xem, hỏi chủ nhà phòng có đủ sức chứa 2 người không.",
+     "questions": null,
+     "chip_field": null,
+     "chips": [],
+     "results_status": "published",
+     "run_id": "3b901b7b-149a-484b-b25c-f25b704c71d2",
+     "result_ids": [
+      "chotot-175902831",
+      "chotot-178929359",
+      "chotot-179812735",
+      "chotot-179839866",
+      "chotot-179847934"
+     ],
+     "total_matches": 33,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_code_leak": "ok",
+      "no_internal_terms": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "r10",
+   "expect": {
+    "city": "Hà Nội",
+    "area": "Long Biên",
+    "room_type": "apartment",
+    "people": 4,
+    "budget": 12000000,
+    "scope": "total"
+   },
+   "passed": true,
+   "failed": [],
+   "checks": {
+    "reached": "ok",
+    "profile.city": "ok",
+    "profile.area": "ok",
+    "profile.room_type": "ok",
+    "profile.people": "ok",
+    "profile.budget": "ok",
+    "rooms_valid": "ok",
+    "cost_consistent": "ok",
+    "recall": "ok",
+    "numbers": "ok"
+   },
+   "info": {
+    "matches_in_catalog": 40,
+    "total_matches": 40,
+    "cheaper_hidden": 0,
+    "radius_m": null
+   },
+   "profile": {
+    "city": "Hà Nội",
+    "area": "Quận Long Biên",
+    "room_type": "apartment",
+    "min_bedrooms": null,
+    "max_monthly_cost_vnd": 12000000,
+    "max_rent_vnd": null,
+    "min_rent_vnd": null,
+    "min_area_m2": null,
+    "min_area_hard": false,
+    "prefer_cheapest": false,
+    "budget_approx": false,
+    "max_initial_cash_vnd": null,
+    "monthly_income_vnd": null,
+    "cost_split": "none",
+    "loan": null,
+    "must_amenities": [],
+    "preferences": [],
+    "scenario": {
+     "people": 4,
+     "vehicles": 1,
+     "electricity_kwh": "140",
+     "water_m3": "3",
+     "moving_vnd": 300000,
+     "setup_vnd": 200000
+    },
+    "destination": null,
+    "soft_description": null,
+    "accept_estimated_data": false
+   },
+   "shown": [
+    {
+     "position": 1,
+     "room_id": "chotot-171670809",
+     "title": "Phòng 25m² Có Cửa Sổ – An Ninh Chuẩn PCCC – Gần Cầu Vĩnh Tuy",
+     "area": "Quận Long Biên",
+     "room_type": "apartment",
+     "rent_vnd": 5000000,
+     "monthly_total_vnd": 5970000,
+     "own_total_vnd": 5970000,
+     "estimated": true,
+     "area_m2": 25.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    },
+    {
+     "position": 2,
+     "room_id": "chotot-179792019",
+     "title": "cho thuê căn hộ mới phố việt hưng",
+     "area": "Quận Long Biên",
+     "room_type": "apartment",
+     "rent_vnd": 4000000,
+     "monthly_total_vnd": 5430000,
+     "own_total_vnd": 5430000,
+     "estimated": true,
+     "area_m2": 25.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    },
+    {
+     "position": 3,
+     "room_id": "chotot-80062896",
+     "title": "Căn hộ cho thuê Tòa nhà Hoàng Long House (Chính chủ)",
+     "area": "Quận Long Biên",
+     "room_type": "apartment",
+     "rent_vnd": 3000000,
+     "monthly_total_vnd": 3950000,
+     "own_total_vnd": 3950000,
+     "estimated": true,
+     "area_m2": 22.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    },
+    {
+     "position": 4,
+     "room_id": "chotot-165030537",
+     "title": "Căn hộ CCMN cao cấp Ngọc Thụy, Q Long Biên, 28m2, 1PN",
+     "area": "Quận Long Biên",
+     "room_type": "apartment",
+     "rent_vnd": 3000000,
+     "monthly_total_vnd": 4020000,
+     "own_total_vnd": 4020000,
+     "estimated": true,
+     "area_m2": 28.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    },
+    {
+     "position": 5,
+     "room_id": "chotot-176678380",
+     "title": "Cho thuê căn hộ ban công thoáng mát, CCMN Việt Hưng, Q Long Biên",
+     "area": "Quận Long Biên",
+     "room_type": "apartment",
+     "rent_vnd": 3500000,
+     "monthly_total_vnd": 4520000,
+     "own_total_vnd": 4520000,
+     "estimated": true,
+     "area_m2": 28.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    }
+   ],
+   "turns": [
+    {
+     "text": "căn hộ Long Biên cho gia đình 4 người, tổng tháng dưới 12 triệu",
+     "scripted": true,
+     "latency_ms": 3749,
+     "status": "published",
+     "agent_mode": "fast_path",
+     "llm_calls": 0,
+     "cost_usd": 0.000332,
+     "message": "Căn 1 hợp nhất: ở Long Biên, diện tích 25 m², tổng tháng 5.970.000 ₫, thấp hơn mức 12.000.000 ₫. Tin chưa ghi sức chứa.\nCăn 2: ở Long Biên, diện tích 25 m², tổng tháng 5.430.000 ₫, thấp hơn mức 12.000.000 ₫.\nCăn 3: ở Long Biên, diện tích 22 m², tổng tháng 3.950.000 ₫, thấp hơn mức 12.000.000 ₫.\nKhi xem, hỏi chủ nhà căn có phù hợp cho gia đình 4 người không.",
+     "questions": null,
+     "chip_field": null,
+     "chips": [],
+     "results_status": "published",
+     "run_id": "aa175a85-7edf-477e-b8c5-a6f92b9abcc5",
+     "result_ids": [
+      "chotot-171670809",
+      "chotot-179792019",
+      "chotot-80062896",
+      "chotot-165030537",
+      "chotot-176678380"
+     ],
+     "total_matches": 40,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_code_leak": "ok",
+      "no_internal_terms": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "r11",
+   "expect": {
+    "city": "TP.HCM",
+    "area": "Tân Bình",
+    "room_type": "room",
+    "people": 1,
+    "budget": 4000000,
+    "scope": "total"
+   },
+   "passed": true,
+   "failed": [],
+   "checks": {
+    "reached": "ok",
+    "profile.city": "ok",
+    "profile.area": "ok",
+    "profile.room_type": "ok",
+    "profile.people": "ok",
+    "profile.budget": "ok",
+    "rooms_valid": "ok",
+    "cost_consistent": "ok",
+    "recall": "ok",
+    "numbers": "ok"
+   },
+   "info": {
+    "matches_in_catalog": 38,
+    "total_matches": 38,
+    "cheaper_hidden": 6,
+    "radius_m": null
+   },
+   "profile": {
+    "city": "TP.HCM",
+    "area": "Quận Tân Bình",
+    "room_type": "room",
+    "min_bedrooms": null,
+    "max_monthly_cost_vnd": 4000000,
+    "max_rent_vnd": null,
+    "min_rent_vnd": null,
+    "min_area_m2": null,
+    "min_area_hard": false,
+    "prefer_cheapest": false,
+    "budget_approx": false,
+    "max_initial_cash_vnd": null,
+    "monthly_income_vnd": null,
+    "cost_split": "none",
+    "loan": null,
+    "must_amenities": [],
+    "preferences": [],
+    "scenario": {
+     "people": 1,
+     "vehicles": 1,
+     "electricity_kwh": "140",
+     "water_m3": "3",
+     "moving_vnd": 300000,
+     "setup_vnd": 200000
+    },
+    "destination": null,
+    "soft_description": null,
+    "accept_estimated_data": false
+   },
+   "shown": [
+    {
+     "position": 1,
+     "room_id": "chotot-179904133",
+     "title": "Phòng trọ tách bếp cửa sổ hành lang",
+     "area": "Quận Tân Bình",
+     "room_type": "room",
+     "rent_vnd": 1900000,
+     "monthly_total_vnd": 2840000,
+     "own_total_vnd": 2840000,
+     "estimated": true,
+     "area_m2": 30.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    },
+    {
+     "position": 2,
+     "room_id": "chotot-179552113",
+     "title": "PHÒNG TRỌ MÁY LẠNH GIÁ RẺ QUẬN TÂN BÌNH",
+     "area": "Quận Tân Bình",
+     "room_type": "room",
+     "rent_vnd": 1700000,
+     "monthly_total_vnd": 2730000,
+     "own_total_vnd": 2730000,
+     "estimated": true,
+     "area_m2": 14.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    },
+    {
+     "position": 3,
+     "room_id": "chotot-179609321",
+     "title": "CHO THUÊ PHÒNG TRỌ ĐƯỜNG PHAN HUY ÍCH",
+     "area": "Quận Tân Bình",
+     "room_type": "room",
+     "rent_vnd": 2500000,
+     "monthly_total_vnd": 3460000,
+     "own_total_vnd": 3460000,
+     "estimated": true,
+     "area_m2": 25.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    },
+    {
+     "position": 4,
+     "room_id": "chotot-179753670",
+     "title": "phòng trọ mặt tiền đường cộng hoà, Quận tân bình",
+     "area": "Quận Tân Bình",
+     "room_type": "room",
+     "rent_vnd": 2500000,
+     "monthly_total_vnd": 3580000,
+     "own_total_vnd": 3580000,
+     "estimated": true,
+     "area_m2": 17.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    },
+    {
+     "position": 5,
+     "room_id": "chotot-179918127",
+     "title": "Phòng Trọ Gần Etown, Sân Bay có Máy Lạnh & Giặt Riêng Đường Núi Thành",
+     "area": "Quận Tân Bình",
+     "room_type": "room",
+     "rent_vnd": 3000000,
+     "monthly_total_vnd": 3981000,
+     "own_total_vnd": 3981000,
+     "estimated": true,
+     "area_m2": 16.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    }
+   ],
+   "turns": [
+    {
+     "text": "tìm phòng Tân Bình",
+     "scripted": true,
+     "latency_ms": 6717,
+     "status": "needs_clarification",
+     "agent_mode": "loop",
+     "llm_calls": 2,
+     "cost_usd": 0.000188,
+     "message": "Mình ghi nhận bạn muốn tìm phòng ở Tân Bình, TP.HCM. Bạn muốn giới hạn tổng tiền mỗi tháng khoảng bao nhiêu?",
+     "questions": [
+      "Mình ghi nhận bạn muốn tìm phòng ở Tân Bình, TP.HCM. Bạn muốn giới hạn tổng tiền mỗi tháng khoảng bao nhiêu?"
+     ],
+     "chip_field": "budget_cap",
+     "chips": [
+      "Tiền thuê dưới 3 triệu (42 căn)",
+      "Tiền thuê dưới 4,5 triệu (76 căn)",
+      "Tiền thuê dưới 5,5 triệu (92 căn)"
+     ],
+     "results_status": "awaiting_confirmation",
+     "run_id": null,
+     "result_ids": [],
+     "total_matches": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_code_leak": "ok",
+      "no_internal_terms": "ok"
+     }
+    },
+    {
+     "text": "dưới 4 triệu tổng tháng",
+     "scripted": true,
+     "latency_ms": 6205,
+     "status": "published",
+     "agent_mode": "loop",
+     "llm_calls": 1,
+     "cost_usd": 0.000477,
+     "message": "Căn 1 · phòng trọ · Quận Tân Bình hợp nhất: ở Tân Bình, rộng 30 m², tổng tháng 2.840.000 ₫, trong mức tối đa 4.000.000 ₫.\n\nCăn 2 · phòng trọ · Quận Tân Bình: tổng tháng 2.730.000 ₫, rộng 14 m², trong mức tối đa 4.000.000 ₫.\n\nCăn 3 · phòng trọ · Quận Tân Bình: tổng tháng 3.460.000 ₫, rộng 25 m², trong mức tối đa 4.000.000 ₫.\n\nKhi đi xem, hỏi chủ nhà phí gửi xe và phí dịch vụ thực tế là bao nhiêu.",
+     "questions": null,
+     "chip_field": null,
+     "chips": [],
+     "results_status": "published",
+     "run_id": "267d6d55-a41d-4b8d-9c36-77cd1df4275a",
+     "result_ids": [
+      "chotot-179904133",
+      "chotot-179552113",
+      "chotot-179609321",
+      "chotot-179753670",
+      "chotot-179918127"
+     ],
+     "total_matches": 38,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_code_leak": "ok",
+      "no_internal_terms": "ok"
+     }
+    },
+    {
+     "text": "1 người",
+     "scripted": true,
+     "latency_ms": 7170,
+     "status": "published",
+     "agent_mode": "loop",
+     "llm_calls": 2,
+     "cost_usd": 0.000623,
+     "message": "Căn 1 hợp nhất: ở Quận Tân Bình, rộng 30 m² và tổng tháng 2.840.000 ₫, chưa vượt mức 4.000.000 ₫; sức chứa tin chưa ghi.\nCăn 2: ở Quận Tân Bình, rộng 14 m², tổng tháng 2.730.000 ₫, chưa vượt mức 4.000.000 ₫.\nCăn 3: ở Quận Tân Bình, rộng 25 m², tổng tháng 3.460.000 ₫, chưa vượt mức 4.000.000 ₫.\nKhi xem, hỏi chủ nhà căn có phù hợp cho 1 người ở không.",
+     "questions": null,
+     "chip_field": null,
+     "chips": [],
+     "results_status": "published",
+     "run_id": "33a9633c-c00d-4f49-8f20-e0d84d00ceaf",
+     "result_ids": [
+      "chotot-179904133",
+      "chotot-179552113",
+      "chotot-179609321",
+      "chotot-179753670",
+      "chotot-179918127"
+     ],
+     "total_matches": 38,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_code_leak": "ok",
+      "no_internal_terms": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "r12",
+   "expect": {
+    "city": "TP.HCM",
+    "area": "Gò Vấp",
+    "room_type": "room",
+    "people": 1,
+    "budget": 3500000,
+    "scope": "total"
+   },
+   "passed": true,
+   "failed": [],
+   "checks": {
+    "reached": "ok",
+    "profile.city": "ok",
+    "profile.area": "ok",
+    "profile.room_type": "ok",
+    "profile.people": "ok",
+    "profile.budget": "ok",
+    "rooms_valid": "ok",
+    "cost_consistent": "ok",
+    "recall": "ok",
+    "numbers": "ok"
+   },
+   "info": {
+    "matches_in_catalog": 30,
+    "total_matches": 30,
+    "cheaper_hidden": 11,
+    "radius_m": null
+   },
+   "profile": {
+    "city": "TP.HCM",
+    "area": "Quận Gò Vấp",
+    "room_type": "room",
+    "min_bedrooms": null,
+    "max_monthly_cost_vnd": 3500000,
+    "max_rent_vnd": null,
+    "min_rent_vnd": null,
+    "min_area_m2": null,
+    "min_area_hard": false,
+    "prefer_cheapest": false,
+    "budget_approx": false,
+    "max_initial_cash_vnd": null,
+    "monthly_income_vnd": null,
+    "cost_split": "none",
+    "loan": null,
+    "must_amenities": [],
+    "preferences": [],
+    "scenario": {
+     "people": 1,
+     "vehicles": 1,
+     "electricity_kwh": "140",
+     "water_m3": "3",
+     "moving_vnd": 300000,
+     "setup_vnd": 200000
+    },
+    "destination": null,
+    "soft_description": null,
+    "accept_estimated_data": false
+   },
+   "shown": [
+    {
+     "position": 1,
+     "room_id": "chotot-179824959",
+     "title": "Cần cho nữ thuê phòng trọ 15m2 tại Đường Số 1, Phường Hạnh Thông, HCM",
+     "area": "Quận Gò Vấp",
+     "room_type": "room",
+     "rent_vnd": 2500000,
+     "monthly_total_vnd": 3426000,
+     "own_total_vnd": 3426000,
+     "estimated": true,
+     "area_m2": 15.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    },
+    {
+     "position": 2,
+     "room_id": "chotot-179882508",
+     "title": "Phòng trọ cho thuê Quang Trung Gò Vấp",
+     "area": "Quận Gò Vấp",
+     "room_type": "room",
+     "rent_vnd": 2300000,
+     "monthly_total_vnd": 3270000,
+     "own_total_vnd": 3270000,
+     "estimated": true,
+     "area_m2": 12.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    },
+    {
+     "position": 3,
+     "room_id": "chotot-179176348",
+     "title": "Phòng trọ Thống Nhất",
+     "area": "Quận Gò Vấp",
+     "room_type": "room",
+     "rent_vnd": 1800000,
+     "monthly_total_vnd": 2800000,
+     "own_total_vnd": 2800000,
+     "estimated": true,
+     "area_m2": 12.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    },
+    {
+     "position": 4,
+     "room_id": "chotot-176024305",
+     "title": "Phòng ngay emart Pan Huy Ích có gác,bếp,wc riêng,0 chung chủ",
+     "area": "Quận Gò Vấp",
+     "room_type": "room",
+     "rent_vnd": 1900000,
+     "monthly_total_vnd": 2850000,
+     "own_total_vnd": 2850000,
+     "estimated": true,
+     "area_m2": 30.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    },
+    {
+     "position": 5,
+     "room_id": "chotot-179554910",
+     "title": "PHÒNG TRỌ CHO NỮ - Q GÒ VẤP",
+     "area": "Quận Gò Vấp",
+     "room_type": "room",
+     "rent_vnd": 2400000,
+     "monthly_total_vnd": 3320000,
+     "own_total_vnd": 3320000,
+     "estimated": true,
+     "area_m2": 20.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    }
+   ],
+   "turns": [
+    {
+     "text": "phòng Gò Vấp tổng tháng dưới 5 triệu cho 1 người",
+     "scripted": true,
+     "latency_ms": 3409,
+     "status": "published",
+     "agent_mode": "fast_path",
+     "llm_calls": 0,
+     "cost_usd": 0.000333,
+     "message": "Căn 1 hợp nhất nếu bạn tìm phòng ở Gò Vấp, tổng tháng 4.376.000 ₫, thấp hơn mức 5.000.000 ₫; diện tích 20 m². Tin chưa ghi sức chứa cho 1 người.\nCăn 2 ở Gò Vấp, tổng tháng 3.840.000 ₫, thấp hơn mức 5.000.000 ₫; diện tích 24 m².\nCăn 3 ở Gò Vấp, tổng tháng 3.426.000 ₫, thấp hơn mức 5.000.000 ₫; diện tích 15 m².\nKhi đi xem, hỏi chủ nhà căn phù hợp cho 1 người ở không.",
+     "questions": null,
+     "chip_field": null,
+     "chips": [],
+     "results_status": "published",
+     "run_id": "8c45670c-1f1d-4da5-aadd-ed051ebcef5c",
+     "result_ids": [
+      "chotot-178958043",
+      "chotot-179587356",
+      "chotot-179824959",
+      "chotot-179884963",
+      "chotot-179968469"
+     ],
+     "total_matches": 105,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_code_leak": "ok",
+      "no_internal_terms": "ok"
+     }
+    },
+    {
+     "text": "rẻ hơn nữa, dưới 3,5 triệu thôi",
+     "scripted": true,
+     "latency_ms": 2028,
+     "status": "published",
+     "agent_mode": "fast_path",
+     "llm_calls": 0,
+     "cost_usd": 0.000262,
+     "message": "Căn 1 hợp nhất trong mức dưới 3.500.000 ₫/tháng: ở Quận Gò Vấp, tổng tháng 3.426.000 ₫ và rộng 15 m². Tin chưa ghi rõ tiện ích; vị trí chỉ ghi gần đúng.\n\nCăn 2 ở Quận Gò Vấp, tổng tháng 3.270.000 ₫, rộng 12 m²; cũng dưới mức 3.500.000 ₫/tháng. Tin chưa ghi rõ tiện ích.\n\nCăn 3 ở Quận Gò Vấp, tổng tháng 2.800.000 ₫, rộng 12 m²; thấp nhất trong ba căn và dưới mức 3.500.000 ₫/tháng.\n\nKhi đi xem Căn 1, hỏi chủ nhà tổng phí dịch vụ mỗi tháng là bao nhiêu.",
+     "questions": null,
+     "chip_field": null,
+     "chips": [],
+     "results_status": "published",
+     "run_id": "81b5c558-6b6b-4e7a-9bba-5c8f31c95865",
+     "result_ids": [
+      "chotot-179824959",
+      "chotot-179882508",
+      "chotot-179176348",
+      "chotot-176024305",
+      "chotot-179554910"
+     ],
+     "total_matches": 30,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_code_leak": "ok",
+      "no_internal_terms": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "r13",
+   "expect": {
+    "city": "Hà Nội",
+    "area": "Hà Đông",
+    "room_type": "room",
+    "people": 2,
+    "budget": 3000000,
+    "scope": "total"
+   },
+   "passed": true,
+   "failed": [],
+   "checks": {
+    "reached": "ok",
+    "profile.city": "ok",
+    "profile.area": "ok",
+    "profile.room_type": "ok",
+    "profile.people": "ok",
+    "profile.budget": "ok",
+    "rooms_valid": "ok",
+    "cost_consistent": "ok",
+    "recall": "ok",
+    "numbers": "ok"
+   },
+   "info": {
+    "matches_in_catalog": 4,
+    "total_matches": 4,
+    "cheaper_hidden": 0,
+    "radius_m": null
+   },
+   "profile": {
+    "city": "Hà Nội",
+    "area": "Quận Hà Đông",
+    "room_type": "room",
+    "min_bedrooms": null,
+    "max_monthly_cost_vnd": 3000000,
+    "max_rent_vnd": null,
+    "min_rent_vnd": null,
+    "min_area_m2": null,
+    "min_area_hard": false,
+    "prefer_cheapest": false,
+    "budget_approx": false,
+    "max_initial_cash_vnd": null,
+    "monthly_income_vnd": null,
+    "cost_split": "none",
+    "loan": null,
+    "must_amenities": [],
+    "preferences": [],
+    "scenario": {
+     "people": 2,
+     "vehicles": 1,
+     "electricity_kwh": "140",
+     "water_m3": "3",
+     "moving_vnd": 300000,
+     "setup_vnd": 200000
+    },
+    "destination": null,
+    "soft_description": null,
+    "accept_estimated_data": false
+   },
+   "shown": [
+    {
+     "position": 1,
+     "room_id": "chotot-178052587",
+     "title": "Cho thuê phòng trọ khép kín tại xa la hà đông",
+     "area": "Quận Hà Đông",
+     "room_type": "room",
+     "rent_vnd": 1200000,
+     "monthly_total_vnd": 2120000,
+     "own_total_vnd": 2120000,
+     "estimated": true,
+     "area_m2": 12.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    },
+    {
+     "position": 2,
+     "room_id": "chotot-179446640",
+     "title": "PHÒNG TRỌ GIÁ TỐT TẠI HÀ ĐÔNG – DỌN VÀO Ở NGAY 1,5tr",
+     "area": "Quận Hà Đông",
+     "room_type": "room",
+     "rent_vnd": 1500000,
+     "monthly_total_vnd": 2420000,
+     "own_total_vnd": 2420000,
+     "estimated": true,
+     "area_m2": 15.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    },
+    {
+     "position": 3,
+     "room_id": "chotot-177870652",
+     "title": "Phòng Trọ tốt-Bxe Yên Nghĩa",
+     "area": "Quận Hà Đông",
+     "room_type": "room",
+     "rent_vnd": 1550000,
+     "monthly_total_vnd": 2570000,
+     "own_total_vnd": 2570000,
+     "estimated": true,
+     "area_m2": 30.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    },
+    {
+     "position": 4,
+     "room_id": "chotot-179529354",
+     "title": "CHo thuê 1 phòng tầng 2 ko ở hết, cầu thang riêng, có sân để xe",
+     "area": "Quận Hà Đông",
+     "room_type": "room",
+     "rent_vnd": 1200000,
+     "monthly_total_vnd": 2220000,
+     "own_total_vnd": 2220000,
+     "estimated": true,
+     "area_m2": 30.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    }
+   ],
+   "turns": [
+    {
+     "text": "phòng Hà Đông cho 2 người, tổng tháng dưới 3 triệu",
+     "scripted": true,
+     "latency_ms": 2011,
+     "status": "published",
+     "agent_mode": "fast_path",
+     "llm_calls": 0,
+     "cost_usd": 0.000268,
+     "message": "Căn 1 hợp nhất: ở Hà Đông, tổng tháng 2.120.000 ₫, diện tích 12 m², nằm trong mức tối đa 3.000.000 ₫/tháng; sức chứa cho 2 người chưa rõ.\nCăn 2: Ở Hà Đông, diện tích 15 m², tổng tháng 2.420.000 ₫, trong mức tối đa 3.000.000 ₫/tháng; sức chứa cho 2 người chưa rõ.\nCăn 3: Ở Hà Đông, diện tích 30 m², tổng tháng 2.570.000 ₫, trong mức tối đa 3.000.000 ₫/tháng; sức chứa cho 2 người chưa rõ.\nKhi đi xem, nên hỏi chủ nhà sức chứa có phù hợp cho 2 người không.",
+     "questions": null,
+     "chip_field": null,
+     "chips": [],
+     "results_status": "published",
+     "run_id": "9de8815f-ff09-4d32-9da4-6eba97bb1eb2",
+     "result_ids": [
+      "chotot-178052587",
+      "chotot-179446640",
+      "chotot-177870652",
+      "chotot-179529354"
+     ],
+     "total_matches": 4,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_code_leak": "ok",
+      "no_internal_terms": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "r14",
+   "expect": {
+    "city": "TP.HCM",
+    "area": "Quận 1",
+    "room_type": "room",
+    "people": 1,
+    "budget": 1500000,
+    "scope": "total"
+   },
+   "passed": true,
+   "failed": [],
+   "checks": {
+    "reached": "ok",
+    "profile.city": "ok",
+    "profile.area": "ok",
+    "profile.room_type": "ok",
+    "profile.people": "ok",
+    "profile.budget": "ok",
+    "rooms_valid": "ok",
+    "cost_consistent": "ok",
+    "recall": "skip: không có kết quả",
+    "numbers": "ok"
+   },
+   "info": {
+    "matches_in_catalog": 0,
+    "total_matches": 0,
+    "cheaper_hidden": null,
+    "radius_m": null
+   },
+   "profile": {
+    "city": "TP.HCM",
+    "area": "Quận 1",
+    "room_type": "room",
+    "min_bedrooms": null,
+    "max_monthly_cost_vnd": 1500000,
+    "max_rent_vnd": null,
+    "min_rent_vnd": null,
+    "min_area_m2": null,
+    "min_area_hard": false,
+    "prefer_cheapest": false,
+    "budget_approx": false,
+    "max_initial_cash_vnd": null,
+    "monthly_income_vnd": null,
+    "cost_split": "none",
+    "loan": null,
+    "must_amenities": [],
+    "preferences": [],
+    "scenario": {
+     "people": 1,
+     "vehicles": 1,
+     "electricity_kwh": "140",
+     "water_m3": "3",
+     "moving_vnd": 300000,
+     "setup_vnd": 200000
+    },
+    "destination": null,
+    "soft_description": null,
+    "accept_estimated_data": false
+   },
+   "shown": [],
+   "turns": [
+    {
+     "text": "phòng Quận 1 tổng tháng dưới 1,5 triệu, 1 người",
+     "scripted": true,
+     "latency_ms": 254,
+     "status": "no_match",
+     "agent_mode": "fast_path",
+     "llm_calls": 0,
+     "cost_usd": 0.0,
+     "message": "Mình đã tìm ở Quận 1, TP.HCM, cho 1 người, trần 1,5 triệu mỗi tháng nhưng chưa có căn nào khớp. Bên dưới có 3 cách nới đang có căn, bạn bấm một cách nếu muốn tìm rộng hơn.",
+     "questions": null,
+     "chip_field": "relax",
+     "chips": [
+      "Nới khu vực — còn 1 căn",
+      "Tổng tháng dưới 6,1 triệu — có 14 căn",
+      "Tổng tháng dưới 9,1 triệu — có 24 căn"
+     ],
+     "results_status": "no_match",
+     "run_id": "cd1082a8-84f7-4ee0-af0e-31d4e50f184a",
+     "result_ids": [],
+     "total_matches": 0,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_code_leak": "ok",
+      "no_internal_terms": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "r15",
+   "expect": {
+    "city": "Hà Nội",
+    "room_type": "room",
+    "people": 2,
+    "budget": 6000000,
+    "scope": "total",
+    "destination": "hn-times-city"
+   },
+   "passed": true,
+   "failed": [],
+   "checks": {
+    "reached": "ok",
+    "profile.city": "ok",
+    "profile.room_type": "ok",
+    "profile.people": "ok",
+    "profile.budget": "ok",
+    "profile.destination": "ok",
+    "rooms_valid": "ok",
+    "cost_consistent": "ok",
+    "recall": "ok",
+    "numbers": "ok"
+   },
+   "info": {
+    "matches_in_catalog": 49,
+    "total_matches": 49,
+    "cheaper_hidden": 5,
+    "radius_m": 3000.0
+   },
+   "profile": {
+    "city": "Hà Nội",
+    "area": null,
+    "room_type": "room",
+    "min_bedrooms": null,
+    "max_monthly_cost_vnd": 6000000,
+    "max_rent_vnd": null,
+    "min_rent_vnd": null,
+    "min_area_m2": null,
+    "min_area_hard": false,
+    "prefer_cheapest": false,
+    "budget_approx": false,
+    "max_initial_cash_vnd": null,
+    "monthly_income_vnd": null,
+    "cost_split": "none",
+    "loan": null,
+    "must_amenities": [],
+    "preferences": [],
+    "scenario": {
+     "people": 2,
+     "vehicles": 1,
+     "electricity_kwh": "140",
+     "water_m3": "3",
+     "moving_vnd": 300000,
+     "setup_vnd": 200000
+    },
+    "destination": {
+     "label": "Times City",
+     "latitude": 20.99301,
+     "longitude": 105.87223,
+     "uncertainty_m": 500.0,
+     "max_distance_m": 3000.0,
+     "source": "place"
+    },
+    "soft_description": null,
+    "accept_estimated_data": false
+   },
+   "shown": [
+    {
+     "position": 1,
+     "room_id": "chotot-179778957",
+     "title": "Cho Thuê Nhà Tại Đại Đồng, Hoàng Mai",
+     "area": "Quận Hoàng Mai",
+     "room_type": "room",
+     "rent_vnd": 5000000,
+     "monthly_total_vnd": 5870000,
+     "own_total_vnd": 5870000,
+     "estimated": true,
+     "area_m2": 25.0,
+     "capacity": null,
+     "distance_m": 531,
+     "score": 0.873278,
+     "components": {
+      "cost": 1.0,
+      "location": 0.5564732132468927
+     },
+     "violations": []
+    },
+    {
+     "position": 2,
+     "room_id": "chotot-176813586",
+     "title": "Phòng trọ kv dương văn bé",
+     "area": "Quận Hoàng Mai",
+     "room_type": "room",
+     "rent_vnd": 2500000,
+     "monthly_total_vnd": 3520000,
+     "own_total_vnd": 3520000,
+     "estimated": true,
+     "area_m2": 18.0,
+     "capacity": null,
+     "distance_m": 531,
+     "score": 0.873278,
+     "components": {
+      "cost": 1.0,
+      "location": 0.5564732132468927
+     },
+     "violations": []
+    },
+    {
+     "position": 3,
+     "room_id": "chotot-179962313",
+     "title": "cho thuê nhà cấp 4. 1tr5/tháng",
+     "area": "Quận Hoàng Mai",
+     "room_type": "room",
+     "rent_vnd": 1500000,
+     "monthly_total_vnd": 2520000,
+     "own_total_vnd": 2520000,
+     "estimated": true,
+     "area_m2": 50.0,
+     "capacity": null,
+     "distance_m": 531,
+     "score": 0.873278,
+     "components": {
+      "cost": 1.0,
+      "location": 0.5564732132468927
+     },
+     "violations": []
+    },
+    {
+     "position": 4,
+     "room_id": "chotot-179758991",
+     "title": "Cho thuê phòng trọ 4tr5 Nguyễn Khoái, Hoàng Mai",
+     "area": "Quận Hoàng Mai",
+     "room_type": "room",
+     "rent_vnd": 4500000,
+     "monthly_total_vnd": 5520000,
+     "own_total_vnd": 5520000,
+     "estimated": true,
+     "area_m2": null,
+     "capacity": null,
+     "distance_m": 531,
+     "score": 0.873278,
+     "components": {
+      "cost": 1.0,
+      "location": 0.5564732132468927
+     },
+     "violations": []
+    },
+    {
+     "position": 5,
+     "room_id": "chotot-179067926",
+     "title": "Cho thuê căn hộ dv 45m2 full đồ",
+     "area": "Quận Hai Bà Trưng",
+     "room_type": "room",
+     "rent_vnd": 3500000,
+     "monthly_total_vnd": 4520000,
+     "own_total_vnd": 4520000,
+     "estimated": true,
+     "area_m2": 45.0,
+     "capacity": null,
+     "distance_m": 648,
+     "score": 0.862066,
+     "components": {
+      "cost": 1.0,
+      "location": 0.5172293461715888
+     },
+     "violations": []
+    }
+   ],
+   "turns": [
+    {
+     "text": "phòng gần Times City, tổng tháng dưới 6 triệu, 2 người",
+     "scripted": true,
+     "latency_ms": 9864,
+     "status": "needs_clarification",
+     "agent_mode": "loop",
+     "llm_calls": 4,
+     "cost_usd": 0.000497,
+     "message": "Mình đã ghi nhận phòng ở Hà Nội, gần Times City, tổng tháng dưới 6 triệu cho 2 người. Bạn muốn giới hạn khoảng cách quanh Times City thế nào?",
+     "questions": [
+      "Mình đã ghi nhận phòng ở Hà Nội, gần Times City, tổng tháng dưới 6 triệu cho 2 người. Bạn muốn giới hạn khoảng cách quanh Times City thế nào?"
+     ],
+     "chip_field": "destination_radius",
+     "chips": [
+      "Trong 2 km (22 căn, từ 2.520.000 ₫)",
+      "Trong 3 km (49 căn, từ 2.220.000 ₫)",
+      "Trong 5 km (142 căn, từ 2.020.000 ₫)"
+     ],
+     "results_status": "awaiting_confirmation",
+     "run_id": null,
+     "result_ids": [],
+     "total_matches": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_code_leak": "ok",
+      "no_internal_terms": "ok"
+     }
+    },
+    {
+     "text": "trong khoảng 3 km",
+     "scripted": false,
+     "latency_ms": 7273,
+     "status": "needs_clarification",
+     "agent_mode": "loop",
+     "llm_calls": 3,
+     "cost_usd": 0.000267,
+     "message": "Mình ghi nhận bạn muốn ở trong khoảng 3 km quanh Times City. Khoảng cách này là giới hạn tối đa tính từ Times City, đúng không?",
+     "questions": [
+      "Mình ghi nhận bạn muốn ở trong khoảng 3 km quanh Times City. Khoảng cách này là giới hạn tối đa tính từ Times City, đúng không?"
+     ],
+     "chip_field": "destination_radius",
+     "chips": [
+      "Trong 2 km (22 căn, từ 2.520.000 ₫)",
+      "Trong 3 km (49 căn, từ 2.220.000 ₫)",
+      "Trong 5 km (142 căn, từ 2.020.000 ₫)"
+     ],
+     "results_status": "awaiting_confirmation",
+     "run_id": null,
+     "result_ids": [],
+     "total_matches": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_code_leak": "ok",
+      "no_internal_terms": "ok"
+     }
+    },
+    {
+     "text": "trong khoảng 3 km",
+     "scripted": false,
+     "latency_ms": 10816,
+     "status": "published",
+     "agent_mode": "loop",
+     "llm_calls": 4,
+     "cost_usd": 0.000556,
+     "message": "Có 49 căn khớp; đây là 5 căn hợp nhất với bạn, đã hiện bên cạnh (tin chưa ghi đủ phí hoặc sức chứa có nhãn ước tính). Mở “Tìm kiếm” để xem đủ 49 căn với cùng bộ lọc.",
+     "questions": null,
+     "chip_field": null,
+     "chips": [],
+     "results_status": "published",
+     "run_id": "6698e59c-47d1-4aa0-b920-e14cec3e0218",
+     "result_ids": [
+      "chotot-179778957",
+      "chotot-176813586",
+      "chotot-179962313",
+      "chotot-179758991",
+      "chotot-179067926"
+     ],
+     "total_matches": 49,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_code_leak": "ok",
+      "no_internal_terms": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "r16",
+   "expect": {
+    "city": "TP.HCM",
+    "area": "Quận 3",
+    "room_type": "room",
+    "people": 1,
+    "budget": 6000000,
+    "scope": "total"
+   },
+   "passed": true,
+   "failed": [],
+   "checks": {
+    "reached": "ok",
+    "profile.city": "ok",
+    "profile.area": "ok",
+    "profile.room_type": "ok",
+    "profile.people": "ok",
+    "profile.budget": "ok",
+    "rooms_valid": "ok",
+    "cost_consistent": "ok",
+    "recall": "ok",
+    "numbers": "ok"
+   },
+   "info": {
+    "matches_in_catalog": 19,
+    "total_matches": 19,
+    "cheaper_hidden": 2,
+    "radius_m": null
+   },
+   "profile": {
+    "city": "TP.HCM",
+    "area": "Quận 3",
+    "room_type": "room",
+    "min_bedrooms": null,
+    "max_monthly_cost_vnd": 6000000,
+    "max_rent_vnd": null,
+    "min_rent_vnd": null,
+    "min_area_m2": null,
+    "min_area_hard": false,
+    "prefer_cheapest": false,
+    "budget_approx": false,
+    "max_initial_cash_vnd": null,
+    "monthly_income_vnd": null,
+    "cost_split": "none",
+    "loan": null,
+    "must_amenities": [],
+    "preferences": [],
+    "scenario": {
+     "people": 1,
+     "vehicles": 1,
+     "electricity_kwh": "140",
+     "water_m3": "3",
+     "moving_vnd": 300000,
+     "setup_vnd": 200000
+    },
+    "destination": null,
+    "soft_description": "Ngân sách trần tổng tháng bao gồm cả điện nước.",
+    "accept_estimated_data": false
+   },
+   "shown": [
+    {
+     "position": 1,
+     "room_id": "chotot-172046581",
+     "title": "PHÒNG TRỌ GẦN CÔNG VIÊN LÊ THỊ RIÊNG, CHỢ HÒA HƯNG",
+     "area": "Quận 3",
+     "room_type": "room",
+     "rent_vnd": 2000000,
+     "monthly_total_vnd": 3090000,
+     "own_total_vnd": 3090000,
+     "estimated": true,
+     "area_m2": 10.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    },
+    {
+     "position": 2,
+     "room_id": "chotot-179553404",
+     "title": "Cho nữ thuê phòng 20m2 CMT8 Q3 free nước free wifi WC riêng",
+     "area": "Quận 3",
+     "room_type": "room",
+     "rent_vnd": 3000000,
+     "monthly_total_vnd": 3990000,
+     "own_total_vnd": 3990000,
+     "estimated": true,
+     "area_m2": 20.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    },
+    {
+     "position": 3,
+     "room_id": "chotot-179939636",
+     "title": "Phòng cho thuê",
+     "area": "Quận 3",
+     "room_type": "room",
+     "rent_vnd": 2500000,
+     "monthly_total_vnd": 3520000,
+     "own_total_vnd": 3520000,
+     "estimated": true,
+     "area_m2": 18.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    },
+    {
+     "position": 4,
+     "room_id": "chotot-179647424",
+     "title": "Cho thuê phòng trọ quận 3 (Phù hợp cho nữ ở từ 1-2 người)",
+     "area": "Quận 3",
+     "room_type": "room",
+     "rent_vnd": 3100000,
+     "monthly_total_vnd": 4120000,
+     "own_total_vnd": 4120000,
+     "estimated": true,
+     "area_m2": 30.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    },
+    {
+     "position": 5,
+     "room_id": "chotot-179876337",
+     "title": "tìm nữ ở ghép ngay trung tâm q3 và q1",
+     "area": "Quận 3",
+     "room_type": "room",
+     "rent_vnd": 2000000,
+     "monthly_total_vnd": 3010000,
+     "own_total_vnd": 3010000,
+     "estimated": true,
+     "area_m2": 15.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    }
+   ],
+   "turns": [
+    {
+     "text": "room in District 3 Saigon, under 6 million total per month, 1 person",
+     "scripted": true,
+     "latency_ms": 6829,
+     "status": "needs_clarification",
+     "agent_mode": "loop",
+     "llm_calls": 3,
+     "cost_usd": 0.000244,
+     "message": "Mình đã ghi nhận phòng riêng ở Quận 3, TP.HCM, cho 1 người và mức trần tổng tháng 6 triệu. Khoản này bạn muốn tính gồm những chi phí nào?",
+     "questions": [
+      "Mình đã ghi nhận phòng riêng ở Quận 3, TP.HCM, cho 1 người và mức trần tổng tháng 6 triệu. Khoản này bạn muốn tính gồm những chi phí nào?"
+     ],
+     "chip_field": "budget_scope",
+     "chips": [
+      "Trần TỔNG THÁNG (gồm phí) (19 căn, từ 1.970.000 ₫)",
+      "Chỉ trần tiền THUÊ (25 căn, từ 1.970.000 ₫)"
+     ],
+     "results_status": "awaiting_confirmation",
+     "run_id": null,
+     "result_ids": [],
+     "total_matches": null,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_code_leak": "ok",
+      "no_internal_terms": "ok"
+     }
+    },
+    {
+     "text": "tính tổng tháng gồm cả điện nước",
+     "scripted": false,
+     "latency_ms": 8191,
+     "status": "published",
+     "agent_mode": "loop",
+     "llm_calls": 2,
+     "cost_usd": 0.000566,
+     "message": "Căn 1 hợp nhất trong các lựa chọn: ở Quận 3, diện tích 10 m², tổng tháng 3.090.000 ₫, dưới mức 6.000.000 ₫. Một số phí đang tính theo ước tính.\n\nCăn 2: Quận 3, 20 m², tổng tháng 3.990.000 ₫, dưới mức 6.000.000 ₫; phí nước, gửi xe và dịch vụ đang tính theo ước tính.\n\nCăn 3: Quận 3, 18 m², tổng tháng 3.520.000 ₫, dưới mức 6.000.000 ₫; phí nước, gửi xe và dịch vụ đang tính theo ước tính.\n\nKhi xem, hỏi chủ nhà tiền điện và nước tính thế nào, vì phí thực tế có thể làm thay đổi tổng tháng.",
+     "questions": null,
+     "chip_field": null,
+     "chips": [],
+     "results_status": "published",
+     "run_id": "cc1885ae-b488-40df-a34f-2f5236408917",
+     "result_ids": [
+      "chotot-172046581",
+      "chotot-179553404",
+      "chotot-179939636",
+      "chotot-179647424",
+      "chotot-179876337"
+     ],
+     "total_matches": 19,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_code_leak": "ok",
+      "no_internal_terms": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "r17",
+   "expect": {
+    "city": "Hà Nội",
+    "area": "Nam Từ Liêm",
+    "room_type": "room",
+    "people": 1,
+    "budget": 4000000,
+    "scope": "rent",
+    "prefer": [
+     "balcony"
+    ]
+   },
+   "passed": true,
+   "failed": [],
+   "checks": {
+    "reached": "ok",
+    "profile.city": "ok",
+    "profile.area": "ok",
+    "profile.room_type": "ok",
+    "profile.people": "ok",
+    "profile.budget": "ok",
+    "profile.prefer": "ok",
+    "rooms_valid": "ok",
+    "cost_consistent": "ok",
+    "recall": "ok",
+    "numbers": "ok"
+   },
+   "info": {
+    "matches_in_catalog": 55,
+    "total_matches": 55,
+    "cheaper_hidden": 21,
+    "radius_m": null,
+    "prefer_shown": 5,
+    "prefer_in_matches": 9
+   },
+   "profile": {
+    "city": "Hà Nội",
+    "area": "Quận Nam Từ Liêm",
+    "room_type": "room",
+    "min_bedrooms": null,
+    "max_monthly_cost_vnd": null,
+    "max_rent_vnd": 4000000,
+    "min_rent_vnd": null,
+    "min_area_m2": null,
+    "min_area_hard": false,
+    "prefer_cheapest": false,
+    "budget_approx": false,
+    "max_initial_cash_vnd": null,
+    "monthly_income_vnd": null,
+    "cost_split": "none",
+    "loan": null,
+    "must_amenities": [],
+    "preferences": [
+     "balcony"
+    ],
+    "scenario": {
+     "people": 1,
+     "vehicles": 1,
+     "electricity_kwh": "140",
+     "water_m3": "3",
+     "moving_vnd": 300000,
+     "setup_vnd": 200000
+    },
+    "destination": null,
+    "soft_description": null,
+    "accept_estimated_data": false
+   },
+   "shown": [
+    {
+     "position": 1,
+     "room_id": "chotot-179591287",
+     "title": "nhượng phòng trọ tại đại mỗ",
+     "area": "Quận Nam Từ Liêm",
+     "room_type": "room",
+     "rent_vnd": 4000000,
+     "monthly_total_vnd": 4910000,
+     "own_total_vnd": 4910000,
+     "estimated": false,
+     "area_m2": 30.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0,
+      "preferences": 1.0
+     },
+     "violations": []
+    },
+    {
+     "position": 2,
+     "room_id": "chotot-179710291",
+     "title": "Mặt đường 32. đối diện đh Công Nghiệp. full nội thất. chỉ 3 triệu",
+     "area": "Quận Nam Từ Liêm",
+     "room_type": "room",
+     "rent_vnd": 3000000,
+     "monthly_total_vnd": 4165000,
+     "own_total_vnd": 4165000,
+     "estimated": true,
+     "area_m2": 22.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0,
+      "preferences": 1.0
+     },
+     "violations": []
+    },
+    {
+     "position": 3,
+     "room_id": "chotot-179724832",
+     "title": "PASS PHÒNG TRỌ - TÌM NGƯỜI NHẬN PHÒNG SỚM ( có hỗ trợ 500k cọc )",
+     "area": "Quận Nam Từ Liêm",
+     "room_type": "room",
+     "rent_vnd": 4000000,
+     "monthly_total_vnd": 5035000,
+     "own_total_vnd": 5035000,
+     "estimated": true,
+     "area_m2": 25.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0,
+      "preferences": 1.0
+     },
+     "violations": []
+    },
+    {
+     "position": 4,
+     "room_id": "chotot-179739480",
+     "title": "NHƯỢNG PHÒNG",
+     "area": "Quận Nam Từ Liêm",
+     "room_type": "room",
+     "rent_vnd": 4000000,
+     "monthly_total_vnd": 5035000,
+     "own_total_vnd": 5035000,
+     "estimated": true,
+     "area_m2": 25.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0,
+      "preferences": 1.0
+     },
+     "violations": []
+    },
+    {
+     "position": 5,
+     "room_id": "chotot-179921752",
+     "title": "Phòng ban công thoáng 402 Mỹ Đình 4tr",
+     "area": "Quận Nam Từ Liêm",
+     "room_type": "room",
+     "rent_vnd": 4000000,
+     "monthly_total_vnd": 5135000,
+     "own_total_vnd": 5135000,
+     "estimated": true,
+     "area_m2": 25.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0,
+      "preferences": 1.0
+     },
+     "violations": []
+    }
+   ],
+   "turns": [
+    {
+     "text": "phòng Nam Từ Liêm có ban công thì tốt, tiền thuê dưới 4 triệu, 1 người",
+     "scripted": true,
+     "latency_ms": 4201,
+     "status": "published",
+     "agent_mode": "fast_path",
+     "llm_calls": 0,
+     "cost_usd": 0.000401,
+     "message": "Căn 1 hợp nhất: ở Nam Từ Liêm, có ban công và rộng 30 m². Tổng tháng 4.910.000 ₫, cao hơn giới hạn 4.000.000 ₫.\n\nCăn 2: ở Nam Từ Liêm, có ban công, rộng 22 m²; tổng tháng 4.165.000 ₫, cao hơn giới hạn 4.000.000 ₫.\n\nCăn 3: ở Nam Từ Liêm, có ban công, rộng 25 m²; tổng tháng 5.035.000 ₫, cao hơn giới hạn 4.000.000 ₫.\n\nCả ba tin chưa ghi sức chứa; hỏi chủ nhà căn có phù hợp cho 1 người ở không.",
+     "questions": null,
+     "chip_field": null,
+     "chips": [],
+     "results_status": "published",
+     "run_id": "29c46c70-ccf3-4e6b-890e-f52b21dbaccc",
+     "result_ids": [
+      "chotot-179591287",
+      "chotot-179710291",
+      "chotot-179724832",
+      "chotot-179739480",
+      "chotot-179921752"
+     ],
+     "total_matches": 55,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_code_leak": "ok",
+      "no_internal_terms": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "r18",
+   "expect": {
+    "city": "TP.HCM",
+    "area": "Quận 12",
+    "room_type": "room",
+    "people": 3,
+    "budget": 5000000,
+    "scope": "total"
+   },
+   "passed": true,
+   "failed": [],
+   "checks": {
+    "reached": "ok",
+    "profile.city": "ok",
+    "profile.area": "ok",
+    "profile.room_type": "ok",
+    "profile.people": "ok",
+    "profile.budget": "ok",
+    "rooms_valid": "ok",
+    "cost_consistent": "ok",
+    "recall": "ok",
+    "numbers": "ok"
+   },
+   "info": {
+    "matches_in_catalog": 96,
+    "total_matches": 96,
+    "cheaper_hidden": 0,
+    "radius_m": null
+   },
+   "profile": {
+    "city": "TP.HCM",
+    "area": "Quận 12",
+    "room_type": "room",
+    "min_bedrooms": null,
+    "max_monthly_cost_vnd": 5000000,
+    "max_rent_vnd": null,
+    "min_rent_vnd": null,
+    "min_area_m2": null,
+    "min_area_hard": false,
+    "prefer_cheapest": false,
+    "budget_approx": false,
+    "max_initial_cash_vnd": null,
+    "monthly_income_vnd": null,
+    "cost_split": "none",
+    "loan": null,
+    "must_amenities": [],
+    "preferences": [],
+    "scenario": {
+     "people": 3,
+     "vehicles": 1,
+     "electricity_kwh": "140",
+     "water_m3": "3",
+     "moving_vnd": 300000,
+     "setup_vnd": 200000
+    },
+    "destination": null,
+    "soft_description": null,
+    "accept_estimated_data": false
+   },
+   "shown": [
+    {
+     "position": 1,
+     "room_id": "chotot-179898776",
+     "title": "CHO THUÊ CĂN HỘ DỊCH VỤ CAO CẤP - ĐƯỜNG AN PHÚ ĐÔNG 12, Q.12",
+     "area": "Quận 12",
+     "room_type": "room",
+     "rent_vnd": 4000000,
+     "monthly_total_vnd": 4790000,
+     "own_total_vnd": 4790000,
+     "estimated": true,
+     "area_m2": 30.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    },
+    {
+     "position": 2,
+     "room_id": "chotot-178161373",
+     "title": "Phòng Trọ Giá Thấp, Hỗ Trợ SINH VIÊN NAM-Hiệp Thành, Quận 12",
+     "area": "Quận 12",
+     "room_type": "room",
+     "rent_vnd": 500000,
+     "monthly_total_vnd": 1289500,
+     "own_total_vnd": 1289500,
+     "estimated": true,
+     "area_m2": 15.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    },
+    {
+     "position": 3,
+     "room_id": "chotot-178963293",
+     "title": "CHO THUÊ PHÒNG",
+     "area": "Quận 12",
+     "room_type": "room",
+     "rent_vnd": 3200000,
+     "monthly_total_vnd": 4510000,
+     "own_total_vnd": 4510000,
+     "estimated": true,
+     "area_m2": 20.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    },
+    {
+     "position": 4,
+     "room_id": "chotot-179159517",
+     "title": "cho nữ thuê phòng 40m2 có ban công và máy lạnh",
+     "area": "Quận 12",
+     "room_type": "room",
+     "rent_vnd": 2700000,
+     "monthly_total_vnd": 3840000,
+     "own_total_vnd": 3840000,
+     "estimated": true,
+     "area_m2": 40.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    },
+    {
+     "position": 5,
+     "room_id": "chotot-179824673",
+     "title": "PASS PHÒNG BAN CÔNG THOÁNG MÁT",
+     "area": "Quận 12",
+     "room_type": "room",
+     "rent_vnd": 3300000,
+     "monthly_total_vnd": 4440000,
+     "own_total_vnd": 4440000,
+     "estimated": true,
+     "area_m2": 30.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0
+     },
+     "violations": []
+    }
+   ],
+   "turns": [
+    {
+     "text": "phòng trọ Quận 12 cho 3 người, tổng tháng dưới 5 triệu",
+     "scripted": true,
+     "latency_ms": 2055,
+     "status": "published",
+     "agent_mode": "fast_path",
+     "llm_calls": 0,
+     "cost_usd": 0.00026,
+     "message": "Căn 1 hợp nhất với nhu cầu tìm phòng ở Quận 12, tổng tháng 4.790.000 ₫, thấp hơn mức trần 5.000.000 ₫; diện tích 30 m². Sức chứa 3 người chưa được ghi.\n\nCăn 2 ở Quận 12, tổng tháng 1.289.500 ₫, thấp hơn mức trần 5.000.000 ₫; diện tích 15 m². Sức chứa 3 người chưa được ghi.\n\nCăn 3 ở Quận 12, tổng tháng 4.510.000 ₫, thấp hơn mức trần 5.000.000 ₫; diện tích 20 m². Sức chứa 3 người chưa được ghi.\n\nKhi xem Căn 1, hỏi chủ nhà phòng có đủ chỗ cho 3 người không.",
+     "questions": null,
+     "chip_field": null,
+     "chips": [],
+     "results_status": "published",
+     "run_id": "7e22dbce-d95e-4de3-abab-8bcf0c3f4d62",
+     "result_ids": [
+      "chotot-179898776",
+      "chotot-178161373",
+      "chotot-178963293",
+      "chotot-179159517",
+      "chotot-179824673"
+     ],
+     "total_matches": 96,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_code_leak": "ok",
+      "no_internal_terms": "ok"
+     }
+    }
+   ]
+  },
+  {
+   "id": "r19",
+   "expect": {
+    "city": "TP.HCM",
+    "area": "Phú Nhuận",
+    "room_type": "studio",
+    "people": 1,
+    "budget": 6000000,
+    "scope": "rent",
+    "min_area": 25
+   },
+   "passed": true,
+   "failed": [],
+   "checks": {
+    "reached": "ok",
+    "profile.city": "ok",
+    "profile.area": "ok",
+    "profile.room_type": "ok",
+    "profile.people": "ok",
+    "profile.budget": "ok",
+    "profile.min_area": "ok",
+    "rooms_valid": "ok",
+    "cost_consistent": "ok",
+    "recall": "ok",
+    "numbers": "ok"
+   },
+   "info": {
+    "matches_in_catalog": 1,
+    "total_matches": 1,
+    "cheaper_hidden": 0,
+    "radius_m": null
+   },
+   "profile": {
+    "city": "TP.HCM",
+    "area": "Quận Phú Nhuận",
+    "room_type": "studio",
+    "min_bedrooms": null,
+    "max_monthly_cost_vnd": null,
+    "max_rent_vnd": 6000000,
+    "min_rent_vnd": null,
+    "min_area_m2": 25,
+    "min_area_hard": true,
+    "prefer_cheapest": false,
+    "budget_approx": false,
+    "max_initial_cash_vnd": null,
+    "monthly_income_vnd": null,
+    "cost_split": "none",
+    "loan": null,
+    "must_amenities": [],
+    "preferences": [],
+    "scenario": {
+     "people": 1,
+     "vehicles": 1,
+     "electricity_kwh": "140",
+     "water_m3": "3",
+     "moving_vnd": 300000,
+     "setup_vnd": 200000
+    },
+    "destination": null,
+    "soft_description": null,
+    "accept_estimated_data": false
+   },
+   "shown": [
+    {
+     "position": 1,
+     "room_id": "chotot-179416654",
+     "title": "STUDIO 207 NGUYỄN VĂN ĐẬU – FULL NỘI THẤT, TIỆN NGHI NGAY BÌNH THẠNH",
+     "area": "Quận Phú Nhuận",
+     "room_type": "studio",
+     "rent_vnd": 4400000,
+     "monthly_total_vnd": 5420000,
+     "own_total_vnd": 5420000,
+     "estimated": true,
+     "area_m2": 25.0,
+     "capacity": null,
+     "distance_m": null,
+     "score": 1.0,
+     "components": {
+      "cost": 1.0,
+      "area": 1.0
+     },
+     "violations": []
+    }
+   ],
+   "turns": [
+    {
+     "text": "studio Phú Nhuận tiền thuê dưới 6 triệu, rộng tối thiểu 25m2, 1 người",
+     "scripted": true,
+     "latency_ms": 1381,
+     "status": "published",
+     "agent_mode": "fast_path",
+     "llm_calls": 0,
+     "cost_usd": 0.000125,
+     "message": "Căn 1 hợp nhất: studio ở Quận Phú Nhuận, rộng 25 m² và tổng tháng 5.420.000 ₫, thấp hơn giới hạn tiền thuê 6.000.000 ₫. Tin chưa ghi sức chứa.\n\nKhi đi xem, hãy hỏi chủ nhà phí điện, nước, internet, gửi xe và dịch vụ được tính thế nào.",
+     "questions": null,
+     "chip_field": null,
+     "chips": [],
+     "results_status": "published",
+     "run_id": "11b7c228-3215-4d1c-b9b2-55160bfbf300",
+     "result_ids": [
+      "chotot-179416654"
+     ],
+     "total_matches": 1,
+     "checks": {
+      "http": "ok",
+      "no_provider_fallback": "ok",
+      "not_safe_template": "ok",
+      "no_code_leak": "ok",
+      "no_internal_terms": "ok"
+     }
+    }
+   ]
+  }
+ ]
+}

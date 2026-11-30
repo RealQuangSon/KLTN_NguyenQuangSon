@@ -344,15 +344,26 @@ export function ViewingForm({
             />
           </label>
           <div className="viewing-tips">
-            <strong>Lưu ý khi đi xem</strong>
+            <strong>
+              {mode === "online" ? "Lưu ý khi xem trực tuyến" : "Lưu ý khi đi xem"}
+            </strong>
             <ul>
-              <li>Đến đúng khung giờ sau khi lịch được xác nhận.</li>
+              {mode === "online" ? (
+                <li>
+                  Sau khi lịch được xác nhận, nút "Vào phòng xem trực tuyến"
+                  hiện trong mục Lịch xem của tôi; mở bằng trình duyệt và cho
+                  phép camera, micro.
+                </li>
+              ) : (
+                <li>Đến đúng khung giờ sau khi lịch được xác nhận.</li>
+              )}
               <li>
                 Bận đột xuất thì bấm "Hủy lịch" trong mục Lịch xem của tôi để
                 bên phụ trách tin biết sớm.
               </li>
               <li>
-                Chưa chuyển tiền hay đặt cọc trước khi trực tiếp xem phòng.
+                Chưa chuyển tiền hay đặt cọc trước khi trực tiếp xem phòng
+                {mode === "online" ? ", kể cả khi đã xem qua video" : ""}.
               </li>
             </ul>
           </div>
@@ -623,8 +634,13 @@ export function ViewingList({
             {v.mode === "online" &&
               v.meeting_url &&
               v.status === "confirmed" && (
-                <a href={v.meeting_url} target="_blank" rel="noreferrer">
-                  Vào phòng xem trực tuyến
+                <a
+                  className="button small"
+                  href={v.meeting_url}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <Icon name="video" size={16} /> Vào phòng xem trực tuyến
                 </a>
               )}
             {v.status === "reschedule_proposed" && v.proposed_at && (
