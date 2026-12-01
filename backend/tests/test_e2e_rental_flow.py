@@ -842,7 +842,7 @@ def test_choose_time_updates_requested_at(service):
         assert body.get("time_slot") == "evening"
         events = client.get(f"/viewings/{vid}/events", headers={"Authorization": f"Bearer {renter}"}).json()
         move_events = [e for e in events if e["to_status"] == "requested"]
-        assert move_events and old_at in json.dumps(move_events) and "2026-11" in json.dumps(move_events)
+        assert move_events and old_at in json.dumps(move_events) and new_at[:10] in json.dumps(move_events)
 
 
 def test_model_never_sees_street_number_in_title(service):
