@@ -145,6 +145,7 @@ export function Landing({
       // Từ lượt thứ hai: tiếp tục trò chuyện cần tài khoản; phiên sau đăng nhập
       // bắt đầu từ câu hỏi mới nhất.
       setLocked(true);
+      const all = userText(need);
       setTurns((prev) => [...prev, { kind: "user", text: need }]);
       setTyping(true);
       timer.current = window.setTimeout(() => {
@@ -153,14 +154,17 @@ export function Landing({
           ...prev,
           { kind: "agent", text: AGENT_LOGIN_REPLY },
         ]);
-        timer.current = window.setTimeout(() => onNeed(need), 1100);
+        timer.current = window.setTimeout(() => onNeed(all), 1100);
       }, 800);
     }
   };
   const started = turns.length > 0;
-  const lastUserText = [...turns]
-    .reverse()
-    .find((turn) => turn.kind === "user")?.text;
+  // Mọi câu khách đã gõ ở trang chủ, theo thứ tự: sau đăng nhập trợ lý nhận đủ cả
+  // nhu cầu ở câu đầu lẫn câu hỏi thêm.
+  const userText = (extra?: string) =>
+    [...turns.filter((turn) => turn.kind === "user").map((t) => t.text), extra]
+      .filter(Boolean)
+      .join("\n");
   return (
     <main className="landing">
       <header className="landing-header site-header">
@@ -253,7 +257,7 @@ export function Landing({
             {!locked && (
               <button
                 className="button pill"
-                onClick={() => onNeed(lastUserText ?? "")}
+                onClick={() => onNeed(userText())}
               >
                 {loggedIn ? "Tiếp tục trong trợ lý" : "Đăng nhập để tiếp tục"}
                 <Icon name="arrow" size={18} />

@@ -48,6 +48,8 @@ it("carries the landing need through the login bounce into a fresh consultation"
       (options?.method || "GET") === "GET" ? get(url) : post(url, options),
     ),
   );
+  // Tab này từng đăng nhập: khoá phiên cũ vẫn còn, nhưng luồng từ trang chủ phải mở phiên mới.
+  sessionStorage.setItem("homematch.session.renter", "old-session");
   render(<App />);
   const user = userEvent.setup();
   await user.type(screen.getByLabelText("Nhu cầu tìm phòng của bạn"), need);
@@ -58,7 +60,7 @@ it("carries the landing need through the login bounce into a fresh consultation"
     await screen.findByText(/Mình đã nhận câu này/, {}, { timeout: 2500 }),
   ).toBeVisible();
   // Từ lượt thứ hai, tiếp tục trò chuyện chuyển sang yêu cầu đăng nhập; phiên
-  // sau đăng nhập bắt đầu từ đúng câu hỏi mới nhất.
+  // sau đăng nhập nhận đủ mọi câu đã gõ ở trang chủ.
   const followUp = "Cho mình xem thêm phòng ở Hà Nội dưới 4 triệu";
   await user.type(screen.getByLabelText("Nhu cầu tìm phòng của bạn"), followUp);
   await user.click(screen.getByRole("button", { name: "Gửi nhu cầu" }));
@@ -75,7 +77,7 @@ it("carries the landing need through the login bounce into a fresh consultation"
   expect(
     posts.find((call) => call.url.endsWith("/sessions/session-9/messages"))
       ?.body,
-  ).toMatchObject({ text: followUp });
+  ).toMatchObject({ text: `${need}\n${followUp}` });
   expect(sessionStorage.getItem("homematch.session.renter")).toBe("session-9");
 }, 20000);
 it("prefills the composer instead of auto-sending when a stored session exists", async () => {

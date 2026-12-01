@@ -388,6 +388,11 @@ function AppShell() {
       // khác đăng nhập thì bỏ nhu cầu pending như hành vi cũ. Có nhu cầu thì
       // đi thẳng vào màn trợ lý để mở phiên mới, không thì về Tổng quan.
       if (nextActor.role !== "renter") setPendingNeed(null);
+      // 02/12: bắt đầu bằng chat ở trang chủ rồi mới đăng nhập thì sau đăng nhập phải
+      // tiếp đúng luồng đó: bỏ khoá phiên cũ còn giữ trong tab để trợ lý mở cuộc trò
+      // chuyện mới và gửi ngay, không chỉ điền sẵn vào phiên cũ.
+      if (nextActor.role === "renter" && pendingNeed)
+        sessionStorage.removeItem(`homematch.session.${nextActor.id}`);
       navigate(
         nextActor.role === "renter" && pendingNeed
           ? "/tro-ly-ai"
