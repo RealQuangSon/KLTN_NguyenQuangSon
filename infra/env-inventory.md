@@ -39,6 +39,8 @@ Backend đọc biến process, không tự nạp `.env`. Frontend Vite đọc `.
 | `HOMEMATCH_LANDLORD_AGENT_HOURLY` | `40`; số lượt hỏi agent chủ nhà tối đa mỗi giờ cho một tài khoản, `0` = không giới hạn; vượt thì trả 429 | Service (`landlord_agent.py`) |
 | `HOMEMATCH_ROUTE_PROVIDER` | `auto` (Goong nếu có key REST, rồi OSRM, rồi đường chim bay); `goong`, `osrm`, `off` (chỉ đường chim bay, không gọi ra ngoài; test đặt `off`); giá trị khác làm service không khởi động được | Service (`routes_map.py`, MP-01) |
 | `HOMEMATCH_MEETING_BASE_URL` | `https://jitsi.riot.im`; máy chủ Jitsi cho link lịch xem trực tuyến (`<base>/homematch-<mã lịch>`). Không dùng `https://meet.jit.si` mặc định vì máy chủ đó bắt người vào đầu tiên đăng nhập Google/GitHub/Facebook. Link dựng lại lúc đọc nên đổi biến thì lịch cũ cũng theo; giá trị không phải `https://` làm thao tác lịch xem báo lỗi | Service (`meeting.py`) |
+| `HOMEMATCH_UPDATE_INTERVAL_SECONDS` | `300`; chu kỳ (giây) service `updater` của `infra/compose.yaml` kéo image api/web mới từ GHCR. Service chỉ chạy khi `COMPOSE_PROFILES=autoupdate` | `infra/docker/auto-update.sh` (Docker demo) |
+| `HOMEMATCH_DOCKER_SOCK` | `/var/run/docker.sock`; socket Docker gắn vào service `updater` | `infra/compose.yaml` (Docker demo) |
 | `HOMEMATCH_OSRM_URL` | `https://routing.openstreetmap.de` (máy OSRM công khai của FOSSGIS, đường dẫn `routed-car`/`routed-foot`); đổi khi tự chạy OSRM | Service (`routes_map.py`) |
 | `GOONG_API_KEY` | Không đặt → bỏ qua Goong. Chỉ key loại REST mới gọi được Direction; key loại Map tiles bị trả 403 và Goong bị tắt tới khi khởi động lại process. Không bao giờ gửi xuống frontend | Service (`routes_map.py`) |
 | `VITE_API_BASE_URL` | `/api`; proxy dev tới API localhost:8000 | Frontend, công khai |

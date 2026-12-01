@@ -47,6 +47,19 @@ services:
       api:
         condition: service_healthy
 
+  # CD tự động (tuỳ chọn): bật bằng COMPOSE_PROFILES=autoupdate trong compose.env. Cứ 5 phút kéo
+  # image api/web mới từ GHCR và tạo lại container nếu có bản mới (infra/docker/auto-update.sh).
+  updater:
+    image: docker:cli
+    profiles: ["autoupdate"]
+    restart: unless-stopped
+    entrypoint: ["sh", "/repo/infra/docker/auto-update.sh"]
+    environment:
+      HOMEMATCH_UPDATE_INTERVAL_SECONDS: ${HOMEMATCH_UPDATE_INTERVAL_SECONDS:-300}
+    volumes:
+      - ${HOMEMATCH_DOCKER_SOCK:-/var/run/docker.sock}:/var/run/docker.sock
+      - ..:/repo:ro
+
 volumes:
   pgdata:
   media:

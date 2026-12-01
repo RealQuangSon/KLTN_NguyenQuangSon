@@ -35,9 +35,12 @@ Việc cần làm một lần:
   *Package settings* → *Change visibility* → **Public**, để máy chủ kéo image về mà không cần đăng nhập.
   Image không chứa bí mật: mật khẩu và key chỉ truyền lúc chạy, qua `compose.env`.
 
-"CD" ở đây nghĩa là: mỗi lần `main` qua CI thì có image mới. Muốn máy chủ dùng bản mới, chạy
-`docker compose pull && docker compose up -d` (mục 4). Docker Agentic Platform là sandbox có hẹn giờ,
-không có webhook nhận bản mới, nên bước kéo image chạy tay.
+"CD" ở đây nghĩa là: mỗi lần `main` qua CI thì có image mới, và máy chủ tự chạy bản đó. Docker Agentic
+Platform không có webhook nhận bản mới, nên máy chủ tự đi hỏi: service `updater` (bật bằng
+`COMPOSE_PROFILES=autoupdate`, file `infra/docker/auto-update.sh`) cứ 5 phút kéo image `:main` từ GHCR,
+thấy bản mới thì tạo lại `api` và `web`. Chậm nhất khoảng 5 phút sau khi CI xanh, trang demo chạy bản mới.
+Lúc tạo lại, trang gián đoạn chừng 10–30 giây. CI lỗi thì không có image mới, máy chủ giữ bản cũ.
+Service chỉ cập nhật image. Đổi `compose.yaml` hay `compose.env` thì vẫn chạy tay `git pull` rồi `up -d`.
 
 ## 3. Chạy thử bằng Docker trên máy mình (nếu có Docker Desktop)
 
@@ -87,7 +90,16 @@ demo web app cũng được. Tài liệu: https://docs.docker.com/agentic-platfo
    sed -i "s#^HOMEMATCH_CORS_ORIGINS=.*#HOMEMATCH_CORS_ORIGINS=https://<url-vừa-cấp>#" infra/compose.env
    docker compose -f infra/compose.yaml --env-file infra/compose.env up -d --no-build
    ```
-7. **Cập nhật bản mới** sau khi CI xanh: chạy lại bước 4 (`pull` rồi `up -d`).
+7. **Cập nhật bản mới**: bật CD tự động một lần, sau đó mỗi lần CI xanh trên `main` sandbox tự chạy bản mới:
+   ```bash
+   git pull
+   printf 'COMPOSE_PROFILES=autoupdate\nHOMEMATCH_UPDATE_INTERVAL_SECONDS=300\n' >> infra/compose.env
+   docker compose -f infra/compose.yaml --env-file infra/compose.env up -d --no-build --wait
+   docker compose -f infra/compose.yaml --env-file infra/compose.env logs -f updater   # xem nó làm việc
+   ```
+   Service `updater` có `restart: unless-stopped`, nên sandbox Restart thì nó cũng tự chạy lại. Nó không
+   tốn thêm tiền: sandbox tính theo thời gian chạy, không theo mức dùng CPU. Không bật thì cập nhật tay
+   bằng bước 4 (`pull` rồi `up -d`).
 8. **Tắt khi không dùng**: *Connect* → đóng cổng 8080 để thu hồi link. Trong *Sandboxes*, bấm
    **Pause** để ngừng tính tiền mà vẫn giữ dữ liệu. **Delete** sẽ xoá cả DB.
 

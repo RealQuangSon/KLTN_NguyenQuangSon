@@ -86,6 +86,11 @@ jobs:
           # Mật khẩu mặc định 123456 phải bị từ chối ở public mode.
           test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:8080/api/auth/login \
             -H 'content-type: application/json' -d '{"username":"admin","password":"123456"}')" != 200
+      - name: Thử service CD tự động (updater) một lượt
+        run: |
+          docker compose -f infra/compose.yaml --env-file infra/compose.env --profile autoupdate \
+            run --rm -e HOMEMATCH_UPDATE_ONCE=1 updater
+          curl -fsS http://localhost:8080/api/ready
       - name: Log khi lỗi
         if: failure()
         run: docker compose -f infra/compose.yaml --env-file infra/compose.env logs --tail 200
