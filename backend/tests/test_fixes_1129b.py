@@ -524,3 +524,27 @@ def test_rule_mode_landmark_pins_its_city(tmp_path, renter, text):
         assert draft.city == "Hà Nội"
     finally:
         service.close()
+
+
+def test_needs_page_can_clear_money_but_never_write_it(tmp_path, renter):
+    # 02/12: trang "Nhu cầu của tôi" xoá được mức tiền trợ lý đọc từ câu khách,
+    # nhưng patch vẫn không ghi được số tiền.
+    from backend.app.models import DraftPatch
+    from backend.app.service import DomainError
+    service = HomeMatchService(tmp_path / "clear.sqlite")
+    try:
+        sid = service.create_session(renter)["session_id"]
+        service.message(sid, renter, "tìm phòng Quận 7 TP.HCM tầm 4 triệu")
+        draft = service._draft(sid)
+        assert draft.budget_hint_vnd == 4000000
+        revision = service.repo.session(sid)["draft_revision"]
+        with pytest.raises(DomainError):
+            service._patch_draft(sid, renter, DraftPatch(
+                expected_draft_revision=revision, set={"budget_hint_vnd": 9000000}))
+        service._patch_draft(sid, renter, DraftPatch(
+            expected_draft_revision=revision,
+            clear_fields=["city", "area", "budget_hint_vnd", "must_amenities", "min_area_m2"]))
+        draft = service._draft(sid)
+        assert (draft.city, draft.area, draft.budget_hint_vnd, draft.must_amenities) == (None, None, None, [])
+    finally:
+        service.close()

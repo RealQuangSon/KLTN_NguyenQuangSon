@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import type { Api } from "../api";
 import type { Actor } from "../types";
-import { amenities, roleNames, roomTypeLabels } from "../types";
+import { roleNames } from "../types";
+import { MemoryList, type MemoryState } from "../components/MemoryList";
 import { ErrorNotice, Icon } from "../components/Shared";
 import { useRouter } from "../router";
 // Hồ sơ tài khoản: đồng ý ghi nhớ và memory sở thích (FR-22), phiên đăng nhập.
@@ -53,49 +54,11 @@ const dateText = (value: string | null | undefined) => {
     ? "—"
     : new Intl.DateTimeFormat("vi-VN", { dateStyle: "long" }).format(date);
 };
-interface MemoryState {
-  consented: boolean;
-  memory: {
-    fields: Record<string, unknown>;
-    source_session: string;
-    updated_at: string;
-    preference_details?: PreferenceDetail[];
-  } | null;
-}
-interface PreferenceDetail {
-  key: string;
-  sessions: number;
-  from_saved: boolean;
-}
 interface SessionEntry {
   token_id: string;
   expires_at: number | string;
   revoked: boolean;
 }
-const memoryLabels: Record<string, string> = {
-  city: "Thành phố",
-  area: "Khu vực",
-  room_type: "Loại chỗ ở",
-  bedrooms: "Số phòng ngủ",
-  preferences: "Tiện ích quan tâm",
-  soft_description: "Mô tả ưu tiên",
-};
-// Nguồn của từng sở thích: máy chủ tính, trang này chỉ diễn đạt lại.
-const preferenceSource = ({ sessions, from_saved }: PreferenceDetail) => {
-  const parts = [];
-  if (sessions > 0) parts.push(`đã chọn trong ${sessions} phiên`);
-  if (from_saved) parts.push("gợi ý từ phòng đã lưu");
-  return parts.join(", ");
-};
-const memoryValue = (field: string, value: unknown) => {
-  if (field === "preferences" && Array.isArray(value))
-    return value.map((id) => amenities[id] || id).join(", ");
-  if (field === "room_type")
-    return (
-      roomTypeLabels[value as keyof typeof roomTypeLabels] || String(value)
-    );
-  return String(value);
-};
 export function AccountPage({
   actor,
   section,
@@ -154,16 +117,6 @@ export function AccountPage({
       setBusy(false);
     }
   };
-  const preferenceDetails = memory?.memory?.preference_details ?? [];
-  const remembered = memory?.memory
-    ? Object.entries(memory.memory.fields).filter(
-        ([field, value]) =>
-          value != null &&
-          !(Array.isArray(value) && value.length === 0) &&
-          !(field === "preferences" && preferenceDetails.length > 0),
-      )
-    : [];
-  const hasMemory = remembered.length > 0 || preferenceDetails.length > 0;
   return (
     <>
       <div className="page-heading">
@@ -371,65 +324,11 @@ export function AccountPage({
             {memory?.consented && (
               <>
                 <h2>Đang ghi nhớ</h2>
-                {!hasMemory ? (
-                  <p className="subtle">
-                    Chưa có gì. Sở thích sẽ được ghi nhớ sau lần xác nhận hồ sơ
-                    tiếp theo.
-                  </p>
-                ) : (
-                  <ul className="memory-list">
-                    {remembered.map(([field, value]) => (
-                      <li key={field}>
-                        <span>
-                          <strong>{memoryLabels[field] || field}:</strong>{" "}
-                          {memoryValue(field, value)}
-                        </span>
-                        <button
-                          className="text-button"
-                          disabled={busy}
-                          onClick={() =>
-                            void act(() => api.delete(`/me/memory/${field}`))
-                          }
-                        >
-                          Xóa
-                        </button>
-                      </li>
-                    ))}
-                    {preferenceDetails.map((detail) => (
-                      <li key={detail.key}>
-                        <span>
-                          <strong>
-                            {amenities[detail.key] || detail.key}:
-                          </strong>{" "}
-                          {preferenceSource(detail)}
-                        </span>
-                        <button
-                          className="text-button"
-                          disabled={busy}
-                          aria-label={`Xóa sở thích ${amenities[detail.key] || detail.key}`}
-                          onClick={() =>
-                            void act(() =>
-                              api.delete(
-                                `/me/memory/preferences/${detail.key}`,
-                              ),
-                            )
-                          }
-                        >
-                          Xóa
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                {hasMemory && (
-                  <button
-                    className="button outline small"
-                    disabled={busy}
-                    onClick={() => void act(() => api.delete("/me/memory"))}
-                  >
-                    Xóa toàn bộ ghi nhớ
-                  </button>
-                )}
+                <MemoryList
+                  memory={memory}
+                  busy={busy}
+                  onDelete={(path) => void act(() => api.delete(path))}
+                />
               </>
             )}
           </>

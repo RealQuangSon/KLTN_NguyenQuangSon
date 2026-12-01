@@ -1776,7 +1776,13 @@ class HomeMatchService:
             fields = {"city", "area", "people", "preferences", "room_type", "bedrooms",
                       "needs_destination", "accept_estimated_data", "soft_description", "destination",
                       "budget_scope", "destination_radius_m"}
-            if set(patch.set) - fields or set(patch.clear_fields) - fields:
+            # 02/12: trang "Nhu cầu của tôi" xoá được cả mức tiền trợ lý đọc từ câu khách. Các
+            # trường tiền chỉ XOÁ được (về None), không bao giờ GHI qua patch: số tiền vẫn
+            # chỉ đọc tất định từ câu của chính khách.
+            clear_only = {"budget_hint_vnd", "budget_min_vnd", "monthly_budget_vnd", "budget_approx",
+                          "must_amenities", "prefer_cheapest", "needs_people", "destination_kind", "min_area_m2",
+                          "min_area_hard"}
+            if set(patch.set) - fields or set(patch.clear_fields) - fields - clear_only:
                 raise DomainError("invalid_patch", "Chỉ sửa trường nhu cầu nháp được hỗ trợ.", 422)
             if "budget_scope" in patch.set and patch.set["budget_scope"] not in {"rent", "total"}:
                 raise DomainError("invalid_patch", "budget_scope chỉ là rent hoặc total.", 422)
@@ -1806,8 +1812,7 @@ class HomeMatchService:
                 # 18/11: khách đã chọn/nhập số người → câu "ở chung mấy người" đã xong.
                 values["needs_people"] = False
             for field in patch.clear_fields:
-                values[field] = ([] if field == "preferences"
-                                 else False if field in {"needs_destination", "accept_estimated_data"} else None)
+                values[field] = DraftProfile.model_fields[field].get_default(call_default_factory=True)
             if not isinstance(values["preferences"], list) or not all(isinstance(item, str) for item in values["preferences"]):
                 raise DomainError("invalid_patch", "preferences cần là danh sách tiện ích.", 422)
             try:
@@ -1827,7 +1832,11 @@ class HomeMatchService:
                 draft.field_status["destination"] = "confirmed"
                 draft.evidence_ref["destination"] = evidence
             for field in patch.clear_fields:
-                draft.field_status[field] = "unknown"
+                if field in clear_only:
+                    # Trường không theo dõi trạng thái (tiền, cờ phụ): chỉ bỏ dấu vết cũ.
+                    draft.field_status.pop(field, None)
+                else:
+                    draft.field_status[field] = "unknown"
                 draft.evidence_ref.pop(field, None)
             for field in touched:
                 # Explicit form input is confirmed; an emptied value goes back to unknown.

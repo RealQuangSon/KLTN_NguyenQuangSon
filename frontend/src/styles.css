@@ -8538,3 +8538,21 @@ input[aria-invalid="true"] {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* "Nhu cầu của tôi" (02/12): trang riêng gồm nhu cầu đang tìm + ghi nhớ của trợ lý. */
+.needs-page {
+  display: grid;
+  gap: 20px;
+}
+.needs-page .section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.needs-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}

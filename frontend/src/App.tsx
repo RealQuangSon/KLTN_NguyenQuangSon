@@ -32,6 +32,7 @@ import { Landing } from "./pages/Landing";
 import { Login } from "./pages/Login";
 import { Register } from "./pages/Register";
 import { SavedPage } from "./pages/Saved";
+import { NeedsPage } from "./pages/Needs";
 import { AdminWorkspace, type AdminSection } from "./pages/AdminWorkspace";
 import { AccountPage } from "./pages/Account";
 import { Forbidden, NotFound } from "./pages/StatusPages";
@@ -54,6 +55,7 @@ type AppRoute =
       filter?: "online";
     }
   | { kind: "saved"; tab?: "saved" | "viewed" }
+  | { kind: "needs" }
   | { kind: "listings" }
   | { kind: "handbook" }
   | { kind: "inbox" }
@@ -73,6 +75,7 @@ const publicKinds = ["landing", "login", "register"];
 const routeRoles: Partial<Record<AppRoute["kind"], Role[]>> = {
   renter: ["renter"],
   saved: ["renter"],
+  needs: ["renter"],
   listings: ["renter"],
   handbook: ["renter"],
   inbox: ["renter", "owner"],
@@ -226,7 +229,7 @@ function resolveRoute(rawPath: string): AppRoute {
     case "/tro-ly-ai":
       return { kind: "renter", tab: "search" };
     case "/nguoi-thue/nhu-cau":
-      return { kind: "renter", tab: "search", focus: "profile" };
+      return { kind: "needs" };
     case "/nguoi-thue/lich-xem":
       return { kind: "renter", tab: "viewings" };
     case "/nguoi-thue/lich-xem/truc-tuyen":
@@ -601,6 +604,8 @@ function AppShell() {
                 sideViewRequest={route.focus === "profile" ? "profile" : null}
                 viewingsFilter={route.filter ?? null}
               />
+            ) : route.kind === "needs" ? (
+              <NeedsPage key={`${actor.id}:needs`} api={api} actor={actor} />
             ) : route.kind === "saved" ? (
               <SavedPage
                 key={`${actor.id}:saved`}

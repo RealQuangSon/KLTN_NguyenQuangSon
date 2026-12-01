@@ -270,7 +270,7 @@ it("shows the honest not-activated usage page instead of invented numbers", asyn
 }, 15000);
 it("hides the assistant entries on the assistant screen itself", async () => {
   sessionStorage.setItem("homematch.token", "token-r");
-  window.history.replaceState(null, "", "/nguoi-thue/nhu-cau");
+  window.history.replaceState(null, "", "/tro-ly-ai");
   stubSession(async (url) => {
     if (url.endsWith("/auth/me")) return json(actor("renter", "renter"));
     return json({});
@@ -281,7 +281,7 @@ it("hides the assistant entries on the assistant screen itself", async () => {
     { name: "Bạn đang tìm một nơi ở như thế nào?" },
     { timeout: 4000 },
   );
-  expect(window.location.pathname).toBe("/nguoi-thue/nhu-cau");
+  expect(window.location.pathname).toBe("/tro-ly-ai");
   expect(
     screen.queryByRole("button", { name: "Hỏi trợ lý AI" }),
   ).not.toBeInTheDocument();
