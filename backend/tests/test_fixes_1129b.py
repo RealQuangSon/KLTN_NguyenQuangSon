@@ -510,3 +510,17 @@ def test_abbreviated_landmark_is_accepted_as_mentioned(loop_service, renter):
     draft = loop_service._draft(sid)
     assert draft.destination is not None and "Sư phạm" in draft.destination.label
     assert draft.city == "Hà Nội"
+
+
+@pytest.mark.parametrize("text", ["tìm phòng gần neu", "phòng trọ gần KTQD tầm 4 triệu"])
+def test_rule_mode_landmark_pins_its_city(tmp_path, renter, text):
+    # 02/12: chế độ luật nhận ra NEU nhưng không ghi Hà Nội, nên hỏi lại thành phố.
+    service = HomeMatchService(tmp_path / "landmark.sqlite")
+    try:
+        sid = service.create_session(renter)["session_id"]
+        service.message(sid, renter, text)
+        draft = service._draft(sid)
+        assert draft.destination and draft.destination.label == "Đại học Kinh tế Quốc dân"
+        assert draft.city == "Hà Nội"
+    finally:
+        service.close()

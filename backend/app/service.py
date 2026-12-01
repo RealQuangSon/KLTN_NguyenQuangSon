@@ -3576,6 +3576,11 @@ class HomeMatchService:
                         uncertainty_m=place["uncertainty_m"], max_distance_m=3000)
                     draft.needs_destination = False
                     touched.add("destination")
+                    if not draft.city and place.get("city"):
+                        # Điểm mốc của danh mục ("gần NEU") thuộc đúng một thành phố: ghim
+                        # như quận ở trên, để không hỏi lại thành phố khách đã ngầm nói.
+                        draft.city = place["city"]
+                        touched.add("city")
             if extracted.get("needs_destination"):
                 draft.needs_destination = True
                 touched.add("needs_destination")
