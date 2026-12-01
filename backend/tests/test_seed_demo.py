@@ -103,3 +103,30 @@ def test_seed_demo_command_seeds_cleanly_twice(tmp_path, monkeypatch):
     for command in ("setup", "seed-users", "seed-demo", "seed-demo"):
         monkeypatch.setattr(sys, "argv", ["manage.py", command])
         manage.main()  # the second seed-demo returns already_seeded and still exits 0
+
+
+def test_seed_demo_seeds_viewings_in_every_demo_state(seeded_users):
+    # 02/12: lịch xem đủ trạng thái cho buổi demo, phía chủ nhà thấy đúng lịch của mình.
+    manage.seed_demo(seeded_users)
+    statuses = sorted(item["status"] for item in seeded_users.viewings(RENTER))
+    assert {"confirmed", "requested", "reschedule_proposed", "completed"} <= set(statuses)
+    online = next(item for item in seeded_users.viewings(RENTER) if item["mode"] == "online")
+    assert online["status"] == "confirmed" and online["meeting_url"]
+    owner1 = [item["status"] for item in seeded_users.viewings(Actor(id="owner1", role="owner"))]
+    assert owner1 == ["requested"]
+    assert all("[DEMO]" in (item.get("note") or "") for item in seeded_users.viewings(RENTER))
+    assert len(seeded_users.saved_rooms(RENTER)) >= 3
+    demo_rooms = [room for room in seeded_users.catalog.rooms() if room.title.startswith("[DEMO]")]
+    assert {room.landlord for room in demo_rooms} == {"owner1", "owner2"}
+    # Lần hai không tạo thêm lịch hay tin.
+    manage.seed_demo(seeded_users)
+    assert sorted(item["status"] for item in seeded_users.viewings(RENTER)) == statuses
+    assert len([room for room in seeded_users.catalog.rooms() if room.title.startswith("[DEMO]")]) == len(demo_rooms)
+
+
+def test_seed_demo_public_mode_needs_explicit_opt_in(seeded_users, monkeypatch):
+    # Bản demo công khai cho buổi bảo vệ: chỉ chạy khi người vận hành bật --allow-public.
+    monkeypatch.setenv("HOMEMATCH_PUBLIC", "true")
+    result = manage.seed_demo(seeded_users, allow_public=True)
+    assert result["status"] == "seeded"
+    assert not service_has_no_demo(seeded_users)

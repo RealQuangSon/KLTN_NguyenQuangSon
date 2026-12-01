@@ -58,7 +58,7 @@ Run locally. The backend does **not** load `.env`, so export the variables yours
 export HOMEMATCH_DB_PATH=.local/homematch-v2.sqlite HOMEMATCH_CATALOG_PATH=data/catalog/rooms.json \
        HOMEMATCH_AUTH_MODE=seed HOMEMATCH_LLM_MODE=demo HOMEMATCH_MATCHING_METHOD=B1 HOMEMATCH_EMBEDDING_MODE=disabled
 .venv/bin/python -m backend.manage setup && .venv/bin/python -m backend.manage seed-users
-.venv/bin/python -m backend.manage seed-demo   # optional [DEMO]-tagged PMS data for owner2/renter; idempotent, refuses HOMEMATCH_PUBLIC=true
+.venv/bin/python -m backend.manage seed-demo   # optional [DEMO] data: PMS for owner2/renter, 3 landlord demo listings, viewings in every state, saved rooms; idempotent, refuses HOMEMATCH_PUBLIC=true unless --allow-public
 .venv/bin/python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --workers 1 --no-access-log --log-config backend/logging.json
 npm --prefix frontend run dev           # http://127.0.0.1:5173; Vite proxies /api → :8000 (prefix stripped)
 ```

@@ -6,11 +6,11 @@ from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
 
-from backend.app import pms
+from backend.app import listings, pms
 from backend.app.catalog import Catalog, StoredCatalog
 from backend.app.service import HomeMatchService
 from backend.app.auth import SeedAuth, account_profile, update_account_profile
-from backend.app.models import Actor
+from backend.app.models import Actor, Fee, Quote, RoomInput
 from backend.app.repository import Repository
 
 # Every demo text carries this prefix; it also marks the seed as done (idempotency).
@@ -30,17 +30,128 @@ def _month_start(today: date, months_back: int) -> date:
     return date(index // 12, index % 12 + 1, 1)
 
 
+# Vietnam time for the demo viewing slots (the API stores UTC).
+VN = timezone(timedelta(hours=7))
+# 02/12: landlord-posted demo listings. Crawled listings route viewings to the
+# concierge queue (admin), so the landlord side of the viewing flow needs rooms
+# the landlords posted themselves. Every one carries the [DEMO] marker.
+DEMO_LISTINGS = {
+    "owner2_lease": ("owner2", "TP.HCM", "Quận 7", "Phòng mẫu có hợp đồng, gần Lotte Mart Quận 7", 4200000, 22),
+    "owner2_view": ("owner2", "TP.HCM", "Bình Thạnh", "Studio mẫu có ban công, gần Hàng Xanh", 5500000, 28),
+    "owner1_view": ("owner1", "Hà Nội", "Cầu Giấy", "Phòng mẫu gần Đại học Quốc gia Hà Nội", 3800000, 20),
+}
+
+
+def _priced(room) -> bool:
+    """Every fee billable and at least one priced, so the invoice has utility lines."""
+    fees = room.quote.fees
+    return bool(fees) and all(fee.included_in_rent or fee.amount_vnd is not None for fee in fees)
+
+
 def _demo_room(service: HomeMatchService, owner: Actor):
-    """One vacant, published TP.HCM room of owner2 whose fees are all billable."""
-    def billable(room) -> bool:
-        return all(fee.included_in_rent or fee.amount_vnd is not None for fee in room.quote.fees)
+    """One vacant, published TP.HCM room of owner2 whose fees are all billable and priced.
+
+    The crawled catalog has no fee prices, so there this returns None and the
+    seed uses the landlord-posted demo listing instead."""
     rooms = [room for room in service.catalog.rooms()
              if room.landlord == owner.id and room.city == "TP.HCM" and room.published
-             and room.occupancy in (None, "vacant") and billable(room)]
+             and room.occupancy in (None, "vacant") and _priced(room)
+             and DEMO_MARKER not in room.title
+             # A real crawled post must never look rented by the demo renter.
+             and not room.source.startswith(listings.CRAWLED_SOURCE_PREFIXES)]
     return min(rooms, key=lambda room: room.id) if rooms else None
 
 
-def seed_demo(service: HomeMatchService) -> dict:
+def _area_centre(service: HomeMatchService, city: str, area: str) -> tuple[float | None, float | None]:
+    """Mean position of the catalog rooms in this area, shown as approximate."""
+    points = [(room.latitude, room.longitude) for room in service.catalog.rooms()
+              if room.city == city and room.area == area and room.latitude is not None
+              and room.longitude is not None]
+    if not points:
+        return None, None
+    return (round(sum(p[0] for p in points) / len(points), 5),
+            round(sum(p[1] for p in points) / len(points), 5))
+
+
+def _demo_listing(service: HomeMatchService, key: str):
+    """Create (once) and return one landlord-posted [DEMO] listing."""
+    owner_id, city, area, title, rent, size = DEMO_LISTINGS[key]
+    full_title = f"{DEMO_MARKER} {title}"
+    existing = next((room for room in service.catalog.rooms()
+                     if room.landlord == owner_id and room.title == full_title), None)
+    if existing is not None:
+        return existing
+    latitude, longitude = _area_centre(service, city, area)
+    source = f"demo://{key}/fees"
+    quote = Quote(rent_vnd=rent, deposit_vnd=rent, advance_months=1, payment_cycle_months=1,
+                  min_lease_months=6, one_time_vnd=None, fees=[
+                      Fee(name="electricity", amount_vnd=Decimal("3800"), mode="kwh", source=source),
+                      Fee(name="water", amount_vnd=Decimal("100000"), mode="person", source=source),
+                      Fee(name="internet", amount_vnd=Decimal("100000"), mode="fixed", source=source),
+                      Fee(name="parking", amount_vnd=Decimal("100000"), mode="vehicle", source=source)])
+    data = RoomInput(
+        title=full_title, city=city, area=area, room_type="studio" if "Studio" in title else "room",
+        capacity=2, area_m2=size, published=True, available=True, occupancy="vacant",
+        amenities={"air_conditioning": True, "wifi": True, "private_bathroom": True,
+                   "parking": True, "window": True, "water_heater": True},
+        latitude=latitude, longitude=longitude,
+        location_accuracy="approximate" if latitude is not None else "area_only",
+        uncertainty_m=800 if latitude is not None else None, quote=quote,
+        features_text=f"{DEMO_MARKER} Tin mẫu do lệnh seed-demo tạo cho buổi demo.",
+        house_rules=f"{DEMO_MARKER} Giờ giấc tự do, giữ yên lặng sau 22h.",
+        description=(f"{DEMO_MARKER} Đây là tin mẫu chủ nhà tự đăng để minh hoạ luồng lịch xem, "
+                     "hợp đồng và hoá đơn. Không phải phòng thật."))
+    created = service.create_room(Actor(id=owner_id, role="owner"), data)["room"]
+    return next(room for room in service.catalog.rooms() if room.id == created["id"])
+
+
+def _slot(when: datetime) -> str:
+    hour = when.astimezone(VN).hour
+    return "morning" if hour < 12 else "afternoon" if hour < 17 else "evening"
+
+
+def _seed_viewings(service: HomeMatchService, renter: Actor, rooms: dict) -> int:
+    """Viewings in each state the demo walks through; skipped when [DEMO] viewings exist."""
+    if any(DEMO_MARKER in (item.get("note") or "") for item in service.viewings(renter)):
+        return 0
+    owner1, owner2 = Actor(id="owner1", role="owner"), Actor(id="owner2", role="owner")
+    today = datetime.now(VN).date()
+
+    def at(days: int, hour: int, minute: int = 0) -> datetime:
+        return datetime(today.year, today.month, today.day, hour, minute, tzinfo=VN) + timedelta(days=days)
+
+    def request(room, when: datetime, mode: str, note: str) -> dict:
+        return service.request_listing_viewing(
+            renter, room.id, when, f"demo-viewing-{room.id}-{when.isoformat()}", mode,
+            contact={"name": DEMO_RENTER_NAME}, time_slot=_slot(when), note=f"{DEMO_MARKER} {note}")
+
+    view2, view1 = rooms["owner2_view"], rooms["owner1_view"]
+    # 1. Online viewing the landlord confirmed: the Jitsi link shows on both sides.
+    online = request(view2, at(2, 19), "online", "Em muốn xem qua video trước khi qua tận nơi.")
+    service.viewing_action(online["id"], owner2, "confirm")
+    # 2. The landlord proposed another time; the renter decides on stage.
+    moved = request(view2, at(4, 10), "offline", "Em qua xem buổi sáng được không ạ?")
+    service.viewing_action(moved["id"], owner2, "propose", reason=f"{DEMO_MARKER} Sáng bận, chiều 17h được em nhé.",
+                           proposed_at=at(4, 17))
+    # 3. A fresh request owner1 has not answered yet (confirm it live in the demo).
+    request(view1, at(3, 9, 30), "offline", "Em là sinh viên, muốn xem phòng cuối tuần.")
+    # 4. A finished viewing with the renter's feedback.
+    done = request(view2, datetime.now(VN) + timedelta(minutes=5), "offline", "Em đã qua xem trực tiếp.")
+    service.viewing_action(done["id"], owner2, "confirm")
+    service.viewing_action(done["id"], owner2, "complete")
+    service.viewing_feedback(done["id"], renter, 5, f"{DEMO_MARKER} Phòng sạch, chủ nhà nhiệt tình.")
+    count = 4
+    # 5. A crawled listing: the request waits in the admin concierge queue.
+    crawled = next((room for room in sorted(service.catalog.rooms(), key=lambda room: room.id)
+                    if room.city == "TP.HCM" and room.published and room.available is not False
+                    and room.source.startswith(listings.CRAWLED_SOURCE_PREFIXES)), None)
+    if crawled is not None:
+        request(crawled, at(5, 15), "offline", "Nhờ HomeMatch liên hệ giúp tin này.")
+        count += 1
+    return count
+
+
+def seed_demo(service: HomeMatchService, allow_public: bool = False) -> dict:
     """Fill one vacant TP.HCM room of owner2 with a [DEMO]-tagged PMS scenario.
 
     Only HomeMatchService/pms methods are called (no raw SQL), so contract
@@ -50,8 +161,14 @@ def seed_demo(service: HomeMatchService) -> dict:
     lease whose terms contain the [DEMO] marker skips the seeding cleanly.
     The demo renter also gets a display name (through the account-profile
     helper) when it has none.
+
+    02/12: it also posts three landlord [DEMO] listings, viewings in every
+    state, saved rooms, and (on the crawled catalog, which has no fee prices)
+    leases the owner2 demo listing so the invoices have utility lines.
+    `allow_public` is the operator's explicit opt-in for the thesis demo
+    deployment; without it public mode still refuses.
     """
-    if os.getenv("HOMEMATCH_PUBLIC", "false").strip().lower() == "true":
+    if not allow_public and os.getenv("HOMEMATCH_PUBLIC", "false").strip().lower() == "true":
         # Deployment guard, not a business rule: demo data must never exist in a public deployment.
         raise SystemExit("seed-demo từ chối chạy khi HOMEMATCH_PUBLIC=true: "
                          "dữ liệu demo không được đưa vào môi trường công khai.")
@@ -60,13 +177,15 @@ def seed_demo(service: HomeMatchService) -> dict:
     # Name only, and only when the account has none, so a name the renter typed is never overwritten.
     if not account_profile(service.repo, renter.id)["display_name"]:
         update_account_profile(service.repo, renter.id, {"display_name": DEMO_RENTER_NAME})
+    rooms = {key: _demo_listing(service, key) for key in DEMO_LISTINGS if key != "owner2_lease"}
+    viewings = _seed_viewings(service, renter, rooms)
+    for room in [*rooms.values(), *_saved_examples(service)]:
+        service.set_room_saved(renter, room.id, True)
     existing = next((item for item in service.leases(owner) if DEMO_MARKER in (item["terms"] or "")), None)
     if existing is not None:
-        return {"status": "already_seeded", "lease_id": existing["id"], "room_id": existing["room_id"]}
-    room = _demo_room(service, owner)
-    if room is None:
-        raise SystemExit("seed-demo không tìm thấy phòng trống, đã công khai ở TP.HCM của owner2 "
-                         "với đủ định giá phí; hãy kiểm tra kho phòng.")
+        return {"status": "already_seeded" if not viewings else "seeded",
+                "lease_id": existing["id"], "room_id": existing["room_id"], "viewings": viewings}
+    room = _demo_room(service, owner) or _demo_listing(service, "owner2_lease")
     today = datetime.now(timezone.utc).date()
     start = _month_start(today, 2)
     # 1. Contract lifecycle: create -> send -> renter accepts -> activate, starting two months ago.
@@ -105,7 +224,19 @@ def seed_demo(service: HomeMatchService) -> dict:
                                       f"{DEMO_MARKER} Chào anh, em nhận phòng rồi, cho em hỏi giờ giữ xe ạ?")
     service.send_conversation_message(owner, conversation["id"],
                                       f"{DEMO_MARKER} Chào em, em gửi xe ở tầng trệt và nhận thẻ từ bảo vệ nhé.")
-    return {"status": "seeded", "lease_id": lease["id"], "room_id": room.id, "periods": periods}
+    return {"status": "seeded", "lease_id": lease["id"], "room_id": room.id, "periods": periods,
+            "viewings": viewings}
+
+
+def _saved_examples(service: HomeMatchService) -> list:
+    """Two catalog rooms (one per city) for the renter's saved list."""
+    picked = []
+    for city in ("TP.HCM", "Hà Nội"):
+        room = next((room for room in sorted(service.catalog.rooms(), key=lambda room: room.id)
+                     if room.city == city and room.published and DEMO_MARKER not in room.title), None)
+        if room is not None:
+            picked.append(room)
+    return picked
 
 
 def main():
@@ -115,6 +246,8 @@ def main():
     parser.add_argument("--catalog", type=Path)
     parser.add_argument("--allow-live", action="store_true")
     parser.add_argument("--rotate-passwords", action="store_true")
+    # seed-demo only: explicit opt-in to seed the [DEMO] data into a public demo deployment.
+    parser.add_argument("--allow-public", action="store_true")
     arguments = parser.parse_args()
     if arguments.command == "index" and not arguments.allow_live:
         parser.error("index requires --allow-live; embedding API calls may incur costs")
@@ -135,7 +268,7 @@ def main():
                 auth.rotate_passwords()
             result = {"status": "seeded", "passwords_rotated": arguments.rotate_passwords}
         elif arguments.command == "seed-demo":
-            result = seed_demo(service)
+            result = seed_demo(service, allow_public=arguments.allow_public)
         elif arguments.command == "import":
             if not arguments.catalog or not isinstance(service.catalog, StoredCatalog):
                 parser.error("import requires --catalog JSON and stored catalog")

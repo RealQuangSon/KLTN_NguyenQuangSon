@@ -104,7 +104,14 @@ demo web app cũng được. Tài liệu: https://docs.docker.com/agentic-platfo
    Service `updater` có `restart: unless-stopped`, nên sandbox Restart thì nó cũng tự chạy lại. Nó không
    tốn thêm tiền: sandbox tính theo thời gian chạy, không theo mức dùng CPU. Không bật thì cập nhật tay
    bằng bước 4 (`pull` rồi `up -d`).
-8. **Tắt khi không dùng**: *Connect* → đóng cổng 8080 để thu hồi link. Trong *Sandboxes*, bấm
+8. **Nạp dữ liệu mẫu cho buổi demo** (tuỳ chọn, chạy một lần): hợp đồng, hoá đơn, sự cố, lịch xem
+   đủ trạng thái và 3 tin mẫu, tất cả gắn nhãn `[DEMO]`. Public mode mặc định từ chối lệnh này, nên
+   phải bật rõ bằng `--allow-public`. Chạy lại không tạo thêm gì.
+   ```bash
+   docker compose -f infra/compose.yaml --env-file infra/compose.env exec api \
+     python -m backend.manage seed-demo --allow-public
+   ```
+9. **Tắt khi không dùng**: *Connect* → đóng cổng 8080 để thu hồi link. Trong *Sandboxes*, bấm
    **Pause** để ngừng tính tiền mà vẫn giữ dữ liệu. **Delete** sẽ xoá cả DB.
 
 ## 5. Lưu ý an toàn khi mở link công khai
@@ -113,7 +120,7 @@ demo web app cũng được. Tài liệu: https://docs.docker.com/agentic-platfo
   PostgreSQL hoặc mật khẩu seed yếu. Nút "Trải nghiệm nhanh" và xác minh email tự tắt. Người xem đăng
   nhập bằng 4 mật khẩu trong `compose.env`, nên chỉ đưa mật khẩu `renter`/`owner*` cho người cần thử,
   giữ riêng mật khẩu `admin`.
-- Dữ liệu là catalog giả lập `data/catalog/rooms.json`. Đừng nhập thông tin thật của ai vào bản demo.
+- Dữ liệu là catalog giả lập `data/catalog/rooms.json` (hoặc snapshot Chợ Tốt nếu đặt `HOMEMATCH_CATALOG_PATH`). Dữ liệu `seed-demo` luôn mang nhãn `[DEMO]`. Đừng nhập thông tin thật của ai vào bản demo.
 - Trợ lý mặc định chạy `HOMEMATCH_LLM_MODE=demo` (luật, miễn phí). Bật `openai` thì phải có
   `OPENAI_API_KEY` và nên đặt `HOMEMATCH_SESSION_COST_CAP_USD`, vì người lạ chat sẽ tốn tiền của bạn.
 - Lịch xem trực tuyến dùng Jitsi tại `HOMEMATCH_MEETING_BASE_URL` (mặc định `https://jitsi.riot.im`,

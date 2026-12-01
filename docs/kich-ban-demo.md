@@ -45,7 +45,7 @@ npm --prefix frontend run dev
 ```
 
 - **Kết quả mong đợi:** `setup` in `{"storage": "sqlite", "schema_version": …, "rooms": 220}`; `seed-users` in `{"status": "seeded", "passwords_rotated": false}`; `seed-demo` in trạng thái đã nạp kịch bản PMS (hợp đồng, hóa đơn, sự cố, hội thoại của `owner2`/`renter`, toàn bộ nội dung có tiền tố `[DEMO]`). Uvicorn ghi `Application startup complete`, Vite ghi sẵn sàng ở `http://127.0.0.1:5173/`.
-> **Đã có `seed-demo` (BE-08, 08/10/2026):** lệnh `python -m backend.manage seed-demo` tạo sẵn dữ liệu PMS `[DEMO]` cho `owner2`/`renter` (hợp đồng, 2 kỳ hóa đơn — kỳ 1 đã thu đủ, kỳ 2 quá hạn kèm báo chuyển một phần, 1 sự cố đang xử lý, 1 hội thoại). Lệnh idempotent — chạy lại chỉ báo `already_seeded`; từ chối chạy khi `HOMEMATCH_PUBLIC=true`.
+> **Đã có `seed-demo` (BE-08, 08/10/2026):** lệnh `python -m backend.manage seed-demo` tạo sẵn dữ liệu PMS `[DEMO]` cho `owner2`/`renter` (hợp đồng, 2 kỳ hóa đơn — kỳ 1 đã thu đủ, kỳ 2 quá hạn kèm báo chuyển một phần, 1 sự cố đang xử lý, 1 hội thoại). Từ 02/12 lệnh còn đăng 3 tin mẫu `[DEMO]` do chủ nhà tự đăng (2 của `owner2` ở TP.HCM, 1 của `owner1` ở Hà Nội), tạo 5 lịch xem đủ trạng thái (xem trực tuyến đã xác nhận có link Jitsi, chủ nhà đề xuất giờ khác, `owner1` chưa trả lời, đã xem xong kèm đánh giá, 1 lịch trên tin Chợ Tốt nằm trong hàng đợi điều phối của admin) và 4 phòng đã lưu. Với catalog Chợ Tốt (tin cào không có giá điện nước), hợp đồng và hóa đơn gắn vào tin mẫu của `owner2`, không bao giờ vào tin thật. Lệnh idempotent — chạy lại chỉ báo `already_seeded`; từ chối chạy khi `HOMEMATCH_PUBLIC=true`, trừ khi người vận hành thêm `--allow-public` cho bản demo bảo vệ.
 
 **Tài khoản dùng trong demo** (mật khẩu chung `123456`, tạo bởi `seed-users`):
 
