@@ -40,6 +40,9 @@ services:
     build:
       context: ..
       dockerfile: infra/docker/Dockerfile.web
+      args:
+        # Key bản đồ Goong (loại Map tiles) nằm trong bundle JS; thiếu thì dùng ảnh OpenStreetMap.
+        VITE_GOONG_API_KEY: ${VITE_GOONG_API_KEY:-}
     restart: unless-stopped
     ports:
       - "${HOMEMATCH_WEB_PORT:-8080}:80"

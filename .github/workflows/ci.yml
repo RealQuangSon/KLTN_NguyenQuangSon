@@ -73,6 +73,8 @@ jobs:
             sed -i "s/^HOMEMATCH_PASSWORD_${user}=.*/HOMEMATCH_PASSWORD_${user}=ci-${user,,}-password-0001/" infra/compose.env
           done
       - name: Dựng image và chạy cả cụm
+        env:
+          VITE_GOONG_API_KEY: ${{ secrets.VITE_GOONG_API_KEY }}
         run: docker compose -f infra/compose.yaml --env-file infra/compose.env up -d --build --wait --wait-timeout 240
       - name: Gọi thử qua nginx
         run: |

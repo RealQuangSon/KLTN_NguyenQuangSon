@@ -31,6 +31,10 @@ Workflow `ci` tự chạy mỗi khi push lên `main`, mở pull request, hoặc 
 
 Việc cần làm một lần:
 - Push repo lên GitHub, xem kết quả ở tab **Actions**.
+- Bản đồ Goong: thêm secret `VITE_GOONG_API_KEY` (key loại Map tiles, cùng giá trị trong
+  `frontend/.env.local`) ở *Settings → Secrets and variables → Actions*, hoặc chạy
+  `gh secret set VITE_GOONG_API_KEY`. Thiếu secret thì bản đồ dùng ảnh OpenStreetMap, nhìn mờ hơn.
+  Key này nằm trong file JS gửi xuống trình duyệt, nên giới hạn domain cho nó trong trang quản lý Goong.
 - Sau lần đẩy image đầu tiên, vào GitHub → **Packages** → `homematch-api` và `homematch-web` →
   *Package settings* → *Change visibility* → **Public**, để máy chủ kéo image về mà không cần đăng nhập.
   Image không chứa bí mật: mật khẩu và key chỉ truyền lúc chạy, qua `compose.env`.
