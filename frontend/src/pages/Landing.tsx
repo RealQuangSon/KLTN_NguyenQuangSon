@@ -123,6 +123,12 @@ export function Landing({
   const send = () => {
     const need = text.trim();
     if (!need || typing || locked) return;
+    if (loggedIn) {
+      // Đã đăng nhập: không diễn lượt chào công khai, gửi thẳng câu vào phiên trợ lý.
+      setLocked(true);
+      onNeed(need);
+      return;
+    }
     setText("");
     if (turns.length === 0) {
       // Lượt đầu: trợ lý phản hồi ngay tại trang công khai.

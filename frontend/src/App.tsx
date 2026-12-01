@@ -472,7 +472,9 @@ function AppShell() {
         onNeed={(need) => {
           setError(null);
           if (actor.role === "renter") {
-            // Nhu cầu chia sẻ từ trang chủ đi thẳng vào phiên trợ lý đang mở.
+            // 02/12: câu hỏi gõ ở trang chủ khi đã đăng nhập mở một cuộc trò chuyện
+            // MỚI và gửi ngay (cuộc cũ vẫn ở lịch sử), không chỉ điền sẵn vào phiên cũ.
+            sessionStorage.removeItem(`homematch.session.${actor.id}`);
             setPendingNeed(need);
             navigate("/tro-ly-ai");
           } else {

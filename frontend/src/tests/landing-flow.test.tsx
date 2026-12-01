@@ -202,3 +202,55 @@ it("sends the landing need exactly once even when /sessions and /auth/me are slo
   expect(posts.filter((u) => u.endsWith("/messages"))).toHaveLength(1);
   expect(posts.filter((u) => u.endsWith("/sessions"))).toHaveLength(1);
 }, 20000);
+
+it("sends a signed-in renter's homepage question straight into a new assistant chat", async () => {
+  // 02/12: đã đăng nhập thì Enter ở trang chủ vào thẳng trợ lý và gửi câu,
+  // kể cả khi đang có phiên cũ (phiên cũ vẫn nằm trong lịch sử).
+  sessionStorage.setItem("homematch.token", "token-r");
+  sessionStorage.setItem("homematch.session.renter", "old-session");
+  window.history.replaceState(null, "", "/");
+  const posts: Array<{ url: string; body: unknown }> = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string, options?: RequestInit) => {
+      const method = options?.method || "GET";
+      if (method === "POST") {
+        posts.push({
+          url,
+          body: options?.body ? JSON.parse(String(options.body)) : null,
+        });
+        if (url.endsWith("/sessions")) return json(session("new-session"));
+        return json({
+          ...session("new-session"),
+          status: "needs_clarification",
+        });
+      }
+      if (url.endsWith("/auth/me"))
+        return json({ id: "renter", role: "renter" });
+      if (url.endsWith("/sessions/new-session"))
+        return json(session("new-session"));
+      if (url.endsWith("/sessions"))
+        return json({ retention_days: 90, items: [] });
+      return json([]);
+    }),
+  );
+  render(<App />);
+  const user = userEvent.setup();
+  const box = await screen.findByLabelText("Nhu cầu tìm phòng của bạn");
+  await user.type(box, `${need}{Enter}`);
+  await waitFor(() => expect(window.location.pathname).toBe("/tro-ly-ai"), {
+    timeout: 4000,
+  });
+  await waitFor(
+    () =>
+      expect(
+        posts.some(
+          (post) =>
+            post.url.includes("/sessions/new-session/messages") &&
+            JSON.stringify(post.body).includes(need),
+        ),
+      ).toBe(true),
+    { timeout: 6000 },
+  );
+  expect(screen.queryByText(/Mình đã nhận câu này/)).toBeNull();
+}, 20000);
