@@ -81,6 +81,8 @@ jobs:
           set -e
           curl -fsS http://localhost:8080/api/ready
           curl -fsS http://localhost:8080/ | grep -q '<div id="root">'
+          # Worker bản đồ phải là JavaScript, không thì trình duyệt không chạy và bản đồ Goong hỏng.
+          curl -fsSI http://localhost:8080/maplibre-gl-worker.mjs | grep -qi '^content-type: text/javascript'
           token=$(curl -fsS -X POST http://localhost:8080/api/auth/login -H 'content-type: application/json' \
             -d '{"username":"renter","password":"ci-renter-password-0001"}' | python3 -c 'import sys,json;print(json.load(sys.stdin)["access_token"])')
           curl -fsS "http://localhost:8080/api/listings?city=TP.HCM" -H "Authorization: Bearer $token" \
