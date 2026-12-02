@@ -101,9 +101,12 @@ jobs:
       - name: Đẩy image lên GHCR
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
-          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          # GHCR thỉnh thoảng đứt kết nối (EOF): thử lại tối đa 5 lần, cách nhau 20/40/60… giây.
+          retry() { for n in 1 2 3 4 5; do "$@" && return 0; echo "lỗi lần $n, thử lại"; sleep $((n * 20)); done; return 1; }
+          login() { echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin; }
+          retry login
           for svc in api web; do
-            docker push "$HOMEMATCH_IMAGE_PREFIX-$svc:$HOMEMATCH_IMAGE_TAG"
+            retry docker push "$HOMEMATCH_IMAGE_PREFIX-$svc:$HOMEMATCH_IMAGE_TAG"
             docker tag "$HOMEMATCH_IMAGE_PREFIX-$svc:$HOMEMATCH_IMAGE_TAG" "$HOMEMATCH_IMAGE_PREFIX-$svc:main"
-            docker push "$HOMEMATCH_IMAGE_PREFIX-$svc:main"
+            retry docker push "$HOMEMATCH_IMAGE_PREFIX-$svc:main"
           done
