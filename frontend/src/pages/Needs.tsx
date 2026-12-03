@@ -6,6 +6,7 @@ import type {
   ChatHistoryEntry,
   Draft,
   Profile,
+  Results,
   Session,
 } from "../types";
 import { ProfileForm } from "../components/ProfileForm";
@@ -14,7 +15,7 @@ import {
   hasMemory,
   type MemoryState,
 } from "../components/MemoryList";
-import { ErrorNotice, Icon } from "../components/Shared";
+import { ErrorNotice, Icon, PublishedResults } from "../components/Shared";
 import { LoadingState } from "../components/LoadingState";
 import { Redirect, useRouter } from "../router";
 
@@ -63,6 +64,10 @@ export function hasNeeds(draft: Draft, confirmed: Profile | null) {
   );
 }
 
+// Chỉ nhận phản hồi có danh sách phòng (run lịch sử hoặc lỗi thì bỏ qua).
+const asResults = (value: Results | null) =>
+  value && Array.isArray(value.results) ? value : null;
+
 const timeText = (value: string) => {
   const date = new Date(value);
   return Number.isNaN(date.getTime())
@@ -84,6 +89,8 @@ export function NeedsPage({ api, actor }: { api: Api; actor: Actor }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  // Kết quả tìm phòng theo nhu cầu đã xác nhận, hiện ngay trên trang này.
+  const [results, setResults] = useState<Results | null>(null);
 
   const loadMemory = useCallback(
     () => api.get<MemoryState>("/me/memory").catch(() => null),
@@ -108,6 +115,17 @@ export function NeedsPage({ api, actor }: { api: Api; actor: Actor }) {
       try {
         const session = await api.get<Session>(`/sessions/${id}`);
         if (hasNeeds(session.draft, session.confirmed_profile)) {
+          // Đã xác nhận trước đó: hiện luôn danh sách phòng của lần tìm gần nhất.
+          if (session.confirmed_profile) {
+            const last = asResults(
+              await api
+                .get<Results>(`/sessions/${id}/results`)
+                .catch(() => null),
+            );
+            // Lần tìm cũ đã hết hiệu lực thì không hiện; bấm xác nhận để tìm lại.
+            if (last && ["published", "no_match"].includes(last.status))
+              setResults(last);
+          }
           setFound({
             session,
             entry: items.find((item) => item.session_id === id) ?? null,
@@ -212,12 +230,21 @@ export function NeedsPage({ api, actor }: { api: Api; actor: Actor }) {
             }
             onConfirm={(profile) =>
               run(async () => {
-                await api.post(`/sessions/${session.session_id}/confirm`, {
-                  expected_draft_revision: session.draft_revision,
-                  profile,
-                });
-                // Kết quả tìm phòng nằm ở màn trợ lý của cùng cuộc trò chuyện.
-                openAssistant(session.session_id);
+                const sid = session.session_id;
+                const response = await api.post<Results>(
+                  `/sessions/${sid}/confirm`,
+                  { expected_draft_revision: session.draft_revision, profile },
+                );
+                // Ở lại trang này: hiện phòng phù hợp nhất ngay bên dưới.
+                const updated = await api.get<Session>(`/sessions/${sid}`);
+                sessionStorage.setItem(sessionKey, sid);
+                setFound({ session: updated, entry: found?.entry ?? null });
+                setResults(asResults(response));
+                requestAnimationFrame(() =>
+                  document
+                    .getElementById("needs-results")
+                    ?.scrollIntoView({ behavior: "smooth", block: "start" }),
+                );
               })
             }
           />
@@ -244,6 +271,7 @@ export function NeedsPage({ api, actor }: { api: Api; actor: Actor }) {
                     },
                   );
                   setFound({ session: cleared, entry: found?.entry ?? null });
+                  setResults(null);
                   setNotice(
                     "Đã xoá nhu cầu. Bạn điền lại ở trên hoặc trò chuyện với trợ lý.",
                   );
@@ -268,6 +296,21 @@ export function NeedsPage({ api, actor }: { api: Api; actor: Actor }) {
           >
             <Icon name="sparkles" size={15} /> Hỏi trợ lý AI
           </button>
+        </section>
+      )}
+      {session && results && (
+        <section className="panel needs-results" id="needs-results">
+          <div className="section-heading">
+            <h2>Phòng phù hợp nhất</h2>
+            <span className="subtle">
+              Theo nhu cầu đã xác nhận · bấm thẻ để xem chi tiết
+            </span>
+          </div>
+          <PublishedResults
+            result={results}
+            selected={[]}
+            onOpenCard={(item) => navigate(`/tin/${item.room_id}`)}
+          />
         </section>
       )}
       {memory?.consented && (

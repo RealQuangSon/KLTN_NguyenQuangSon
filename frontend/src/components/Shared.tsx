@@ -924,8 +924,9 @@ export function PublishedResults({
 }: {
   result: Results | null;
   selected: string[];
-  onSelect: (id: string) => void;
-  onViewing: (item: Candidate) => void;
+  // Không truyền thì thẻ không có nút "So sánh" (trang Nhu cầu chỉ liệt kê phòng).
+  onSelect?: (id: string) => void;
+  onViewing?: (item: Candidate) => void;
   onChat?: (item: Candidate) => void;
   // Điền câu hỏi tiếp theo vào ô chat; chỉ điền — người dùng tự quyết định gửi,
   // hệ thống không tự nới điều kiện cứng.
@@ -1072,7 +1073,7 @@ function MiniGrid({
 }: {
   published: Results;
   selected: string[];
-  onSelect: (id: string) => void;
+  onSelect?: (id: string) => void;
   savedIds?: string[];
   onToggleSave?: (roomId: string) => void;
   highlightId?: string | null;
@@ -1128,7 +1129,7 @@ function MiniGrid({
             routeSkipped={routeSkipped?.includes(item.room_id)}
             anchorLabel={anchorLabel}
             onOpen={onOpenCard ? () => onOpenCard(item) : undefined}
-            onSelect={() => onSelect(item.room_id)}
+            onSelect={onSelect ? () => onSelect(item.room_id) : undefined}
             onToggleSave={
               onToggleSave ? () => onToggleSave(item.room_id) : undefined
             }
