@@ -15,7 +15,12 @@ import {
   hasMemory,
   type MemoryState,
 } from "../components/MemoryList";
-import { ErrorNotice, Icon, PublishedResults } from "../components/Shared";
+import {
+  EmptyState,
+  ErrorNotice,
+  Icon,
+  PublishedResults,
+} from "../components/Shared";
 import { LoadingState } from "../components/LoadingState";
 import { Redirect, useRouter } from "../router";
 
@@ -194,144 +199,169 @@ export function NeedsPage({ api, actor }: { api: Api; actor: Actor }) {
           <span>{notice}</span>
         </div>
       )}
-      {session ? (
-        <section className="panel">
-          <div className="section-heading">
-            <h2>Nhu cầu đang tìm</h2>
-            {found?.entry && (
-              <span className="subtle">
-                Từ cuộc trò chuyện “{found.entry.title}” ·{" "}
-                {timeText(found.entry.last_at)}
-              </span>
-            )}
-          </div>
-          <ProfileForm
-            key={`${session.session_id}:${session.draft_revision}`}
-            draft={session.draft}
-            revision={session.draft_revision}
-            confirmed={session.confirmed_profile}
-            confirmedVersion={session.profile_version}
-            busy={busy}
-            onDirty={() => undefined}
-            onSave={(values) =>
-              run(async () => {
-                const updated = await api.patch<Session>(
-                  `/sessions/${session.session_id}/draft`,
-                  {
-                    expected_draft_revision: session.draft_revision,
-                    set: values,
-                    clear_fields: [],
-                    remove_preferences: [],
-                  },
-                );
-                setFound({ session: updated, entry: found?.entry ?? null });
-                setNotice("Đã lưu thay đổi nhu cầu.");
-              })
-            }
-            onConfirm={(profile) =>
-              run(async () => {
-                const sid = session.session_id;
-                const response = await api.post<Results>(
-                  `/sessions/${sid}/confirm`,
-                  { expected_draft_revision: session.draft_revision, profile },
-                );
-                // Ở lại trang này: hiện phòng phù hợp nhất ngay bên dưới.
-                const updated = await api.get<Session>(`/sessions/${sid}`);
-                sessionStorage.setItem(sessionKey, sid);
-                setFound({ session: updated, entry: found?.entry ?? null });
-                setResults(asResults(response));
-                requestAnimationFrame(() =>
-                  document
-                    .getElementById("needs-results")
-                    ?.scrollIntoView({ behavior: "smooth", block: "start" }),
-                );
-              })
-            }
-          />
-          <div className="needs-actions">
-            <button
-              type="button"
-              className="button small outline"
-              disabled={busy}
-              onClick={() => {
-                if (
-                  !window.confirm(
-                    "Xoá toàn bộ nhu cầu trợ lý đã ghi trong cuộc trò chuyện này?",
-                  )
-                )
-                  return;
-                void run(async () => {
-                  const cleared = await api.patch<Session>(
-                    `/sessions/${session.session_id}/draft`,
-                    {
-                      expected_draft_revision: session.draft_revision,
-                      set: {},
-                      clear_fields: CLEAR_FIELDS,
-                      remove_preferences: [],
-                    },
-                  );
-                  setFound({ session: cleared, entry: found?.entry ?? null });
-                  setResults(null);
-                  setNotice(
-                    "Đã xoá nhu cầu. Bạn điền lại ở trên hoặc trò chuyện với trợ lý.",
-                  );
-                });
-              }}
-            >
-              Xoá nhu cầu này
-            </button>
-          </div>
-        </section>
-      ) : (
-        <section className="panel">
-          <h2>Chưa có nhu cầu đang tìm</h2>
-          <p className="subtle">
-            Kể cho trợ lý bạn muốn ở đâu, tầm bao nhiêu tiền; nhu cầu sẽ hiện ở
-            đây để bạn sửa.
-          </p>
-          <button
-            type="button"
-            className="button small"
-            onClick={() => navigate("/tro-ly-ai")}
-          >
-            <Icon name="sparkles" size={15} /> Hỏi trợ lý AI
-          </button>
-        </section>
-      )}
-      {session && results && (
+      <div className="needs-split">
+        <div className="needs-col">
+          {session ? (
+            <section className="panel">
+              <div className="section-heading">
+                <h2>Nhu cầu đang tìm</h2>
+                {found?.entry && (
+                  <span className="subtle">
+                    Từ cuộc trò chuyện “{found.entry.title}” ·{" "}
+                    {timeText(found.entry.last_at)}
+                  </span>
+                )}
+              </div>
+              <ProfileForm
+                key={`${session.session_id}:${session.draft_revision}`}
+                draft={session.draft}
+                revision={session.draft_revision}
+                confirmed={session.confirmed_profile}
+                confirmedVersion={session.profile_version}
+                busy={busy}
+                onDirty={() => undefined}
+                onSave={(values) =>
+                  run(async () => {
+                    const updated = await api.patch<Session>(
+                      `/sessions/${session.session_id}/draft`,
+                      {
+                        expected_draft_revision: session.draft_revision,
+                        set: values,
+                        clear_fields: [],
+                        remove_preferences: [],
+                      },
+                    );
+                    setFound({ session: updated, entry: found?.entry ?? null });
+                    setNotice("Đã lưu thay đổi nhu cầu.");
+                  })
+                }
+                onConfirm={(profile) =>
+                  run(async () => {
+                    const sid = session.session_id;
+                    const response = await api.post<Results>(
+                      `/sessions/${sid}/confirm`,
+                      {
+                        expected_draft_revision: session.draft_revision,
+                        profile,
+                      },
+                    );
+                    // Ở lại trang này: hiện phòng phù hợp nhất ngay bên dưới.
+                    const updated = await api.get<Session>(`/sessions/${sid}`);
+                    sessionStorage.setItem(sessionKey, sid);
+                    setFound({ session: updated, entry: found?.entry ?? null });
+                    setResults(asResults(response));
+                    // Màn hẹp xếp hai nửa chồng lên nhau: cuộn xuống kết quả.
+                    if (window.innerWidth <= 1100)
+                      requestAnimationFrame(() =>
+                        document
+                          .getElementById("needs-results")
+                          ?.scrollIntoView({
+                            behavior: "smooth",
+                            block: "start",
+                          }),
+                      );
+                  })
+                }
+              />
+              <div className="needs-actions">
+                <button
+                  type="button"
+                  className="button small outline"
+                  disabled={busy}
+                  onClick={() => {
+                    if (
+                      !window.confirm(
+                        "Xoá toàn bộ nhu cầu trợ lý đã ghi trong cuộc trò chuyện này?",
+                      )
+                    )
+                      return;
+                    void run(async () => {
+                      const cleared = await api.patch<Session>(
+                        `/sessions/${session.session_id}/draft`,
+                        {
+                          expected_draft_revision: session.draft_revision,
+                          set: {},
+                          clear_fields: CLEAR_FIELDS,
+                          remove_preferences: [],
+                        },
+                      );
+                      setFound({
+                        session: cleared,
+                        entry: found?.entry ?? null,
+                      });
+                      setResults(null);
+                      setNotice(
+                        "Đã xoá nhu cầu. Bạn điền lại ở trên hoặc trò chuyện với trợ lý.",
+                      );
+                    });
+                  }}
+                >
+                  Xoá nhu cầu này
+                </button>
+              </div>
+            </section>
+          ) : (
+            <section className="panel">
+              <h2>Chưa có nhu cầu đang tìm</h2>
+              <p className="subtle">
+                Kể cho trợ lý bạn muốn ở đâu, tầm bao nhiêu tiền; nhu cầu sẽ
+                hiện ở đây để bạn sửa.
+              </p>
+              <button
+                type="button"
+                className="button small"
+                onClick={() => navigate("/tro-ly-ai")}
+              >
+                <Icon name="sparkles" size={15} /> Hỏi trợ lý AI
+              </button>
+            </section>
+          )}
+          {memory?.consented && (
+            <section className="panel">
+              <h2>Trợ lý ghi nhớ giữa các lần trò chuyện</h2>
+              <p className="subtle">
+                Dùng để điền sẵn lần sau. Không gồm ngân sách, thu nhập hay điểm
+                đến.
+              </p>
+              <MemoryList
+                memory={memory}
+                busy={busy}
+                onDelete={(path) =>
+                  void run(async () => {
+                    await api.delete(path);
+                    setMemory(await loadMemory());
+                  })
+                }
+              />
+            </section>
+          )}
+        </div>
+        {/* Nửa phải: các căn phù hợp với nhu cầu đã xác nhận. Xác nhận ở nửa trái
+          chạy lại vòng tìm và cập nhật nửa này, không chuyển sang màn trợ lý. */}
         <section className="panel needs-results" id="needs-results">
           <div className="section-heading">
             <h2>Phòng phù hợp nhất</h2>
-            <span className="subtle">
-              Theo nhu cầu đã xác nhận · bấm thẻ để xem chi tiết
-            </span>
+            {results && <span className="subtle">Bấm thẻ để xem chi tiết</span>}
           </div>
-          <PublishedResults
-            result={results}
-            selected={[]}
-            onOpenCard={(item) => navigate(`/tin/${item.room_id}`)}
-          />
+          {results ? (
+            <PublishedResults
+              result={results}
+              selected={[]}
+              onOpenCard={(item) => navigate(`/tin/${item.room_id}`)}
+            />
+          ) : (
+            <EmptyState
+              title={session ? "Chưa có kết quả" : "Chưa có nhu cầu"}
+              description={
+                session
+                  ? "Kiểm tra nhu cầu bên trái rồi bấm “Xác nhận & tìm phòng”, các căn phù hợp nhất sẽ hiện ở đây."
+                  : "Khi trợ lý ghi được nhu cầu của bạn, các căn phù hợp sẽ hiện ở đây."
+              }
+              icon="home"
+            />
+          )}
         </section>
-      )}
-      {memory?.consented && (
-        <section className="panel">
-          <h2>Trợ lý ghi nhớ giữa các lần trò chuyện</h2>
-          <p className="subtle">
-            Dùng để điền sẵn lần sau. Không gồm ngân sách, thu nhập hay điểm
-            đến.
-          </p>
-          <MemoryList
-            memory={memory}
-            busy={busy}
-            onDelete={(path) =>
-              void run(async () => {
-                await api.delete(path);
-                setMemory(await loadMemory());
-              })
-            }
-          />
-        </section>
-      )}
+      </div>
     </div>
   );
 }
