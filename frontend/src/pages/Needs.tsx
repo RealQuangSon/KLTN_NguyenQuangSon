@@ -147,11 +147,6 @@ export function NeedsPage({ api, actor }: { api: Api; actor: Actor }) {
     void load();
   }, [load]);
 
-  // Mở đúng cuộc trò chuyện này ở màn trợ lý (màn trợ lý khôi phục phiên từ sessionStorage).
-  const openAssistant = (sessionId: string) => {
-    sessionStorage.setItem(sessionKey, sessionId);
-    navigate("/tro-ly-ai");
-  };
   const run = async (action: () => Promise<void>) => {
     setBusy(true);
     setError(null);
@@ -183,15 +178,6 @@ export function NeedsPage({ api, actor }: { api: Api; actor: Actor }) {
             đây, rồi xác nhận để tìm phòng.
           </p>
         </div>
-        {session && (
-          <button
-            type="button"
-            className="button small outline"
-            onClick={() => openAssistant(session.session_id)}
-          >
-            <Icon name="sparkles" size={15} /> Mở cuộc trò chuyện
-          </button>
-        )}
       </div>
       <ErrorNotice error={error} onClose={() => setError(null)} />
       {notice && (
