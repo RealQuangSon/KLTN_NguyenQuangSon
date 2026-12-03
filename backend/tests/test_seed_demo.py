@@ -31,11 +31,15 @@ def test_seed_demo_twice_is_idempotent_and_populates_pms(seeded_users):
     first = manage.seed_demo(service)
     assert first["status"] == "seeded"
     leases = service.leases(OWNER)
-    assert len(leases) == 1 and leases[0]["status"] == "active"
-    assert "[DEMO]" in leases[0]["terms"]
+    # One running lease plus one sent and waiting for the renter (03/12).
+    assert sorted(item["status"] for item in leases) == ["active", "sent"]
+    assert all("[DEMO]" in item["terms"] for item in leases)
+    owner1_leases = service.leases(Actor(id="owner1", role="owner"))
+    assert [item["status"] for item in owner1_leases] == ["active"]
     again = manage.seed_demo(service)
     assert again["status"] == "already_seeded"
-    assert len(service.leases(OWNER)) == 1  # re-running never duplicates the scenario
+    # re-running never duplicates the scenario
+    assert len(service.leases(OWNER)) == 2 and len(service.leases(Actor(id="owner1", role="owner"))) == 1
 
 
 def test_seed_demo_dashboard_shows_overdue_invoice(seeded_users):
@@ -60,7 +64,9 @@ def test_seed_demo_ticket_in_progress_and_conversation_with_two_messages(seeded_
     service = seeded_users
     manage.seed_demo(service)
     tickets = service.tickets(OWNER)
-    assert len(tickets) == 1 and tickets[0]["status"] == "in_progress"
+    assert sorted(item["status"] for item in tickets) == ["in_progress", "resolved", "submitted"]
+    owner1_tickets = service.tickets(Actor(id="owner1", role="owner"))
+    assert sorted(item["status"] for item in owner1_tickets) == ["closed", "submitted"]
     conversations = service.conversations(OWNER)
     assert len(conversations) == 1
     all_messages = service.conversation_messages(OWNER, conversations[0]["id"])["messages"]
@@ -130,3 +136,19 @@ def test_seed_demo_public_mode_needs_explicit_opt_in(seeded_users, monkeypatch):
     result = manage.seed_demo(seeded_users, allow_public=True)
     assert result["status"] == "seeded"
     assert not service_has_no_demo(seeded_users)
+
+
+def test_seed_demo_rerun_adds_the_new_data_to_an_older_seed(seeded_users, monkeypatch):
+    # A deployment seeded before 03/12 has only the owner2 scenario; re-running adds the rest once.
+    service = seeded_users
+    real = manage._seed_extra
+    monkeypatch.setattr(manage, "_seed_extra", lambda *args: {})
+    manage.seed_demo(service)
+    owner1 = Actor(id="owner1", role="owner")
+    assert service.leases(owner1) == []
+    monkeypatch.setattr(manage, "_seed_extra", real)
+    again = manage.seed_demo(service)
+    assert again["status"] == "seeded" and again["extra"]["tickets"] == 4
+    assert [item["status"] for item in service.leases(owner1)] == ["active"]
+    assert len(service.invoices(owner1)) == 3
+    assert manage.seed_demo(service)["status"] == "already_seeded"

@@ -39,7 +39,12 @@ DEMO_LISTINGS = {
     "owner2_lease": ("owner2", "TP.HCM", "Quận 7", "Phòng mẫu có hợp đồng, gần Lotte Mart Quận 7", 4200000, 22),
     "owner2_view": ("owner2", "TP.HCM", "Bình Thạnh", "Studio mẫu có ban công, gần Hàng Xanh", 5500000, 28),
     "owner1_view": ("owner1", "Hà Nội", "Cầu Giấy", "Phòng mẫu gần Đại học Quốc gia Hà Nội", 3800000, 20),
+    # 03/12: thêm dữ liệu cho cả hai chủ nhà (hợp đồng Hà Nội, hợp đồng chờ ký).
+    "owner1_lease": ("owner1", "Hà Nội", "Đống Đa", "Phòng mẫu có hợp đồng, gần Đại học Kinh tế Quốc dân", 4000000, 24),
+    "owner2_offer": ("owner2", "TP.HCM", "Phú Nhuận", "Phòng mẫu chờ ký hợp đồng, gần chợ Phú Nhuận", 4800000, 25),
 }
+# Listings that carry leases, never offered for viewings or saved.
+LEASE_LISTINGS = {"owner2_lease", "owner1_lease", "owner2_offer"}
 
 
 def _priced(room) -> bool:
@@ -177,14 +182,20 @@ def seed_demo(service: HomeMatchService, allow_public: bool = False) -> dict:
     # Name only, and only when the account has none, so a name the renter typed is never overwritten.
     if not account_profile(service.repo, renter.id)["display_name"]:
         update_account_profile(service.repo, renter.id, {"display_name": DEMO_RENTER_NAME})
-    rooms = {key: _demo_listing(service, key) for key in DEMO_LISTINGS if key != "owner2_lease"}
+    rooms = {key: _demo_listing(service, key) for key in DEMO_LISTINGS if key not in LEASE_LISTINGS}
     viewings = _seed_viewings(service, renter, rooms)
     for room in [*rooms.values(), *_saved_examples(service)]:
         service.set_room_saved(renter, room.id, True)
-    existing = next((item for item in service.leases(owner) if DEMO_MARKER in (item["terms"] or "")), None)
+    # Hợp đồng [DEMO] đang chạy của owner2 (không lấy hợp đồng chờ ký do _seed_extra tạo).
+    demo_leases = sorted((item for item in service.leases(owner) if DEMO_MARKER in (item["terms"] or "")),
+                         key=lambda item: item["status"] != "active")
+    existing = demo_leases[0] if demo_leases else None
     if existing is not None:
-        return {"status": "already_seeded" if not viewings else "seeded",
-                "lease_id": existing["id"], "room_id": existing["room_id"], "viewings": viewings}
+        # Máy đã nạp bản cũ: chỉ bổ sung phần mới (hợp đồng Hà Nội, hợp đồng chờ ký, thêm sự cố).
+        extra = _seed_extra(service, renter, existing["room_id"])
+        return {"status": "already_seeded" if not (viewings or extra) else "seeded",
+                "lease_id": existing["id"], "room_id": existing["room_id"], "viewings": viewings,
+                "extra": extra}
     room = _demo_room(service, owner) or _demo_listing(service, "owner2_lease")
     today = datetime.now(timezone.utc).date()
     start = _month_start(today, 2)
@@ -224,8 +235,76 @@ def seed_demo(service: HomeMatchService, allow_public: bool = False) -> dict:
                                       f"{DEMO_MARKER} Chào anh, em nhận phòng rồi, cho em hỏi giờ giữ xe ạ?")
     service.send_conversation_message(owner, conversation["id"],
                                       f"{DEMO_MARKER} Chào em, em gửi xe ở tầng trệt và nhận thẻ từ bảo vệ nhé.")
+    extra = _seed_extra(service, renter, room.id)
     return {"status": "seeded", "lease_id": lease["id"], "room_id": room.id, "periods": periods,
-            "viewings": viewings}
+            "viewings": viewings, "extra": extra}
+
+
+def _seed_extra(service: HomeMatchService, renter: Actor, owner2_room_id: str) -> dict:
+    """03/12: more [DEMO] data so every PMS screen of both landlords has rows.
+
+    Idempotent: skipped when owner1 already has a [DEMO] lease."""
+    owner1, owner2 = Actor(id="owner1", role="owner"), Actor(id="owner2", role="owner")
+    if any(DEMO_MARKER in (item["terms"] or "") for item in service.leases(owner1)):
+        return {}
+    today = datetime.now(timezone.utc).date()
+
+    def ticket(owner: Actor, room_id: str, title: str, text: str, priority: str = "normal", *moves):
+        item = service.create_ticket(renter, pms.TicketInput(
+            room_id=room_id, title=f"{DEMO_MARKER} {title}", description=f"{DEMO_MARKER} {text}",
+            priority=priority))
+        for actor, update in moves:
+            service.update_ticket(actor, item["id"], update)
+        return item
+
+    # 1. owner2: hai sự cố nữa trên phòng đang thuê — một cái đã sửa xong, một cái mới gửi (khẩn).
+    ticket(owner2, owner2_room_id, "Bóng đèn nhà tắm bị cháy", "Bóng đèn nhà tắm cháy từ tối qua.", "low",
+           (owner2, pms.TicketUpdate(status="resolved", assignee=f"{DEMO_MARKER} Thợ Minh", cost_vnd=60000,
+                                     note=f"{DEMO_MARKER} Đã thay bóng LED mới.")))
+    ticket(owner2, owner2_room_id, "Máy lạnh không mát", "Máy lạnh chạy nhưng không mát, có tiếng kêu.",
+           "urgent")
+    # 2. owner2: hợp đồng đã gửi, chờ người thuê đọc và chấp nhận.
+    offer_room = _demo_listing(service, "owner2_offer")
+    start = _month_start(today, -1)
+    offer = service.create_lease(owner2, pms.LeaseInput(
+        renter_id=renter.id, room_id=offer_room.id, start_date=start, end_date=start + timedelta(days=364),
+        occupants=2, vehicles=1, terms=DEMO_TERMS))
+    service.send_lease(owner2, offer["id"])
+    # 3. owner1 (Hà Nội): hợp đồng chạy ba tháng — hai kỳ đã thu đủ, kỳ tháng này mới phát hành, chưa tới hạn.
+    room = _demo_listing(service, "owner1_lease")
+    start = _month_start(today, 2)
+    lease = service.create_lease(owner1, pms.LeaseInput(
+        renter_id=renter.id, room_id=room.id, start_date=start, end_date=start + timedelta(days=365),
+        payment_day=10, occupants=1, vehicles=1, terms=DEMO_TERMS))
+    service.send_lease(owner1, lease["id"])
+    service.accept_lease(renter, lease["id"], lease["version"])
+    service.activate_lease(owner1, lease["id"])
+    periods = [_month_start(today, back).strftime("%Y-%m") for back in (2, 1, 0)]
+    readings = [(Decimal("2000"), Decimal("2120"), Decimal("10"), Decimal("13")),
+                (None, Decimal("2265"), None, Decimal("17")),
+                (None, Decimal("2390"), None, Decimal("20"))]
+    for index, (period, (e0, e1, w0, w1)) in enumerate(zip(periods, readings)):
+        service.record_reading(owner1, lease["id"], pms.ReadingInput(
+            period=period, electricity_start=e0, electricity_end=e1, water_start=w0, water_end=w1))
+        invoice = service.issue_invoice(owner1, lease["id"], pms.InvoiceInput(period=period))
+        if index < 2:
+            service.record_payment(owner1, invoice["id"], pms.PaymentInput(
+                amount_vnd=invoice["total_vnd"], method="cash" if index == 0 else "transfer",
+                reference=f"{DEMO_MARKER} Thu tiền kỳ {period}"))
+    ticket(owner1, room.id, "Cửa sổ bị kẹt", "Cửa sổ phòng ngủ kẹt, không mở được.", "normal",
+           (owner1, pms.TicketUpdate(status="in_progress", assignee=f"{DEMO_MARKER} Thợ Hùng",
+                                     note=f"{DEMO_MARKER} Hẹn thợ qua chiều mai.")),
+           (owner1, pms.TicketUpdate(status="resolved", cost_vnd=150000,
+                                     note=f"{DEMO_MARKER} Đã thay bản lề.")),
+           (renter, pms.TicketUpdate(status="closed", note=f"{DEMO_MARKER} Cửa dùng tốt rồi, cảm ơn anh.")))
+    ticket(owner1, room.id, "Wifi chập chờn buổi tối", "Wifi hay rớt mạng từ 20h đến 23h.")
+    conversation = service.start_conversation(renter, room.id)
+    service.send_conversation_message(renter, conversation["id"],
+                                      f"{DEMO_MARKER} Anh ơi kỳ này em chuyển khoản trước ngày 10 nhé.")
+    service.send_conversation_message(owner1, conversation["id"],
+                                      f"{DEMO_MARKER} Ok em, nhận được anh xác nhận trên hệ thống.")
+    return {"owner1_lease_id": lease["id"], "owner1_periods": periods, "owner2_offer_id": offer["id"],
+            "tickets": 4}
 
 
 def _saved_examples(service: HomeMatchService) -> list:
