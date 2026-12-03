@@ -673,6 +673,10 @@ def create_app(service_factory: Callable[[], HomeMatchService] | None = None) ->
                                     proposed_at=body.requested_at or body.proposed_at,
                                     time_slot=body.time_slot)
 
+    @app.post("/viewings/{viewing_id}/join", response_model=dict)
+    def join_viewing_meeting(viewing_id: str, actor: ActorDep, agent: ServiceDep):
+        return agent.join_viewing_meeting(viewing_id, actor)
+
     @app.post("/viewings/{viewing_id}/feedback", response_model=ViewingResult)
     def viewing_feedback(viewing_id: str, body: ViewingFeedbackRequest, actor: ActorDep, agent: ServiceDep):
         return agent.viewing_feedback(viewing_id, actor, body.rating, body.note)
@@ -684,6 +688,11 @@ def create_app(service_factory: Callable[[], HomeMatchService] | None = None) ->
     @app.get("/viewings/{viewing_id}/address", response_model=dict)
     def viewing_full_address(viewing_id: str, actor: ActorDep, agent: ServiceDep):
         return agent.viewing_full_address(viewing_id, actor)
+
+    @app.get("/admin/queue-counts", response_model=dict)
+    def admin_queue_counts(actor: ActorDep, agent: ServiceDep):
+        agent._role(actor, "admin")
+        return agent.admin_queue_counts(actor)
 
     @app.get("/admin/viewings", response_model=list[dict])
     def admin_viewings(actor: ActorDep, agent: ServiceDep):
@@ -718,6 +727,10 @@ def create_app(service_factory: Callable[[], HomeMatchService] | None = None) ->
     @app.post("/conversations", status_code=201, response_model=dict)
     def start_conversation(body: ConversationStart, actor: ActorDep, agent: ServiceDep):
         return agent.start_conversation(actor, body.room_id, body.session_id)
+
+    @app.get("/conversations/unread", response_model=dict)
+    def conversations_unread(actor: ActorDep, agent: ServiceDep):
+        return agent.conversations_unread(actor)
 
     @app.get("/conversations", response_model=list[dict])
     def list_conversations(actor: ActorDep, agent: ServiceDep):

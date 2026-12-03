@@ -8,6 +8,7 @@ import {
   money,
   roomTitle,
 } from "../components/Shared";
+import { ViewingCalendar } from "../components/ViewingCalendar";
 import { ViewingList } from "../components/ViewingPanel";
 import { RoomEditor } from "../components/RoomEditor";
 import { LoadingState } from "../components/LoadingState";
@@ -185,12 +186,14 @@ export function LandlordWorkspace({
           </p>
         </div>
         <button
-          className="button outline small"
+          className="button outline small button-icon-only"
           onClick={() => void refresh()}
           disabled={loading || busy}
+          aria-busy={loading}
+          aria-label="Đọc lại"
+          title={loading ? "Đang đọc…" : "Đọc lại"}
         >
           <Icon name="refresh" size={16} />
-          {loading ? "Đang đọc…" : "Đọc lại"}
         </button>
       </div>
       <ErrorNotice error={error} onClose={() => setError(null)} />
@@ -236,7 +239,10 @@ export function LandlordWorkspace({
               },
             ]
         ).map((stat) => (
-          <div className="stat-card" key={stat.label}>
+          <div
+            className={`stat-card${!loading && stat.value > 0 ? " is-active" : ""}`}
+            key={stat.label}
+          >
             <span className="stat-icon">
               <Icon name={stat.icon} size={21} />
             </span>
@@ -252,38 +258,47 @@ export function LandlordWorkspace({
           {loading && !viewings.length ? (
             <LoadingState label="Đang tải lịch xem phòng…" />
           ) : (
-            <ViewingList
+            <ViewingCalendar
               items={viewings}
-              manager
-              busy={busy}
-              onRespond={(id, status) => void respond(id, status)}
-              onAction={(id, action) => {
-                void mutate(async () => {
-                  await api.post(`/viewings/${id}/actions`, { action });
-                  if (live.current) {
-                    setNotice(
-                      action === "complete"
-                        ? "Đã đánh dấu buổi xem hoàn tất."
-                        : "Đã ghi nhận buổi xem không diễn ra.",
-                    );
-                    await latestRefresh.current();
-                  }
-                });
-              }}
-              onPropose={(id, proposedAt, reason) => {
-                // A3: form chọn ngày + khung giờ gửi proposed_at (+ lý do tùy chọn).
-                void mutate(async () => {
-                  await api.post(`/viewings/${id}/actions`, {
-                    action: "propose",
-                    proposed_at: proposedAt,
-                    ...(reason ? { reason } : {}),
-                  });
-                  if (live.current) {
-                    setNotice("Đã gửi đề xuất giờ mới cho khách.");
-                    await latestRefresh.current();
-                  }
-                });
-              }}
+              renderDay={(dayItems) => (
+                <ViewingList
+                  items={dayItems}
+                  onJoin={(id) => {
+                    // Chỉ để báo bên kia; lỗi không chặn việc vào phòng.
+                    void api.post(`/viewings/${id}/join`, {}).catch(() => {});
+                  }}
+                  manager
+                  busy={busy}
+                  onRespond={(id, status) => void respond(id, status)}
+                  onAction={(id, action) => {
+                    void mutate(async () => {
+                      await api.post(`/viewings/${id}/actions`, { action });
+                      if (live.current) {
+                        setNotice(
+                          action === "complete"
+                            ? "Đã đánh dấu buổi xem hoàn tất."
+                            : "Đã ghi nhận buổi xem không diễn ra.",
+                        );
+                        await latestRefresh.current();
+                      }
+                    });
+                  }}
+                  onPropose={(id, proposedAt, reason) => {
+                    // A3: form chọn ngày + khung giờ gửi proposed_at (+ lý do tùy chọn).
+                    void mutate(async () => {
+                      await api.post(`/viewings/${id}/actions`, {
+                        action: "propose",
+                        proposed_at: proposedAt,
+                        ...(reason ? { reason } : {}),
+                      });
+                      if (live.current) {
+                        setNotice("Đã gửi đề xuất giờ mới cho khách.");
+                        await latestRefresh.current();
+                      }
+                    });
+                  }}
+                />
+              )}
             />
           )}
         </section>

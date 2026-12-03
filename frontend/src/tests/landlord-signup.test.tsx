@@ -4,6 +4,7 @@ import { expect, it, vi } from "vitest";
 import App from "../App";
 import { Api } from "../api";
 import { AdminWorkspace } from "../pages/AdminWorkspace";
+import { RouterProvider } from "../router";
 // FE-02: đăng ký chủ nhà (hợp đồng README §7.1), admin duyệt/từ chối hồ sơ,
 // banner chờ duyệt và khóa ô công khai. Mock theo mẫu inbox-admin.test.tsx
 // (vi.spyOn(api, "get")) và stub fetch cho luồng qua App.
@@ -104,7 +105,9 @@ it("lists the pending application and Duyệt calls the contract path", async ()
     landlord_status: "approved",
   } as never);
   const user = userEvent.setup();
-  render(<AdminWorkspace api={api} section="tai-khoan" />);
+  render(<AdminWorkspace api={api} section="tai-khoan" />, {
+    wrapper: RouterProvider,
+  });
   expect(await screen.findByText("Chủ Nguyễn")).toBeInTheDocument();
   expect(screen.getByText("chu-nha@example.com")).toBeInTheDocument();
   expect(screen.getByText("Đã xác minh")).toBeInTheDocument();
@@ -129,7 +132,9 @@ it("does not call the API when rejecting without a reason, then rejects with it"
     landlord_status: "rejected",
   } as never);
   const user = userEvent.setup();
-  render(<AdminWorkspace api={api} section="tai-khoan" />);
+  render(<AdminWorkspace api={api} section="tai-khoan" />, {
+    wrapper: RouterProvider,
+  });
   await user.click(await screen.findByRole("button", { name: "Từ chối" }));
   expect(
     screen.getByRole("dialog", { name: "Từ chối hồ sơ chờ duyệt" }),
@@ -156,7 +161,9 @@ it("keeps focus in the reject dialog and closes it on Escape", async () => {
   mockAdminReads(api);
   vi.spyOn(api, "post").mockResolvedValue({} as never);
   const user = userEvent.setup();
-  render(<AdminWorkspace api={api} section="tai-khoan" />);
+  render(<AdminWorkspace api={api} section="tai-khoan" />, {
+    wrapper: RouterProvider,
+  });
   await user.click(await screen.findByRole("button", { name: "Từ chối" }));
   const dialog = screen.getByRole("dialog", {
     name: "Từ chối hồ sơ chờ duyệt",

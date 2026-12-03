@@ -44,6 +44,10 @@ def test_live_chat_scoped_to_participants_with_unread_and_first_response(service
     assert service.conversations(landlord)[0]["unread"] == 0
     reply = service.send_conversation_message(landlord, conversation_id, "Còn bạn nhé, chiều nay xem được.")
     assert service.conversations(renter)[0]["unread"] == 1
+    # Danh sách chat kiểu Messenger: dòng xem trước là tin cuối của cuộc.
+    preview = service.conversations(renter)[0]["last_message"]
+    assert preview == {"sender_role": "owner", "body": "Còn bạn nhé, chiều nay xem được.",
+                       "created_at": reply["created_at"]}
     assert service.conversation_messages(renter, conversation_id, after=reply["created_at"])["messages"] == []
     for outsider in (Actor(id="owner-b", role="owner"), Actor(id="renter-b", role="renter")):
         with pytest.raises(DomainError):
@@ -81,3 +85,20 @@ def test_conversation_and_admin_routes(service, renter, landlord, profile):
         assert client.get("/admin/handovers", headers=admin).json()["landlords"][0]["answered"] == 1
         assert client.get("/admin/users", headers=admin).status_code == 200
         assert client.get("/admin/transcripts", headers=renter_headers).status_code == 403
+
+
+def test_messages_count_on_the_inbox_icon_not_on_the_bell(service, renter, landlord, profile):
+    from backend.app import notifications
+    room_id = service.catalog.rooms()[0].id
+    owner = Actor(id=service.catalog.room(room_id).landlord, role="owner")
+    conversation = service.start_conversation(renter, room_id)
+    service.send_conversation_message(owner, conversation["id"], "Chào bạn, phòng còn trống.")
+    service.send_conversation_message(owner, conversation["id"], "Bạn muốn xem lúc nào?")
+    assert service.conversations_unread(renter)["unread"] == 2
+    assert service.notifications(renter)["unread"] == 0
+    # Dòng "message" cũ trong bảng cũng không hiện trên chuông nữa.
+    notifications.notify(service.repo, renter.id, "message", "Tin nhắn mới", "cũ", "legacy-message")
+    assert service.notifications(renter)["items"] == []
+    service.conversation_messages(renter, conversation["id"])
+    assert service.conversations_unread(renter)["unread"] == 0
+    assert service.conversations_unread(Actor(id="admin", role="admin"))["unread"] == 0

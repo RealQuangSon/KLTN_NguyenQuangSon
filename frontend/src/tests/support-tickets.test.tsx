@@ -81,7 +81,12 @@ it("claims a ticket with PATCH in_progress and reloads the list", async () => {
       status: "in_progress",
     }),
   );
-  await waitFor(() => expect(get).toHaveBeenCalledTimes(2));
+  // Đọc lại danh sách ticket một lần nữa (thẻ số liệu đọc /admin/queue-counts riêng).
+  await waitFor(() =>
+    expect(
+      get.mock.calls.filter(([path]) => path === "/admin/support-tickets"),
+    ).toHaveLength(2),
+  );
 });
 it("requires a note before resolving and sends PATCH with the note", async () => {
   const api = new Api("t");
@@ -149,7 +154,12 @@ it("shows the 409 ticket_state message and reloads the list", async () => {
       "Ticket đã đổi trạng thái; danh sách dưới đây là trạng thái mới nhất.",
     ),
   ).toBeInTheDocument();
-  await waitFor(() => expect(get).toHaveBeenCalledTimes(2));
+  // Đọc lại danh sách ticket một lần nữa (thẻ số liệu đọc /admin/queue-counts riêng).
+  await waitFor(() =>
+    expect(
+      get.mock.calls.filter(([path]) => path === "/admin/support-tickets"),
+    ).toHaveLength(2),
+  );
 });
 it("opens the linked session in the transcript section via sessionStorage, not the URL", async () => {
   const api = new Api("t");
@@ -196,7 +206,9 @@ it("auto-opens the stored session once when the transcript section loads", async
       } as never;
     return {} as never;
   });
-  render(<AdminWorkspace api={api} section="hoi-thoai" />);
+  render(<AdminWorkspace api={api} section="hoi-thoai" />, {
+    wrapper: RouterProvider,
+  });
   expect(
     await screen.findByText("tôi muốn gặp người thật"),
   ).toBeInTheDocument();
@@ -223,7 +235,9 @@ const renderOps = async (
       }) as never;
     return [] as never;
   });
-  render(<AdminWorkspace api={api} section="van-hanh" />);
+  render(<AdminWorkspace api={api} section="van-hanh" />, {
+    wrapper: RouterProvider,
+  });
 };
 it("shows the estimated AI cost with the price date when available", async () => {
   await renderOps({

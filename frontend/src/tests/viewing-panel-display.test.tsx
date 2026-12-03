@@ -30,9 +30,9 @@ const rescheduled: Viewing = {
   proposed_at: "2026-11-16T01:00:00Z",
 };
 
-// B2 (15/11): các dòng nhỏ phải tách riêng, không dính liền chữ; link "Xem hợp
-// đồng" dùng kiểu nút/link của hệ thống (button small outline).
-it("người thuê thấy link Xem hợp đồng theo kiểu hệ thống và các dòng nhỏ riêng biệt", () => {
+// B2 (15/11): thông tin chi tiết là các cặp nhãn – giá trị riêng (không dính liền
+// chữ); link "Xem hợp đồng" dùng kiểu nút/link của hệ thống (button small outline).
+it("người thuê thấy link Xem hợp đồng theo kiểu hệ thống và các mục chi tiết riêng biệt", () => {
   const { container } = render(
     <ViewingList
       items={[completed]}
@@ -43,11 +43,17 @@ it("người thuê thấy link Xem hợp đồng theo kiểu hệ thống và c�
   const leaseLink = screen.getByRole("link", { name: "Xem hợp đồng" });
   expect(leaseLink).toHaveClass("button", "small", "outline");
   expect(leaseLink).toHaveAttribute("href", "/nguoi-thue/hop-dong");
-  // Các khối thông tin là các phần tử nhỏ riêng lẻ (CSS hiển thị block).
-  const texts = Array.from(container.querySelectorAll("small")).map(
+  // Mỗi mục chi tiết là một cặp dt/dd riêng trong bảng chi tiết.
+  const labels = Array.from(container.querySelectorAll("dt")).map(
     (node) => node.textContent || "",
   );
-  expect(texts.some((text) => text.includes("Liên hệ đã chia sẻ"))).toBe(true);
+  expect(labels).toContain("Liên hệ đã chia sẻ");
+  expect(screen.getByText("Nguyễn Văn A · 0901234567")).toBeInTheDocument();
+  // Tên phòng và nút "Xem tin phòng" mở trang tin để xem chi tiết căn.
+  expect(screen.getByRole("link", { name: /Xem tin phòng/ })).toHaveAttribute(
+    "href",
+    "/tin/room-1",
+  );
 });
 
 it("lịch được đề xuất giờ mới thì có dòng Giờ đề xuất mới tách riêng", () => {
@@ -58,10 +64,10 @@ it("lịch được đề xuất giờ mới thì có dòng Giờ đề xuất m
       onAction={() => {}}
     />,
   );
-  const texts = Array.from(container.querySelectorAll("small")).map(
+  const labels = Array.from(container.querySelectorAll("dt")).map(
     (node) => node.textContent || "",
   );
-  expect(texts.some((text) => text.includes("Giờ đề xuất mới"))).toBe(true);
+  expect(labels).toContain("Giờ đề xuất mới");
 });
 
 // B3 (15/11): form phản hồi nằm dưới thẻ lịch (con trực tiếp của article,

@@ -185,29 +185,64 @@ export function LandlordDashboard({ api }: { api: Api }) {
       <ErrorNotice error={error} onClose={() => setError(null)} />
       {d && (
         <div className="stat-grid">
-          {[
-            ["Tỷ lệ lấp đầy", pct(d.occupancy_rate as number | null), "home"],
+          {(
             [
-              "Phòng trống / đã cọc / đã thuê",
-              `${d.vacant} / ${d.deposited} / ${d.rented}`,
-              "grid",
-            ],
-            [
-              `Thực thu ${d.month}`,
-              money(d.revenue_month_vnd as number),
-              "check",
-            ],
-            ["Công nợ tồn đọng", money(d.outstanding_vnd as number), "clock"],
-            ["Hóa đơn quá hạn", String(d.overdue_invoices), "shield"],
-            ["Lịch xem 7 ngày tới", String(d.upcoming_viewings), "calendar"],
-            ["Sự cố đang mở", String(d.open_tickets), "refresh"],
-            [
-              "Hợp đồng hết hạn 30 ngày",
-              String(d.leases_ending_30d),
-              "compare",
-            ],
-          ].map(([label, value, icon]) => (
-            <div className="stat-card" key={label}>
+              // Số thứ tư: giá trị để tô màu chủ đạo khi lớn hơn 0; null = luôn xám
+              // (tỷ lệ và bộ ba trống/cọc/thuê không có nghĩa "có việc").
+              [
+                "Tỷ lệ lấp đầy",
+                pct(d.occupancy_rate as number | null),
+                "home",
+                null,
+              ],
+              [
+                "Phòng trống / đã cọc / đã thuê",
+                `${d.vacant} / ${d.deposited} / ${d.rented}`,
+                "grid",
+                null,
+              ],
+              [
+                `Thực thu ${d.month}`,
+                money(d.revenue_month_vnd as number),
+                "check",
+                d.revenue_month_vnd,
+              ],
+              [
+                "Công nợ tồn đọng",
+                money(d.outstanding_vnd as number),
+                "clock",
+                d.outstanding_vnd,
+              ],
+              [
+                "Hóa đơn quá hạn",
+                String(d.overdue_invoices),
+                "shield",
+                d.overdue_invoices,
+              ],
+              [
+                "Lịch xem 7 ngày tới",
+                String(d.upcoming_viewings),
+                "calendar",
+                d.upcoming_viewings,
+              ],
+              [
+                "Sự cố đang mở",
+                String(d.open_tickets),
+                "refresh",
+                d.open_tickets,
+              ],
+              [
+                "Hợp đồng hết hạn 30 ngày",
+                String(d.leases_ending_30d),
+                "compare",
+                d.leases_ending_30d,
+              ],
+            ] as [string, string, string, unknown][]
+          ).map(([label, value, icon, count]) => (
+            <div
+              className={`stat-card${Number(count) > 0 ? " is-active" : ""}`}
+              key={label}
+            >
               <span className="stat-icon">
                 <Icon name={icon} size={20} />
               </span>

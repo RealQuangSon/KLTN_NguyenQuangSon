@@ -888,3 +888,54 @@ def test_viewing_booked_from_assistant_results_carries_contact_to_landlord(servi
         seen = next(item for item in client.get("/viewings", headers=owner_auth).json()
                     if item["id"] == viewing["id"])
         assert seen["contact_name"] == "Nguyễn Văn A" and seen["contact_phone"]
+
+
+def test_admin_hosts_online_concierge_viewing_and_sees_queue_counts(service):
+    """Admin cùng các tính năng như chủ nhà: hàng đợi trả link phòng họp, admin vào
+    phòng thì khách được báo, khách vào thì admin được báo; số việc chờ một lượt."""
+    service.catalog.import_rooms([_crawled_room("chotot-e2e-online")])
+    soon = (datetime.now(timezone.utc) + timedelta(minutes=10)).isoformat()
+    with _client(service) as client:
+        renter = _login(client, "renter")
+        admin = _login(client, "admin")
+        as_renter = {"Authorization": f"Bearer {renter}"}
+        as_admin = {"Authorization": f"Bearer {admin}"}
+        booked = client.post("/listings/chotot-e2e-online/viewings", headers=as_renter, json={
+            "requested_at": soon, "idempotency_key": "e2e-online-concierge", "mode": "online",
+            "contact_name": "Nguyễn Văn A", "contact_phone": "0901234567",
+            "contact_consent": True})
+        assert booked.status_code == 201, booked.text
+        viewing_id = booked.json()["id"]
+
+        counts = client.get("/admin/queue-counts", headers=as_admin)
+        assert counts.status_code == 200, counts.text
+        assert counts.json()["concierge_pending"] == 1
+        assert set(counts.json()) == {"support_waiting", "support_open", "landlord_applications",
+                                      "listing_reports", "concierge_pending"}
+        assert client.get("/admin/queue-counts", headers=as_renter).status_code == 403
+
+        [row] = [r for r in client.get("/admin/viewings", headers=as_admin).json() if r["id"] == viewing_id]
+        assert row["mode"] == "online" and row["meeting_url"].endswith(f"homematch-{viewing_id}")
+        confirm = client.post(f"/viewings/{viewing_id}/actions", headers=as_admin, json={"action": "confirm"})
+        assert confirm.status_code == 200, confirm.text
+        assert client.get("/admin/queue-counts", headers=as_admin).json()["concierge_pending"] == 0
+
+        def joined(headers):
+            items = client.get("/notifications", headers=headers).json()["items"]
+            return [item["title"] for item in items if item["kind"] == "viewing_joined"]
+
+        host = client.post(f"/viewings/{viewing_id}/join", headers=as_admin, json={})
+        assert host.status_code == 200, host.text
+        assert host.json()["in_window"] and host.json()["notified"]
+        assert joined(as_renter) == ["Bên điều phối HomeMatch đã vào phòng xem trực tuyến"]
+        guest = client.post(f"/viewings/{viewing_id}/join", headers=as_renter, json={})
+        assert guest.json()["notified"] is True
+        assert joined(as_admin) == ["Khách đã vào phòng xem trực tuyến"]
+        # Bấm lại không báo lần hai.
+        again = client.post(f"/viewings/{viewing_id}/join", headers=as_renter, json={})
+        assert again.json()["notified"] is False
+        # Chủ nhà không dẫn lịch điều phối nên không vào được.
+        owner = _login(client, "owner2")
+        foreign = client.post(f"/viewings/{viewing_id}/join",
+                              headers={"Authorization": f"Bearer {owner}"}, json={})
+        assert foreign.status_code == 403

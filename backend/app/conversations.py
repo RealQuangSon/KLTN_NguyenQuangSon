@@ -107,9 +107,33 @@ def projection(repo, conversation: dict, side: str | None) -> dict:
     other = "owner" if side == "renter" else "renter"
     unread = repo.db.execute("SELECT COUNT(*) AS n FROM hm_messages WHERE conversation_id=? AND sender_role=? "
                              "AND created_at>?", (conversation["id"], other, read_at or "")).fetchone()["n"]
+    # Cuộc trò chuyện chủ nhà chưa mở lần nào tính là 1 chưa đọc, kể cả khi mới
+    # chỉ có dòng hệ thống: biểu tượng tin nhắn thay cho thông báo "khách muốn trao đổi".
+    if side == "landlord" and not read_at and unread == 0:
+        unread = 1
     return {**{key: conversation[key] for key in ("id", "renter_id", "landlord_id", "room_id", "session_id",
                                                  "status", "created_at", "last_message_at", "first_response_at")},
             "context": json.loads(conversation["context_json"]), "unread": unread}
+
+
+def unread_total(repo, actor) -> int:
+    """Tổng tin chưa đọc của một người (biểu tượng tin nhắn trên thanh đầu).
+    Một câu SQL cho cả hộp thư, không đếm từng cuộc (Neon ~50–400 ms mỗi lượt)."""
+    side, column, other = {"renter": ("renter", "renter_id", "owner"),
+                           "owner": ("landlord", "landlord_id", "renter")}.get(actor.role, (None, None, None))
+    if side is None:
+        return 0
+    messages_unread = repo.db.execute(
+        f"SELECT COUNT(*) AS n FROM hm_messages m JOIN hm_conversations c ON m.conversation_id=c.id "
+        f"WHERE c.{column}=? AND m.sender_role=? AND m.created_at>COALESCE(c.{side}_read_at,'')",
+        (actor.id, other)).fetchone()["n"]
+    if side != "landlord":
+        return messages_unread
+    fresh = repo.db.execute(
+        "SELECT COUNT(*) AS n FROM hm_conversations c WHERE c.landlord_id=? AND c.landlord_read_at IS NULL "
+        "AND NOT EXISTS (SELECT 1 FROM hm_messages m WHERE m.conversation_id=c.id AND m.sender_role='renter')",
+        (actor.id,)).fetchone()["n"]
+    return messages_unread + fresh
 
 
 def messages(repo, conversation_id: str, after: str | None = None) -> list[dict]:
@@ -135,6 +159,18 @@ def send(repo, conversation: dict, actor, side: str, body: str) -> dict:
             repo.db.execute("UPDATE hm_conversations SET first_response_at=? WHERE id=? AND first_response_at IS NULL",
                             (now, conversation["id"]))
     return message
+
+
+def last_messages(repo, column: str, user_id: str) -> dict[str, dict]:
+    """Tin cuối của mọi cuộc trò chuyện của một người, theo mã cuộc (dòng xem
+    trước trong danh sách chat). Cùng nội dung người đó đã đọc được trong thread."""
+    rows = repo.db.execute(
+        f"SELECT m.conversation_id, m.sender_role, m.body, m.created_at FROM hm_messages m "
+        f"JOIN hm_conversations c ON c.id=m.conversation_id WHERE c.{column}=? "
+        "AND m.created_at=(SELECT MAX(x.created_at) FROM hm_messages x WHERE x.conversation_id=m.conversation_id) "
+        "ORDER BY m.created_at, m.id", (user_id,))
+    return {row["conversation_id"]: {"sender_role": row["sender_role"], "body": row["body"][:160],
+                                     "created_at": row["created_at"]} for row in rows}
 
 
 def mark_read(repo, conversation_id: str, side: str):

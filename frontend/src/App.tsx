@@ -15,8 +15,14 @@ import { RenterWorkspace } from "./pages/RenterWorkspace";
 import { LandlordWorkspace } from "./pages/LandlordWorkspace";
 import { SearchPage } from "./pages/SearchPage";
 import { HandbookPage } from "./pages/Handbook";
-import { InboxPage } from "./pages/Inbox";
+import {
+  InboxPage,
+  OPEN_CONVERSATION_KEY,
+  OPEN_THREAD_EVENT,
+} from "./pages/Inbox";
 import { PublicListing } from "./pages/PublicListing";
+import { MessagesButton } from "./components/MessagesButton";
+import { ChatDock } from "./components/ChatDock";
 import { NotificationBell } from "./components/NotificationBell";
 import { AccountMenu } from "./components/AccountMenu";
 import { LandlordAgentDock } from "./components/LandlordAgentDock";
@@ -173,7 +179,6 @@ const navByRole: Record<Role, NavGroup[]> = {
       items: [
         { path: "/chu-nha/phong", label: "Phòng & tin", icon: "grid" },
         { path: "/chu-nha/lich-xem", label: "Lịch xem", icon: "calendar" },
-        { path: "/chu-nha/hop-thu", label: "Hộp thư", icon: "mail" },
       ],
     },
     {
@@ -575,6 +580,23 @@ function AppShell() {
             <div className="topbar-actions">
               {/* Thông báo nằm trên topbar mọi trang thường; màn agent riêng
                   không có topbar nên bell vẫn ở chân sidebar (xem showBell). */}
+              {/* Tin nhắn có trang riêng, mở bằng nút cạnh chuông; chuông chỉ
+                  còn các thông báo khác. Admin: nút này mở Yêu cầu hỗ trợ. */}
+              {actor.role === "admin" ? (
+                <MessagesButton
+                  api={api}
+                  admin
+                  active={route.kind === "admin" && route.section === "ho-tro"}
+                  onOpen={() => navigate("/quan-tri/ho-tro")}
+                />
+              ) : (
+                <MessagesButton
+                  api={api}
+                  role={actor.role}
+                  active={route.kind === "inbox"}
+                  onOpen={() => navigate("/tin-nhan")}
+                />
+              )}
               <NotificationBell
                 api={api}
                 onNavigate={(to) => navigate(to)}
@@ -688,6 +710,22 @@ function AppShell() {
           </footer>
         </main>
       )}
+      {/* Chat với chủ nhà/khách kiểu Messenger: cửa sổ nổi góc dưới mọi trang. */}
+      {actor.role !== "admin" && (
+        <ChatDock
+          key={`chat:${actor.id}`}
+          api={api}
+          role={actor.role}
+          besideCopilot={actor.role === "owner"}
+          onExpand={(id) => {
+            sessionStorage.setItem(OPEN_CONVERSATION_KEY, id);
+            navigate("/tin-nhan");
+            window.dispatchEvent(
+              new CustomEvent(OPEN_THREAD_EVENT, { detail: id }),
+            );
+          }}
+        />
+      )}
       {/* Trợ lý chủ nhà: khung chat nổi ở mọi trang của cổng chủ nhà. */}
       {actor.role === "owner" && (
         <LandlordAgentDock key={actor.id} api={api} actorId={actor.id} />
@@ -739,6 +777,14 @@ function AgentBar({
         Không gian của tôi
       </a>
       <div className="topbar-actions agent-bar-actions">
+        {actor.role !== "admin" && (
+          <MessagesButton
+            api={api}
+            role={actor.role}
+            active={false}
+            onOpen={() => navigate("/tin-nhan")}
+          />
+        )}
         <NotificationBell
           api={api}
           onNavigate={(to) => navigate(to)}

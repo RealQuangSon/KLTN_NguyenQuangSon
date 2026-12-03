@@ -80,6 +80,10 @@ VIEWING_TRANSITIONS: dict[str, dict[str, str]] = {
 VIEWING_STATUSES = ("requested", "confirmed", "declined", "cancelled",
                     "reschedule_proposed", "completed", "no_show")
 TIME_SLOTS = ("morning", "afternoon", "evening")
+VN_TZ = timezone(timedelta(hours=7))
+# Khung giờ báo "bên kia đã vào phòng": từ 30 phút trước giờ hẹn tới 2 giờ sau.
+MEETING_JOIN_EARLY = timedelta(minutes=30)
+MEETING_JOIN_LATE = timedelta(hours=2)
 
 
 def _time_slot_for(moment: str | datetime) -> str:
@@ -2821,9 +2825,59 @@ class HomeMatchService:
         title, body = messages.get(action, (None, None))
         if not title:
             return
+        # Tên phòng thay cho mã (mã chỉ dùng khi catalog không còn phòng).
+        room = self._room_titles([updated["room_id"]]).get(updated["room_id"])
+        label = room.split(". ")[0] if room else f"Phòng {updated['room_id']}"
         notifications.notify(self.repo, recipient, "viewing_" + action, title,
-                             f"Phòng {updated['room_id']}: {body}",
+                             f"{label}: {body}",
                              f"viewing:{updated['id']}:{updated['status']}", link)
+
+    def join_viewing_meeting(self, viewing_id: str, actor: Actor) -> dict:
+        """Một bên bấm "Vào phòng xem trực tuyến": trả link phòng họp và báo cho
+        bên kia một lần (mỗi bên, mỗi giờ hẹn) nếu đang trong khung giờ hẹn.
+        HomeMatch không biết ai thật sự đang ở trong phòng Jitsi (D-07): đây chỉ
+        là việc bấm nút trong ứng dụng. Lịch điều phối (tin cào): bên dẫn xem là
+        admin điều phối — admin vào thì báo khách, khách vào thì báo mọi admin."""
+        with self.lock:
+            require("viewing:read", actor)
+            viewing = self.repo.viewing(viewing_id)
+            concierge = viewing.get("handler") == "concierge"
+            is_renter = actor.id == viewing["owner_id"]
+            is_host = self._is_viewing_handler(viewing, actor)
+            if not (is_renter or is_host):
+                raise DomainError("forbidden", "Bạn không có quyền thao tác lịch này.", 403)
+            url = meeting_url(viewing["id"], viewing.get("mode"))
+            if url is None:
+                raise DomainError("viewing_not_online", "Lịch này xem trực tiếp, không có phòng trực tuyến.", 409)
+            if viewing["status"] != "confirmed":
+                raise DomainError("viewing_conflict", "Chỉ lịch đã xác nhận mới vào phòng được.", 409)
+            start = datetime.fromisoformat(viewing["requested_at"].replace("Z", "+00:00"))
+            if start.tzinfo is None:
+                start = start.replace(tzinfo=timezone.utc)
+            now = datetime.now(timezone.utc)
+            in_window = start - MEETING_JOIN_EARLY <= now <= start + MEETING_JOIN_LATE
+            if is_renter:
+                recipients = ([row["id"] for row in self.repo.db.execute(
+                    "SELECT id FROM hm_users WHERE role='admin' ORDER BY id")]
+                    if concierge else [viewing.get("landlord_id")])
+                title = "Khách đã vào phòng xem trực tuyến"
+            else:
+                recipients = [viewing["owner_id"]]
+                title = ("Bên điều phối HomeMatch đã vào phòng xem trực tuyến" if concierge
+                         else "Chủ nhà đã vào phòng xem trực tuyến")
+            notified = False
+            if in_window:
+                room = self._room_titles([viewing["room_id"]]).get(viewing["room_id"]) or viewing["room_id"]
+                local = start.astimezone(VN_TZ).strftime("%H:%M")
+                side = "renter" if is_renter else "host"
+                for recipient in filter(None, recipients):
+                    # Khóa chống trùng theo từng người nhận: nhiều admin cùng nhận được.
+                    notified = notifications.notify(
+                        self.repo, recipient, "viewing_joined", title,
+                        f"{room.split('. ')[0]} · lịch {local}: bấm để vào phòng cùng.",
+                        f"viewing_join:{viewing['id']}:{side}:{viewing['requested_at']}:{recipient}",
+                        url) or notified
+            return {"meeting_url": url, "in_window": in_window, "notified": notified}
 
     def viewing_feedback(self, viewing_id: str, actor: Actor, rating: int,
                          note: str | None = None) -> dict:
@@ -2891,6 +2945,24 @@ class HomeMatchService:
             report = self.repo.decide_listing_report(report_id, decision, actor.id)
             return {key: report.get(key) for key in ("id", "room_id", "status", "decided_at", "decided_by")}
 
+    def admin_queue_counts(self, actor: Actor) -> dict:
+        """Số việc đang chờ admin, cho hàng thẻ đầu Admin Console và số trên nút
+        "Yêu cầu hỗ trợ" cạnh chuông. Một câu SQL (Neon mỗi lượt ~50–400 ms)."""
+        with self.lock:
+            require("support:list", actor)
+            row = self.repo.db.execute(
+                "SELECT "
+                "(SELECT COUNT(*) FROM hm_support WHERE status='requested') AS support_waiting, "
+                "(SELECT COUNT(*) FROM hm_support WHERE status IN ('requested','in_progress')) AS support_open, "
+                "(SELECT COUNT(*) FROM hm_account_profiles p JOIN hm_users u ON u.id=p.user_id "
+                " WHERE u.role='owner' AND p.landlord_status='pending') AS landlord_applications, "
+                "(SELECT COUNT(*) FROM hm_listing_reports WHERE status='pending') AS listing_reports, "
+                "(SELECT COUNT(*) FROM hm_viewings WHERE handler='concierge' AND status='requested') "
+                " AS concierge_pending").fetchone()
+            return {key: int(row[key] or 0) for key in (
+                "support_waiting", "support_open", "landlord_applications",
+                "listing_reports", "concierge_pending")}
+
     # --- E-02: hàng đợi điều phối ---
 
     def admin_viewings(self, actor: Actor) -> list[dict]:
@@ -2899,10 +2971,13 @@ class HomeMatchService:
             rows = self.repo.viewings_concierge_queue()
             # Hàng đợi admin KHÔNG trả tên hay SĐT (R3).
             out = [{key: row.get(key) for key in ("id", "room_id", "requested_at", "status",
-                                                  "time_slot", "note", "proposed_at",
+                                                  "time_slot", "note", "proposed_at", "mode",
                                                   "handler", "created_at", "updated_at",
                                                   "feedback_rating", "feedback_note")}
                    for row in rows]
+            for item in out:
+                # Admin dẫn buổi xem trực tuyến của tin cào: cần link phòng họp như chủ nhà.
+                item["meeting_url"] = meeting_url(item["id"], item.get("mode"))
             # A1 (15/11): link tin gốc lấy từ `source` của phòng (mã phòng KHÔNG
             # phải mã tin) — tra theo lô từ catalog, không truy vấn từng dòng.
             sources = {room.id: room.source for room in self.catalog.rooms()}
@@ -3038,10 +3113,9 @@ class HomeMatchService:
                 rows = self.repo.db.execute("SELECT speaker,text FROM hm_chat_transcripts WHERE session_id=? "
                                             "ORDER BY created_at DESC LIMIT 6", (session_id,)).fetchall()
                 context["recent_ai_chat"] = [dict(row) for row in reversed(rows)]
+            # Chủ nhà thấy cuộc trò chuyện mới qua biểu tượng tin nhắn (tính là chưa
+            # đọc tới khi mở), không qua chuông thông báo.
             conversation = conversations.start(self.repo, actor.id, room.landlord, room.id, session_id, context)
-            notifications.notify(self.repo, room.landlord, "conversation_started", "Khách muốn trao đổi",
-                                 f"Khách hỏi về {context['room']['title']}; ngữ cảnh từ trợ lý đã được chuyển kèm.",
-                                 f"conversation:{conversation['id']}", "/chu-nha/hop-thu")
             return conversations.projection(self.repo, conversation, "renter")
 
     def conversations(self, actor: Actor) -> list[dict]:
@@ -3052,7 +3126,12 @@ class HomeMatchService:
                 raise DomainError("forbidden", "Vai trò không được phép thực hiện thao tác này.", 403)
             rows = self.repo.db.execute(f"SELECT * FROM hm_conversations WHERE {column}=? "
                                         "ORDER BY last_message_at DESC", (actor.id,))
-            return [conversations.projection(self.repo, dict(row), side) for row in rows]
+            items = [conversations.projection(self.repo, dict(row), side) for row in rows]
+            # Danh sách kiểu Messenger cần dòng xem trước: tin cuối mỗi cuộc, một câu SQL.
+            latest = conversations.last_messages(self.repo, column, actor.id)
+            for item in items:
+                item["last_message"] = latest.get(item["id"])
+            return items
 
     def conversation_messages(self, actor: Actor, conversation_id: str, after: str | None = None) -> dict:
         with self.lock:
@@ -3067,12 +3146,12 @@ class HomeMatchService:
         with self.lock:
             conversation = conversations.get(self.repo, conversation_id)
             side = conversations.authorize(conversation, actor)
-            message = conversations.send(self.repo, conversation, actor, side, body)
-            recipient = conversation["landlord_id"] if side == "renter" else conversation["renter_id"]
-            notifications.notify(self.repo, recipient, "message", "Tin nhắn mới",
-                                 conversations.mask_pii(message["body"])[:140], f"message:{message['id']}",
-                                 "/chu-nha/hop-thu" if side == "renter" else "/tin-nhan")
-            return message
+            # Tin nhắn mới hiện ở biểu tượng tin nhắn (unread), không thành thông báo.
+            return conversations.send(self.repo, conversation, actor, side, body)
+
+    def conversations_unread(self, actor: Actor) -> dict:
+        with self.lock:
+            return {"unread": conversations.unread_total(self.repo, actor)}
 
     # --- Landlord PMS: leases, billing, maintenance, CRM, dashboard ---
 

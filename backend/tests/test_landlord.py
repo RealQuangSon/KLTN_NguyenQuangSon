@@ -157,3 +157,50 @@ def test_stored_rooms_of_retired_landlords_are_released_on_startup(storage):
                        for room in rooms.values())
     finally:
         service.close()
+
+
+def test_joining_an_online_viewing_tells_the_other_side_once_inside_the_window(two_landlords, renter):
+    sid, _ = shortlist(two_landlords, renter)
+    room = two_landlords.results(sid, renter)["results"][0]
+    owner = Actor(id=room["landlord_id"], role="owner")
+    other = OWNER_B if owner.id == "owner2" else OWNER_2
+    soon = datetime.now(timezone.utc) + timedelta(minutes=10)
+    viewing = two_landlords.request_viewing(sid, renter, room["room_id"], soon, "v-join", mode="online")
+    # Chưa xác nhận thì chưa có phòng để vào.
+    with pytest.raises(DomainError) as early:
+        two_landlords.join_viewing_meeting(viewing["id"], renter)
+    assert early.value.code == "viewing_conflict"
+    two_landlords.respond_viewing(viewing["id"], owner, "confirmed")
+    with pytest.raises(DomainError) as foreign:
+        two_landlords.join_viewing_meeting(viewing["id"], other)
+    assert foreign.value.code == "forbidden"
+
+    def joined(user):
+        return [item for item in two_landlords.notifications(user)["items"] if item["kind"] == "viewing_joined"]
+
+    host = two_landlords.join_viewing_meeting(viewing["id"], owner)
+    assert host["meeting_url"] == f"https://jitsi.riot.im/homematch-{viewing['id']}"
+    assert host["in_window"] and host["notified"]
+    [note] = joined(renter)
+    assert note["title"] == "Chủ nhà đã vào phòng xem trực tuyến" and note["link"] == host["meeting_url"]
+    # Bấm lại không báo lần hai; khách vào thì chủ nhà được báo.
+    assert two_landlords.join_viewing_meeting(viewing["id"], owner)["notified"] is False
+    assert two_landlords.join_viewing_meeting(viewing["id"], renter)["notified"] is True
+    assert [item["title"] for item in joined(owner)] == ["Khách đã vào phòng xem trực tuyến"]
+    assert len(joined(renter)) == 1
+
+
+def test_joining_far_from_the_booked_time_returns_the_link_without_notifying(two_landlords, renter):
+    sid, _ = shortlist(two_landlords, renter)
+    room = two_landlords.results(sid, renter)["results"][0]
+    owner = Actor(id=room["landlord_id"], role="owner")
+    later = datetime.now(timezone.utc) + timedelta(days=2)
+    viewing = two_landlords.request_viewing(sid, renter, room["room_id"], later, "v-far", mode="online")
+    two_landlords.respond_viewing(viewing["id"], owner, "confirmed")
+    result = two_landlords.join_viewing_meeting(viewing["id"], renter)
+    assert result["meeting_url"] and result["in_window"] is False and result["notified"] is False
+    offline = two_landlords.request_viewing(sid, renter, room["room_id"], later + timedelta(hours=3), "v-off2")
+    two_landlords.respond_viewing(offline["id"], owner, "confirmed")
+    with pytest.raises(DomainError) as not_online:
+        two_landlords.join_viewing_meeting(offline["id"], renter)
+    assert not_online.value.code == "viewing_not_online"

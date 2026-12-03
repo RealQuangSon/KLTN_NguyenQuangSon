@@ -113,7 +113,8 @@ it("shows the truthful concierge message and next actions per status", async () 
   expect(
     screen.getByRole("button", { name: "Gửi phản hồi" }),
   ).toBeInTheDocument();
-  expect(screen.getByText(/Bạn đã đánh giá 5\/5/)).toBeInTheDocument();
+  expect(screen.getByText("Đánh giá của bạn")).toBeInTheDocument();
+  expect(screen.getByText("5/5 · Ổn")).toBeInTheDocument();
   // Hợp đồng không còn draft → hiện link.
   expect(
     screen.getByRole("link", { name: "Xem hợp đồng" }),
@@ -136,9 +137,7 @@ it("landlord sees the renter contact and a create-lease link on a completed land
     { ...base, id: "v-crawl", handler: "concierge", lease_id: null },
   ] as unknown as Viewing[];
   render(<ViewingList items={rows} manager onAction={vi.fn()} />);
-  expect(
-    screen.getAllByText(/Liên hệ khách: Nguyễn Văn A · 0912345678/),
-  ).toHaveLength(3);
+  expect(screen.getAllByText("Nguyễn Văn A · 0912345678")).toHaveLength(3);
   // Chỉ lịch của tin chủ nhà chưa có hợp đồng mới có nút tạo; tin cào thì không.
   const create = screen.getAllByRole("link", { name: "Tạo hợp đồng" });
   expect(create).toHaveLength(1);

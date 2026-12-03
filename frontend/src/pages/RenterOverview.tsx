@@ -118,14 +118,18 @@ export function RenterOverview({ api, actor }: { api: Api; actor: Actor }) {
         <>
           <div className="stat-grid overview-stats">
             {[
-              ["Phòng đã xem", String(data.viewed.length), "eye"],
-              ["Tin đã lưu", String(data.saved.length), "heart"],
-              ["Lịch xem sắp tới", String(upcoming.length), "calendar"],
-              ["Phiên trò chuyện", String(data.conversations.length), "chat"],
+              ["Phòng đã xem", data.viewed.length, "eye"],
+              ["Tin đã lưu", data.saved.length, "heart"],
+              ["Lịch xem sắp tới", upcoming.length, "calendar"],
+              ["Phiên trò chuyện", data.conversations.length, "chat"],
             ].map(([label, value, icon]) => (
-              <div className="stat-card" key={label}>
+              // Số lớn hơn 0 thì icon và số sáng màu chủ đạo.
+              <div
+                className={`stat-card${Number(value) > 0 ? " is-active" : ""}`}
+                key={label}
+              >
                 <span className="stat-icon">
-                  <Icon name={icon} size={20} />
+                  <Icon name={String(icon)} size={20} />
                 </span>
                 <div>
                   <span>{label}</span>

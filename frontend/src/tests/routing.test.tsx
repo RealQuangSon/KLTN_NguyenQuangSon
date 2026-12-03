@@ -117,7 +117,14 @@ it("opens the landlord portal on the landlord's own rooms with landlord-only nav
       true,
     ),
   );
-  expect(screen.getByRole("link", { name: "Hộp thư" })).toBeVisible();
+  // 04/12/2026: tin nhắn là trang riêng, mở bằng nút cạnh chuông, không nằm
+  // trong sidebar nữa.
+  expect(
+    screen.queryByRole("link", { name: "Hộp thư" }),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.getByRole("button", { name: /^Tin nhắn \(\d+ chưa đọc\)$/ }),
+  ).toBeVisible();
   // 19/11/2026: trang Khách tiềm năng đã bỏ khỏi cổng chủ nhà.
   expect(
     screen.queryByRole("link", { name: "Khách tiềm năng" }),

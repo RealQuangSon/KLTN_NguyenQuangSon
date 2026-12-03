@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { Api } from "../api";
 import { AdminWorkspace } from "../pages/AdminWorkspace";
+import { RouterProvider } from "../router";
 
 // A1 (15/11): link tin gốc của trang điều phối phải là `source_url` do máy chủ
 // trả (lấy từ source của phòng), không dựng từ mã phòng.
@@ -31,7 +32,9 @@ it("link tin gốc dùng đúng source_url máy chủ trả, không dựng từ 
   vi.spyOn(api, "get").mockImplementation(async (path) =>
     path === "/admin/viewings" ? (conciergeQueue as never) : ({} as never),
   );
-  render(<AdminWorkspace api={api} section="dieu-phoi" />);
+  render(<AdminWorkspace api={api} section="dieu-phoi" />, {
+    wrapper: RouterProvider,
+  });
   const link = await screen.findByRole("link", {
     name: "Mở tin gốc trên Chợ Tốt ↗",
   });
@@ -50,7 +53,10 @@ it("tin không có link tin gốc thì hiển thị chú thích thay vì link sa
   vi.spyOn(api, "get").mockImplementation(async (path) =>
     path === "/admin/viewings" ? (conciergeQueue as never) : ({} as never),
   );
-  render(<AdminWorkspace api={api} section="dieu-phoi" />);
+  render(<AdminWorkspace api={api} section="dieu-phoi" />, {
+    wrapper: RouterProvider,
+  });
   expect(await screen.findByText("Không có link tin gốc")).toBeInTheDocument();
-  expect(screen.getAllByRole("link").length).toBe(1);
+  // Chỉ lịch có source_url mới có link tin gốc; lịch kia hiện chú thích.
+  expect(screen.getAllByRole("link", { name: /tin gốc/ })).toHaveLength(1);
 });

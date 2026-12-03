@@ -4,6 +4,7 @@ import { expect, it, vi } from "vitest";
 import { Api } from "../api";
 import { InboxPage, OPEN_CONVERSATION_KEY } from "../pages/Inbox";
 import { AdminWorkspace } from "../pages/AdminWorkspace";
+import { RouterProvider } from "../router";
 const conversation = {
   id: "c1",
   renter_id: "renter",
@@ -111,11 +112,15 @@ it("lets the admin open a masked transcript and see landlord response rates", as
     } as never;
   });
   const user = userEvent.setup();
-  const { unmount } = render(<AdminWorkspace api={api} section="hoi-thoai" />);
+  const { unmount } = render(<AdminWorkspace api={api} section="hoi-thoai" />, {
+    wrapper: RouterProvider,
+  });
   await user.click(await screen.findByRole("button", { name: /renter/ }));
   expect(await screen.findByText("gọi [SĐT đã che]")).toBeInTheDocument();
   unmount();
-  render(<AdminWorkspace api={api} section="chuyen-giao" />);
+  render(<AdminWorkspace api={api} section="chuyen-giao" />, {
+    wrapper: RouterProvider,
+  });
   expect(await screen.findByText("50%")).toBeInTheDocument();
   expect(screen.getByText("12 phút")).toBeInTheDocument();
 });

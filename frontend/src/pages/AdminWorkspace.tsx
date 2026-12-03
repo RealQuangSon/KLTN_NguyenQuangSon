@@ -20,7 +20,9 @@ import {
 } from "../components/Shared";
 import { LoadingState } from "../components/LoadingState";
 import { Pager, usePager } from "../components/Pager";
-import { ProposeTimeForm } from "../components/ViewingPanel";
+import { ViewingCalendar } from "../components/ViewingCalendar";
+import { ViewingList } from "../components/ViewingPanel";
+import { INBOX_READ_EVENT } from "../components/MessagesButton";
 import { Link } from "../router";
 // Admin Console: giám sát hội thoại AI (đã che PII, mỗi lần mở được ghi audit),
 // đánh giá chuyển giao AI → chủ nhà, người dùng, duyệt hồ sơ chủ nhà (FE-02),
@@ -284,6 +286,47 @@ function ReasonDialog({
     </div>
   );
 }
+type QueueCounts = {
+  support_waiting: number;
+  support_open: number;
+  landlord_applications: number;
+  listing_reports: number;
+  concierge_pending: number;
+};
+
+// Hàng thẻ đầu mọi trang quản trị: việc đang chờ admin, bấm để tới đúng mục.
+const queueCards: {
+  key: keyof QueueCounts;
+  label: string;
+  icon: string;
+  section: AdminSection;
+}[] = [
+  {
+    key: "support_open",
+    label: "Yêu cầu hỗ trợ chưa xong",
+    icon: "chat",
+    section: "ho-tro",
+  },
+  {
+    key: "landlord_applications",
+    label: "Hồ sơ chủ nhà chờ duyệt",
+    icon: "user",
+    section: "tai-khoan",
+  },
+  {
+    key: "listing_reports",
+    label: "Báo cáo tin chờ xử lý",
+    icon: "shield",
+    section: "tin-dang",
+  },
+  {
+    key: "concierge_pending",
+    label: "Lịch điều phối chờ xác nhận",
+    icon: "calendar",
+    section: "dieu-phoi",
+  },
+];
+
 export function AdminWorkspace({
   api,
   section,
@@ -314,10 +357,10 @@ export function AdminWorkspace({
   // Hàng đợi điều phối và báo cáo tin.
   const [concierge, setConcierge] = useState<Viewing[]>([]);
   const [conciergeLoading, setConciergeLoading] = useState(false);
+  const [conciergeOnline, setConciergeOnline] = useState(false);
   // Liên hệ khách đã mở trong phiên này (theo mã lịch); hiện ngay trong dòng,
   // không dùng hộp thoại của trình duyệt.
   const [revealed, setRevealed] = useState<Record<string, string>>({});
-  const [proposeFor, setProposeFor] = useState<string | null>(null);
   const [listingReports, setListingReports] = useState<
     {
       id: string;
@@ -336,8 +379,22 @@ export function AdminWorkspace({
   const [resolveNote, setResolveNote] = useState("");
   const [resolveError, setResolveError] = useState<string | null>(null);
   const [resolveBusy, setResolveBusy] = useState(false);
+  const [counts, setCounts] = useState<QueueCounts | null>(null);
+  const loadCounts = useCallback(() => {
+    api
+      .get<QueueCounts>("/admin/queue-counts")
+      .then((data) => {
+        setCounts(data);
+        // Số trên nút Hỗ trợ cạnh chuông đọc lại theo.
+        window.dispatchEvent(new Event(INBOX_READ_EVENT));
+      })
+      .catch(() => {
+        // Thẻ số liệu là phụ: lỗi đọc không chặn mục đang xem.
+      });
+  }, [api]);
   const load = useCallback(async () => {
     setError(null);
+    loadCounts();
     try {
       if (section === "hoi-thoai") {
         setTranscripts(await api.get("/admin/transcripts"));
@@ -377,7 +434,7 @@ export function AdminWorkspace({
     } catch (err) {
       setError((err as Error).message);
     }
-  }, [api, section]);
+  }, [api, section, loadCounts]);
   useEffect(() => {
     setTurns(null);
     void load();
@@ -428,9 +485,11 @@ export function AdminWorkspace({
   const pagedUsers = usePager(users);
   const pagedRooms = usePager(rooms);
   const pagedReports = usePager(listingReports);
-  const pagedConcierge = usePager(concierge);
   const pagedAgentTurns = usePager(agentTurns?.turns ?? []);
   const pagedFailed = usePager(failed);
+  const shownConcierge = conciergeOnline
+    ? concierge.filter((viewing) => viewing.mode === "online")
+    : concierge;
   // FE-04: chi phí AI do máy chủ trả về; FE chỉ định dạng số và ngày, không tính.
   const cost = (metrics?.cost ?? null) as CostMetrics | null;
   const [title, description] = titles[section];
@@ -442,11 +501,41 @@ export function AdminWorkspace({
           <h1>{title}</h1>
           <p>{description}</p>
         </div>
-        <button className="button outline small" onClick={() => void load()}>
-          <Icon name="refresh" size={16} /> Đọc lại
+        <button
+          className="button outline small button-icon-only"
+          onClick={() => void load()}
+          aria-label="Đọc lại"
+          title="Đọc lại"
+        >
+          <Icon name="refresh" size={16} />
         </button>
       </div>
       <ErrorNotice error={error} onClose={() => setError(null)} />
+      <nav
+        className="workspace-stats admin-stats"
+        aria-label="Việc đang chờ"
+        aria-busy={counts === null}
+      >
+        {queueCards.map((card) => {
+          const value = counts?.[card.key];
+          return (
+            <Link
+              key={card.key}
+              to={`/quan-tri/${card.section}`}
+              className={`stat-card${value ? " is-active" : ""}`}
+              aria-current={section === card.section ? "page" : undefined}
+            >
+              <span className="stat-icon">
+                <Icon name={card.icon} size={21} />
+              </span>
+              <div>
+                <span>{card.label}</span>
+                <strong>{value ?? "—"}</strong>
+              </div>
+            </Link>
+          );
+        })}
+      </nav>
       {section === "hoi-thoai" && (
         <div className="inbox-layout">
           <section className="panel inbox-list" aria-label="Phiên chat">
@@ -863,6 +952,29 @@ export function AdminWorkspace({
       )}
       {section === "dieu-phoi" && (
         <section className="panel">
+          <div className="section-heading">
+            <h2>Lịch cần điều phối</h2>
+            <div className="section-tools">
+              <div className="segmented" role="group" aria-label="Lọc lịch xem">
+                <button
+                  type="button"
+                  className={conciergeOnline ? "choice" : "choice active"}
+                  aria-pressed={!conciergeOnline}
+                  onClick={() => setConciergeOnline(false)}
+                >
+                  Tất cả
+                </button>
+                <button
+                  type="button"
+                  className={conciergeOnline ? "choice active" : "choice"}
+                  aria-pressed={conciergeOnline}
+                  onClick={() => setConciergeOnline(true)}
+                >
+                  Trực tuyến
+                </button>
+              </div>
+            </div>
+          </div>
           <p className="input-hint">
             Người điều phối TỰ mở tin gốc bằng liên kết dưới đây để liên hệ
             người đăng. HomeMatch không gọi hay nhắn tin tự động. Mỗi lần mở
@@ -870,193 +982,109 @@ export function AdminWorkspace({
           </p>
           {conciergeLoading && !concierge.length ? (
             <LoadingState label="Đang tải hàng đợi điều phối…" />
-          ) : concierge.length === 0 ? (
+          ) : shownConcierge.length === 0 ? (
             <EmptyState
-              title="Chưa có lịch điều phối nào"
+              title={
+                conciergeOnline
+                  ? "Chưa có lịch xem trực tuyến nào"
+                  : "Chưa có lịch điều phối nào"
+              }
               description="Lịch xem của tin lấy từ tin đăng gốc sẽ xuất hiện tại đây."
               icon="calendar"
             />
           ) : (
-            <div className="viewing-list">
-              {pagedConcierge.items.map((viewing) => (
-                <article className="viewing-row" key={viewing.id}>
-                  <div className="date-icon">
-                    <Icon name="calendar" size={22} />
-                  </div>
-                  <div>
-                    {/* B1: hiện tên phòng; chỉ dùng mã khi máy chủ không trả tên. */}
-                    <h3>
-                      {viewing.room_title
-                        ? roomTitle(viewing.room_title)
-                        : `Phòng ${viewing.room_id}`}{" "}
-                      <Badge status={viewing.status} />
-                    </h3>
-                    <p>
-                      {new Intl.DateTimeFormat("vi-VN", {
-                        dateStyle: "medium",
-                        timeStyle: "short",
-                      }).format(new Date(viewing.requested_at))}
-                      {viewing.time_slot
-                        ? ` · ${{ morning: "Sáng", afternoon: "Chiều", evening: "Tối" }[viewing.time_slot]}`
-                        : ""}
-                    </p>
-                    {viewing.source_url ? (
-                      <a
-                        className="source-link"
-                        href={viewing.source_url}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        Mở tin gốc trên Chợ Tốt ↗
-                      </a>
-                    ) : (
-                      <small>Không có link tin gốc</small>
-                    )}
-                    {viewing.note && <small>Khách ghi: {viewing.note}</small>}
-                    {viewing.status === "reschedule_proposed" &&
-                      viewing.proposed_at && (
-                        <small>
-                          Đã đề xuất giờ mới:{" "}
-                          {new Intl.DateTimeFormat("vi-VN", {
-                            dateStyle: "medium",
-                            timeStyle: "short",
-                          }).format(new Date(viewing.proposed_at))}{" "}
-                          — chờ khách trả lời
-                        </small>
-                      )}
-                    {revealed[viewing.id] && (
-                      <small role="status">
-                        Liên hệ khách: {revealed[viewing.id]} (đã ghi audit)
-                      </small>
-                    )}
-                    {viewing.status === "completed" && (
-                      <small>
-                        Tin cào: hợp đồng ký trực tiếp với người đăng, ngoài hệ
-                        thống.
-                      </small>
-                    )}
-                  </div>
-                  <div className="viewing-actions">
-                    <button
-                      className="button small outline"
-                      onClick={() => {
-                        api
-                          .get<{
-                            contact_name: string | null;
-                            contact_phone: string | null;
-                          }>(`/admin/viewings/${viewing.id}/contact`)
-                          .then((data) => {
-                            setRevealed((current) => ({
-                              ...current,
-                              [viewing.id]: `${data.contact_name ?? "—"} · ${data.contact_phone ?? "—"}`,
-                            }));
-                          })
-                          .catch((err) => setError((err as Error).message));
-                      }}
-                    >
-                      Xem SĐT khách
-                    </button>
-                    {viewing.status === "requested" && (
-                      <>
-                        <button
-                          className="button small"
-                          disabled={conciergeLoading}
-                          onClick={() =>
-                            void act(() =>
-                              api.post(`/viewings/${viewing.id}/actions`, {
-                                action: "confirm",
-                              }),
-                            )
-                          }
-                        >
-                          Xác nhận
-                        </button>
-                        <button
-                          className="button small outline"
-                          disabled={conciergeLoading}
-                          onClick={() =>
-                            void act(() =>
-                              api.post(`/viewings/${viewing.id}/actions`, {
-                                action: "decline",
-                              }),
-                            )
-                          }
-                        >
-                          Từ chối
-                        </button>
-                      </>
-                    )}
-                    {(viewing.status === "requested" ||
-                      viewing.status === "confirmed") && (
+            <ViewingCalendar
+              items={shownConcierge}
+              renderDay={(dayItems) => (
+                <ViewingList
+                  items={dayItems}
+                  manager
+                  busy={conciergeLoading}
+                  // Admin dẫn buổi xem trực tuyến: bấm vào phòng thì khách được báo.
+                  onJoin={(id) =>
+                    void api.post(`/viewings/${id}/join`, {}).catch(() => {})
+                  }
+                  onRespond={(id, status) =>
+                    void act(() =>
+                      api.post(`/viewings/${id}/actions`, {
+                        action: status === "confirmed" ? "confirm" : "decline",
+                      }),
+                    )
+                  }
+                  onAction={(id, action) =>
+                    void act(() =>
+                      api.post(`/viewings/${id}/actions`, { action }),
+                    )
+                  }
+                  // Điều phối đổi giờ sau khi liên hệ người đăng: cùng form và
+                  // cùng hành động propose như chủ nhà; lý do là ghi chú gửi khách.
+                  onPropose={(id, proposedAt, reason) =>
+                    void act(() =>
+                      api.post(`/viewings/${id}/actions`, {
+                        action: "propose",
+                        proposed_at: proposedAt,
+                        ...(reason ? { reason } : {}),
+                      }),
+                    )
+                  }
+                  decorate={(viewing) => ({
+                    hideContactHint: true,
+                    facts: [
+                      [
+                        "Tin gốc",
+                        viewing.source_url ? (
+                          <a
+                            className="source-link"
+                            href={viewing.source_url}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            Mở tin gốc trên Chợ Tốt ↗
+                          </a>
+                        ) : (
+                          "Không có link tin gốc"
+                        ),
+                      ],
+                      ...(revealed[viewing.id]
+                        ? ([
+                            [
+                              "Liên hệ khách (đã ghi audit)",
+                              revealed[viewing.id],
+                            ],
+                          ] as [string, string][])
+                        : []),
+                    ],
+                    hints:
+                      viewing.status === "completed"
+                        ? [
+                            "Tin cào: hợp đồng ký trực tiếp với người đăng, ngoài hệ thống.",
+                          ]
+                        : [],
+                    actions: !revealed[viewing.id] && (
                       <button
                         className="button small outline"
-                        aria-expanded={proposeFor === viewing.id}
-                        disabled={conciergeLoading}
-                        onClick={() =>
-                          setProposeFor(
-                            proposeFor === viewing.id ? null : viewing.id,
-                          )
-                        }
-                      >
-                        Đề xuất giờ khác
-                      </button>
-                    )}
-                    {viewing.status === "confirmed" && (
-                      <>
-                        <button
-                          className="button small"
-                          disabled={conciergeLoading}
-                          onClick={() =>
-                            void act(() =>
-                              api.post(`/viewings/${viewing.id}/actions`, {
-                                action: "complete",
-                              }),
-                            )
-                          }
-                        >
-                          Hoàn tất
-                        </button>
-                        <button
-                          className="button small outline"
-                          disabled={conciergeLoading}
-                          onClick={() =>
-                            void act(() =>
-                              api.post(`/viewings/${viewing.id}/actions`, {
-                                action: "no_show",
-                              }),
-                            )
-                          }
-                        >
-                          Không có khách
-                        </button>
-                      </>
-                    )}
-                  </div>
-                  {/* Điều phối đổi giờ sau khi liên hệ người đăng: cùng form và
-                      cùng hành động propose như chủ nhà; lý do đi kèm là ghi
-                      chú gửi cho khách. */}
-                  {proposeFor === viewing.id &&
-                    (viewing.status === "requested" ||
-                      viewing.status === "confirmed") && (
-                      <ProposeTimeForm
-                        busy={conciergeLoading}
-                        onCancel={() => setProposeFor(null)}
-                        onSubmit={(proposedAt, reason) => {
-                          setProposeFor(null);
-                          void act(() =>
-                            api.post(`/viewings/${viewing.id}/actions`, {
-                              action: "propose",
-                              proposed_at: proposedAt,
-                              ...(reason ? { reason } : {}),
-                            }),
-                          );
+                        onClick={() => {
+                          api
+                            .get<{
+                              contact_name: string | null;
+                              contact_phone: string | null;
+                            }>(`/admin/viewings/${viewing.id}/contact`)
+                            .then((data) => {
+                              setRevealed((current) => ({
+                                ...current,
+                                [viewing.id]: `${data.contact_name ?? "—"} · ${data.contact_phone ?? "—"}`,
+                              }));
+                            })
+                            .catch((err) => setError((err as Error).message));
                         }}
-                      />
-                    )}
-                </article>
-              ))}
-              <Pager unit="lịch" {...pagedConcierge.pagerProps} />
-            </div>
+                      >
+                        Xem SĐT khách
+                      </button>
+                    ),
+                  })}
+                />
+              )}
+            />
           )}
         </section>
       )}

@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { Api } from "../api";
 import { AdminWorkspace } from "../pages/AdminWorkspace";
+import { RouterProvider } from "../router";
 import { ViewingList } from "../components/ViewingPanel";
 import type { Viewing } from "../types";
 
@@ -46,11 +47,14 @@ it("hàng đợi điều phối của admin hiện tên phòng", async () => {
         ] as never)
       : ({} as never),
   );
-  render(<AdminWorkspace api={api} section="dieu-phoi" />);
+  render(<AdminWorkspace api={api} section="dieu-phoi" />, {
+    wrapper: RouterProvider,
+  });
+  // Tên phòng là tiêu đề thẻ lịch (ô lịch tháng chỉ nhắc lại, ẩn với trình đọc).
   expect(
-    await screen.findByText(
-      "Studio 2 Ban Công Full Nội Thất 40m2 Trần Xuân Soạn Q7",
-    ),
+    await screen.findByRole("heading", {
+      name: "Studio 2 Ban Công Full Nội Thất 40m2 Trần Xuân Soạn Q7",
+    }),
   ).toBeInTheDocument();
   expect(screen.queryByText("Phòng synthetic-room-083")).toBeNull();
   expect(await screen.findByText("Không có link tin gốc")).toBeInTheDocument();

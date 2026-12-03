@@ -201,6 +201,27 @@ strong {
 .icon-button:hover:not(:disabled) {
   background: var(--accent-soft);
 }
+/* Nút viền chỉ có icon (Đọc lại): vuông, tên nút nằm ở aria-label/title. */
+.button.button-icon-only {
+  width: 38px;
+  min-width: 38px;
+  padding: 0;
+  justify-content: center;
+}
+/* Đang đọc: icon quay. */
+.button.button-icon-only[aria-busy="true"] svg {
+  animation: icon-spin 0.9s linear infinite;
+}
+@keyframes icon-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .button.button-icon-only[aria-busy="true"] svg {
+    animation: none;
+  }
+}
 .badge {
   display: inline-flex;
   align-items: center;
@@ -1446,6 +1467,15 @@ details summary {
 .stat-card div {
   min-width: 0;
 }
+/* Ô có số lớn hơn 0: icon và số sáng màu chủ đạo. */
+.stat-card.is-active .stat-icon {
+  background: var(--accent-soft);
+  border-color: #f3cbd4;
+  color: var(--accent);
+}
+.stat-card.is-active strong {
+  color: var(--accent);
+}
 .review-layout {
   display: grid;
   grid-template-columns: 285px minmax(0, 1fr);
@@ -1673,36 +1703,203 @@ details summary {
   flex-direction: column;
   gap: 16px;
 }
+/* Thẻ lịch xem (người thuê + chủ nhà): đầu thẻ (khối ngày · tên/giờ/nhãn ·
+   trạng thái), bảng chi tiết dạng lưới, gợi ý, hàng nút ở chân thẻ. Các form
+   đề xuất giờ / phản hồi là con trực tiếp, nằm dưới cùng. */
 .viewing-row {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  flex-direction: column;
   gap: 16px;
   border: 1px solid var(--border);
-  border-radius: 13px;
-  padding: 21px;
+  border-radius: 16px;
+  padding: 20px 22px;
+  background: #fff;
+  transition: border-color var(--motion-fast) var(--motion-ease);
+}
+.viewing-row:hover {
+  border-color: #e0cfd4;
+}
+.viewing-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 16px;
+}
+.viewing-date {
+  width: 60px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  text-align: center;
+  background: #fff;
+  line-height: 1.2;
+}
+.viewing-date span:first-child {
+  display: block;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 0;
+  text-transform: uppercase;
+}
+.viewing-date strong {
+  display: block;
+  font-size: 22px;
+  padding: 4px 0 0;
+  font-variant-numeric: tabular-nums;
+}
+.viewing-date span:last-child {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  padding: 0 0 6px;
+}
+.viewing-main {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
 }
 .viewing-row h3 {
-  font-size: 14px;
-  margin-bottom: 6px;
+  font-size: 16px;
+  line-height: 1.35;
+  margin: 0;
 }
-.viewing-row p {
+.viewing-row h3 a {
+  color: var(--ink);
+  text-decoration: none;
+}
+.viewing-row h3 a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.viewing-when {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--ink);
+  margin: 0;
+}
+.viewing-when svg {
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.viewing-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  margin: 2px 0 0;
+  padding: 0;
+}
+.viewing-tags li {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   font-size: 12px;
-  color: #75655a;
-  margin-bottom: 4px;
+  color: var(--muted);
+  background: #f6f3f4;
+  border-radius: 999px;
+  padding: 3px 10px;
 }
-.viewing-row small {
+.viewing-head > .badge {
+  white-space: nowrap;
+}
+.viewing-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px 24px;
+  margin: 0;
+  padding: 14px 16px;
+  background: #faf8f8;
+  border-radius: 12px;
+}
+.viewing-facts div {
+  min-width: 0;
+}
+.viewing-facts dt {
   font-size: 11px;
-  /* B2 (15/11): mỗi dòng nhỏ riêng một hàng — trước đây các <small> inline
-     dính liền nhau ("…giờ Asia/SaigonLiên hệ đã chia sẻ…"). */
-  display: block;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  margin-bottom: 3px;
 }
-.viewing-row > .badge {
-  margin-left: auto;
+.viewing-facts dd {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.viewing-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #6e4d24;
+  background: #fbf6ee;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.viewing-hint svg {
+  flex-shrink: 0;
+  margin-top: 2px;
 }
 .viewing-actions {
   display: flex;
-  gap: 7px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.viewing-row > .viewing-actions {
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+}
+.viewing-actions .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+}
+/* "Xem tin phòng" là việc phụ: đẩy sang mép phải, các nút luồng lịch đứng trước. */
+.viewing-actions .viewing-room-link {
+  margin-left: auto;
+}
+/* Dải ghi kết quả buổi xem (bên xử lý, lịch đã xác nhận): tách khỏi các nút
+   trước buổi xem để không ai bấm nhầm "xong" thay cho "vào phòng". */
+.viewing-outcome {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 12px 14px;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  background: var(--surface-soft, #faf7f8);
+}
+.viewing-outcome p {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  font-size: 13px;
+}
+.viewing-outcome p span {
+  color: var(--muted);
+}
+.viewing-outcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.viewing-outcome-actions .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 /* A3 (15/11): form đề xuất giờ của bên xử lý — xuống dòng riêng, rộng hết
    chiều ngang thẻ lịch (flex-wrap của .viewing-row cho phép). */
@@ -2481,26 +2678,35 @@ details summary {
     font-size: 11px;
   }
   .viewing-row {
-    flex-wrap: wrap;
-    padding: 17px;
+    padding: 16px;
+    gap: 14px;
+  }
+  .viewing-head {
+    grid-template-columns: auto minmax(0, 1fr);
     gap: 12px;
   }
-  .viewing-row > .badge {
-    margin-left: 0;
+  .viewing-head > .badge {
+    grid-column: 2;
+    justify-self: start;
   }
-  .viewing-row > div:nth-child(2) {
-    flex: 1;
-    min-width: 180px;
-  }
-  .viewing-actions {
-    width: 100%;
+  .viewing-date {
+    width: 52px;
   }
   .viewing-actions .button {
-    flex: 1;
-    min-height: 42px;
+    flex: 1 1 auto;
+    min-height: 44px;
+    justify-content: center;
   }
-  .date-icon {
-    padding: 10px;
+  .viewing-actions .viewing-room-link {
+    margin-left: 0;
+  }
+  .viewing-outcome-actions,
+  .viewing-outcome-actions .button {
+    flex: 1 1 auto;
+  }
+  .viewing-outcome-actions .button {
+    min-height: 44px;
+    justify-content: center;
   }
   .modal-backdrop {
     padding: 15px;
@@ -4798,33 +5004,6 @@ input[aria-invalid="true"] {
   font-size: 13px;
   color: var(--muted);
   margin-bottom: 24px;
-}
-.auth-toggle {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px;
-  background: #f1f2f5;
-  border-radius: 999px;
-  padding: 4px;
-  margin-bottom: 24px;
-}
-.auth-toggle button {
-  border: none;
-  background: transparent;
-  border-radius: 999px;
-  padding: 11px 10px;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--muted);
-  cursor: pointer;
-  transition:
-    background var(--motion-fast) var(--motion-ease),
-    color var(--motion-fast) var(--motion-ease);
-}
-.auth-toggle button[aria-pressed="true"] {
-  background: #fff;
-  color: var(--ink);
-  box-shadow: 0 1px 6px #1f273318;
 }
 /* Chip đăng nhập nhanh theo vai trò đã chọn (chỉ seed local; DemoExperience). */
 .auth-quick {
@@ -8618,4 +8797,773 @@ input[aria-invalid="true"] {
   display: flex;
   justify-content: flex-end;
   margin-top: 12px;
+}
+
+/* Lịch tháng của lịch xem phòng (người thuê, chủ nhà, điều phối). */
+.section-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.viewing-calendar {
+  --cal-requested: #c98a1d;
+  --cal-confirmed: var(--green);
+  --cal-reschedule: #2f5fb3;
+  --cal-completed: var(--accent);
+  --cal-closed: #9a9094;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.cal-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.cal-title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.cal-month-label {
+  font-weight: 700;
+  margin: 0;
+  font-size: 20px;
+  letter-spacing: -0.01em;
+}
+.cal-title > span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.cal-picker {
+  position: relative;
+}
+.cal-month-button {
+  appearance: none;
+  border: 1px solid transparent;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 4px 10px 4px 8px;
+  margin-left: -8px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition:
+    background var(--motion-fast) var(--motion-ease),
+    border-color var(--motion-fast) var(--motion-ease);
+}
+.cal-month-button:hover,
+.cal-month-button[aria-expanded="true"] {
+  background: #faf8f8;
+  border-color: var(--border);
+}
+.cal-month-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.cal-month-button svg {
+  color: var(--muted);
+  transform: rotate(90deg);
+  transition: transform var(--motion-fast) var(--motion-ease);
+}
+.cal-month-button[aria-expanded="true"] svg {
+  transform: rotate(-90deg);
+}
+.cal-picker-pop {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: -8px;
+  z-index: 20;
+  width: 300px;
+  max-width: calc(100vw - 32px);
+  padding: 14px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow:
+    0 12px 32px #241a1e1f,
+    0 2px 6px #241a1e0f;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.cal-picker-year {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cal-picker-year strong {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.cal-picker-months {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.cal-picker-month {
+  appearance: none;
+  position: relative;
+  border: 1px solid var(--border);
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 44px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition:
+    background var(--motion-fast) var(--motion-ease),
+    border-color var(--motion-fast) var(--motion-ease);
+}
+.cal-picker-month:hover {
+  background: #fcf8f9;
+  border-color: #e3d3d8;
+}
+.cal-picker-month:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.cal-picker-month.is-now {
+  color: var(--accent-text);
+  border-color: #f3cbd4;
+}
+.cal-picker-month.is-selected {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--white);
+}
+.cal-picker-month small {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 10.5px;
+  line-height: 17px;
+  font-weight: 700;
+}
+.cal-picker-month.is-selected small {
+  background: var(--white);
+  color: var(--accent);
+}
+.cal-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--border);
+  gap: 1px;
+}
+.cal-weekday {
+  background: #faf8f8;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  padding: 8px 4px;
+  letter-spacing: 0.04em;
+}
+.cal-day {
+  appearance: none;
+  border: 0;
+  margin: 0;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  min-height: 112px;
+  padding: 6px 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+  position: relative;
+  transition: background var(--motion-fast) var(--motion-ease);
+}
+.cal-day:hover {
+  background: #fcf8f9;
+}
+.cal-day:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  z-index: 1;
+}
+.cal-day.is-outside {
+  background: #fbfafa;
+}
+.cal-day.is-outside .cal-date {
+  color: #b3aaae;
+}
+.cal-day.is-selected {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.cal-date {
+  align-self: flex-start;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.cal-day.is-today .cal-date {
+  background: var(--accent);
+  color: var(--white);
+}
+.cal-events {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.cal-chip {
+  --chip: var(--cal-requested);
+  display: flex;
+  gap: 5px;
+  align-items: baseline;
+  min-width: 0;
+  padding: 3px 6px;
+  border-radius: 6px;
+  border-left: 3px solid var(--chip);
+  background: color-mix(in srgb, var(--chip) 11%, white);
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.35;
+}
+.cal-chip b {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--chip) 75%, black);
+  flex: none;
+}
+.cal-chip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cal-more {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  padding-left: 4px;
+}
+.s-requested {
+  --chip: var(--cal-requested);
+}
+.s-confirmed {
+  --chip: var(--cal-confirmed);
+}
+.s-reschedule_proposed {
+  --chip: var(--cal-reschedule);
+}
+.s-completed {
+  --chip: var(--cal-completed);
+}
+.s-cancelled,
+.s-declined,
+.s-no_show {
+  --chip: var(--cal-closed);
+}
+.cal-chip.s-cancelled span,
+.cal-chip.s-declined span,
+.cal-chip.s-no_show span {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.cal-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.cal-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.cal-legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--chip);
+}
+.cal-day-detail {
+  border-top: 1px solid var(--border);
+  padding-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.cal-day-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.cal-day-heading h3 {
+  margin: 0;
+  font-size: 16px;
+}
+.cal-day-heading span {
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.cal-empty {
+  margin: 0;
+  padding: 18px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  color: var(--muted);
+  text-align: center;
+}
+@media (max-width: 720px) {
+  .section-heading:has(.section-tools) {
+    flex-wrap: wrap;
+  }
+  .cal-day {
+    min-height: 56px;
+    padding: 4px 2px 6px;
+    align-items: center;
+  }
+  .cal-date {
+    align-self: center;
+  }
+  /* Màn hẹp: chấm màu thay cho thẻ giờ, chi tiết xem ở danh sách bên dưới. */
+  .cal-events {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 3px;
+  }
+  .cal-chip {
+    width: 7px;
+    height: 7px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--chip);
+  }
+  .cal-chip b,
+  .cal-chip span {
+    display: none;
+  }
+  .cal-more {
+    font-size: 10px;
+    padding: 0;
+  }
+  .cal-more span {
+    display: none;
+  }
+  .cal-weekday {
+    font-size: 11px;
+    padding: 6px 2px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cal-day,
+  .cal-month-button,
+  .cal-month-button svg,
+  .cal-picker-month {
+    transition: none;
+  }
+}
+
+/* Admin: hàng thẻ việc đang chờ, mỗi thẻ là liên kết tới mục tương ứng. */
+.workspace-stats.admin-stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.admin-stats .stat-card {
+  color: inherit;
+  text-decoration: none;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.admin-stats .stat-card:hover {
+  border-color: #c9d2de;
+  box-shadow: 0 2px 8px rgb(15 23 42 / 6%);
+}
+.admin-stats .stat-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.admin-stats .stat-card[aria-current="page"] {
+  border-color: var(--accent);
+}
+@media (max-width: 1100px) {
+  .workspace-stats.admin-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-stats .stat-card {
+    transition: none;
+  }
+}
+
+/* Chat kiểu Messenger: danh sách xổ xuống từ nút tin nhắn trên topbar. */
+.chat-list-panel {
+  width: min(380px, 92vw);
+  max-height: min(560px, calc(100dvh - 90px));
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+}
+.chat-list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 8px 8px;
+}
+.chat-list-head strong {
+  font-size: 18px;
+}
+.chat-list-filter {
+  align-self: flex-start;
+  margin: 0 8px 8px;
+}
+.chat-list-panel > .subtle {
+  padding: 8px;
+  margin: 0;
+}
+.chat-list-panel .chat-list {
+  gap: 0;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+}
+.chat-list-panel .chat-list-item {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.chat-list-panel .chat-list-item:hover {
+  background: #f6f2f3;
+}
+.chat-list-panel .chat-list-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.chat-avatar {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.chat-list-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+.chat-list-top {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.chat-list-top strong {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chat-list-top small {
+  color: var(--muted);
+  font-size: 12px;
+  flex-shrink: 0;
+}
+.chat-list-room,
+.chat-list-preview {
+  font-size: 13px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chat-list-room {
+  font-size: 12px;
+}
+.chat-list-item.is-unread .chat-list-top strong {
+  font-weight: 700;
+}
+.chat-list-item.is-unread .chat-list-preview {
+  color: var(--ink);
+  font-weight: 600;
+}
+.chat-list-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* Cửa sổ chat nổi góc dưới phải; chủ nhà: đứng bên trái nút trợ lý (.lad-fab). */
+.chat-dock {
+  position: fixed;
+  right: 16px;
+  bottom: 0;
+  z-index: 39;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: flex-end;
+  gap: 12px;
+  pointer-events: none;
+}
+.chat-dock.beside-copilot {
+  right: 98px;
+}
+.chat-window {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  width: 328px;
+  height: 450px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-bottom: 0;
+  border-radius: 12px 12px 0 0;
+  box-shadow: 0 8px 28px rgb(36 26 30 / 18%);
+  overflow: hidden;
+}
+.chat-window.is-minimized {
+  height: auto;
+  width: 260px;
+}
+.chat-window-head {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 6px 6px 8px;
+  border-bottom: 1px solid var(--border);
+}
+.chat-window.is-minimized .chat-window-head {
+  border-bottom: 0;
+}
+.chat-window-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.chat-window-title:hover {
+  background: #f6f2f3;
+}
+.chat-window-title .chat-avatar {
+  width: 32px;
+  height: 32px;
+}
+.chat-window-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.chat-window-name strong,
+.chat-window-name small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chat-window-name strong {
+  font-size: 14px;
+}
+.chat-window-name small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.chat-window-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--accent);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.chat-window-icon:hover {
+  background: var(--accent-soft);
+}
+.chat-window-title:focus-visible,
+.chat-window-icon:focus-visible,
+.chat-window-send:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.chat-window-body {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 10px;
+}
+.chat-window-note {
+  margin: auto;
+  color: var(--muted);
+  font-size: 13px;
+}
+.chat-line {
+  display: flex;
+}
+.chat-line.mine {
+  justify-content: flex-end;
+}
+.chat-line.system {
+  justify-content: center;
+}
+.chat-line p {
+  margin: 0;
+  max-width: 78%;
+  padding: 7px 12px;
+  border-radius: 18px;
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.chat-line.mine p {
+  background: var(--accent);
+  color: #fff;
+}
+.chat-line.theirs p {
+  background: #f1eced;
+  color: var(--ink);
+}
+.chat-line.system p {
+  max-width: 92%;
+  padding: 4px 8px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+.chat-window-error {
+  margin: 0;
+  padding: 4px 12px;
+  color: var(--accent);
+  font-size: 12px;
+}
+.chat-window-composer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  border-top: 1px solid var(--border);
+}
+.chat-window-composer input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #f3eff0;
+  padding: 9px 14px;
+  font: inherit;
+  font-size: 14px;
+}
+.chat-window-composer input:focus {
+  outline: 2px solid var(--accent-soft);
+}
+.chat-window-send {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--accent);
+  cursor: pointer;
+}
+.chat-window-send:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+@media (max-width: 720px) {
+  .chat-list-panel {
+    position: fixed;
+    top: 60px;
+    left: 8px;
+    right: 8px;
+    width: auto;
+  }
+  /* Điện thoại: một cửa sổ, kéo hết bề ngang, phủ lên nút trợ lý. */
+  .chat-dock,
+  .chat-dock.beside-copilot {
+    left: 0;
+    right: 0;
+    z-index: 41;
+  }
+  .chat-window,
+  .chat-window.is-minimized {
+    width: 100%;
+  }
+  .chat-window {
+    height: min(72dvh, 560px);
+    border-radius: 16px 16px 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-list-item {
+    transition: none;
+  }
 }

@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Api } from "../api";
 import { Icon } from "./Shared";
-// Thông báo trong ứng dụng: nhắc lịch, danh sách phòng sẵn sàng, tin nhắn mới, phòng
-// đổi trạng thái/giá, gợi ý tương đương. Đọc lại mỗi 30 giây.
+// Thông báo trong ứng dụng: nhắc lịch, bên kia đã vào phòng xem trực tuyến, danh
+// sách phòng sẵn sàng, phòng đổi trạng thái/giá, gợi ý tương đương. Tin nhắn KHÔNG
+// đi qua đây (nút tin nhắn riêng, MessagesButton). Đọc lại mỗi 30 giây.
 // Nút nằm trên topbar (placement "topbar", bảng mở dạng dropdown dưới nút) hoặc
 // chân thanh điều hướng (mặc định, bảng mở cạnh nút theo đáy nút); đóng khi bấm
 // ra ngoài hoặc nhấn Esc.
@@ -140,7 +141,11 @@ export function NotificationBell({
                       void api
                         .post(`/notifications/${item.id}/read`, {})
                         .catch(() => {});
-                      if (item.link) onNavigate(item.link);
+                      // Link ngoài (phòng họp xem trực tuyến) mở tab mới;
+                      // link trong ứng dụng đi qua router.
+                      if (item.link?.startsWith("https://"))
+                        window.open(item.link, "_blank", "noopener");
+                      else if (item.link) onNavigate(item.link);
                     }}
                   >
                     <strong>{item.title}</strong>

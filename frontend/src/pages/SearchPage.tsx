@@ -35,7 +35,7 @@ import { MapView } from "../components/MapView";
 import { AdviceBox, type Advice } from "../components/Advice";
 import { ViewingForm } from "../components/ViewingPanel";
 import { LoadingState } from "../components/LoadingState";
-import { openConversation } from "./Inbox";
+import { openChat } from "../components/ChatDock";
 // Tìm theo bộ lọc (Filter-based Search): tin đã được chủ nhà công khai, không
 // cần chờ duyệt danh sách. Danh sách và bản đồ dùng cùng kết quả; khung xem
 // nhanh bên cạnh cho chi tiết, nội quy và hỏi đáp cẩm nang của từng phòng.
@@ -642,7 +642,7 @@ export function SearchPage({ api }: { api: Api }) {
                         "/conversations",
                         { room_id: detail.id },
                       );
-                      openConversation(conversation.id, "/tin-nhan");
+                      openChat(conversation.id);
                     } catch (err) {
                       setError((err as Error).message);
                     }

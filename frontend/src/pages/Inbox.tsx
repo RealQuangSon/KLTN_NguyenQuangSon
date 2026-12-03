@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { INBOX_READ_EVENT } from "../components/MessagesButton";
 import type { Api } from "../api";
 import type { Role } from "../types";
 import { amenities, bandLabels, roomTypeLabels } from "../types";
@@ -7,12 +8,10 @@ import { Pager, usePager } from "../components/Pager";
 // Hộp thư hợp nhất (Unified Inbox) cho khách và chủ nhà. Tin nhắn được đọc
 // lại định kỳ (polling); cuộc trò chuyện mở từ trợ lý mang theo ngữ cảnh
 // chuyển giao đã che thông tin liên hệ, không có thu nhập của khách.
+// Cửa sổ chat nổi (ChatDock) mở trang này cho một cuộc qua khóa dưới đây; nếu
+// trang đang mở sẵn thì qua sự kiện OPEN_THREAD_EVENT.
 export const OPEN_CONVERSATION_KEY = "homematch.openConversation";
-export const openConversation = (id: string, path: string) => {
-  sessionStorage.setItem(OPEN_CONVERSATION_KEY, id);
-  window.history.pushState(null, "", path);
-  window.dispatchEvent(new PopStateEvent("popstate"));
-};
+export const OPEN_THREAD_EVENT = "homematch:open-thread";
 interface Conversation {
   id: string;
   renter_id: string;
@@ -54,8 +53,15 @@ export function InboxPage({ api, role }: { api: Api; role: Role }) {
   useEffect(() => {
     live.current = true;
     sessionStorage.removeItem(OPEN_CONVERSATION_KEY);
+    const onThread = (event: Event) => {
+      const id = (event as CustomEvent<string>).detail;
+      if (id) setActiveId(id);
+      sessionStorage.removeItem(OPEN_CONVERSATION_KEY);
+    };
+    window.addEventListener(OPEN_THREAD_EVENT, onThread);
     return () => {
       live.current = false;
+      window.removeEventListener(OPEN_THREAD_EVENT, onThread);
     };
   }, []);
   const refresh = useCallback(async () => {
@@ -70,6 +76,8 @@ export function InboxPage({ api, role }: { api: Api; role: Role }) {
           `/conversations/${target}/messages`,
         );
         if (live.current) setMessages(thread.messages);
+        // Đọc thread xong máy chủ đã đánh dấu đã đọc: báo nút tin nhắn đếm lại.
+        window.dispatchEvent(new Event(INBOX_READ_EVENT));
       }
     } catch (err) {
       if (live.current) setError((err as Error).message);

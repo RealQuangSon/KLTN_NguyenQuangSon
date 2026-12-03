@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Api, mutationKey } from "../api";
 import type { Candidate, Viewing } from "../types";
 import { Pager, usePager } from "./Pager";
@@ -345,7 +345,9 @@ export function ViewingForm({
           </label>
           <div className="viewing-tips">
             <strong>
-              {mode === "online" ? "Lưu ý khi xem trực tuyến" : "Lưu ý khi đi xem"}
+              {mode === "online"
+                ? "Lưu ý khi xem trực tuyến"
+                : "Lưu ý khi đi xem"}
             </strong>
             <ul>
               {mode === "online" ? (
@@ -490,25 +492,14 @@ export function ProposeTimeForm({
 function FeedbackForm({
   busy,
   onSubmit,
+  onCancel,
 }: {
   busy: boolean;
   onSubmit: (rating: number, note: string) => void;
+  onCancel: () => void;
 }) {
-  const [open, setOpen] = useState(false);
   const [rating, setRating] = useState<number | null>(null);
   const [note, setNote] = useState("");
-  if (!open)
-    return (
-      <div className="viewing-actions">
-        <button
-          className="button small outline"
-          onClick={() => setOpen(true)}
-          disabled={busy}
-        >
-          Gửi phản hồi
-        </button>
-      </div>
-    );
   return (
     <form
       className="viewing-feedback"
@@ -543,7 +534,7 @@ function FeedbackForm({
         <button
           type="button"
           className="button small outline"
-          onClick={() => setOpen(false)}
+          onClick={onCancel}
         >
           Để sau
         </button>
@@ -558,6 +549,29 @@ function FeedbackForm({
     </form>
   );
 }
+const SLOT_SHORT: Record<TimeSlot, string> = {
+  morning: "Buổi sáng",
+  afternoon: "Buổi chiều",
+  evening: "Buổi tối",
+};
+const formatDateTime = (iso: string) =>
+  new Intl.DateTimeFormat("vi-VN", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(new Date(iso));
+// Khối ngày đầu thẻ: tháng, ngày to, thứ — đọc lịch nhanh như tờ lịch bàn.
+function ViewingDate({ iso }: { iso: string }) {
+  const date = new Date(iso);
+  const part = (options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat("vi-VN", options).format(date);
+  return (
+    <div className="viewing-date" aria-hidden="true">
+      <span>Th {part({ month: "numeric" })}</span>
+      <strong>{part({ day: "numeric" })}</strong>
+      <span>{part({ weekday: "short" })}</span>
+    </div>
+  );
+}
 export function ViewingList({
   items,
   manager = false,
@@ -566,6 +580,8 @@ export function ViewingList({
   onAction,
   onFeedback,
   onPropose,
+  onJoin,
+  decorate,
 }: {
   items: Viewing[];
   manager?: boolean;
@@ -577,9 +593,21 @@ export function ViewingList({
   onFeedback?: (id: string, rating: number, note: string) => void;
   // A3 (15/11): đề xuất giờ khác CHỈ mở form; API gọi khi bấm "Gửi đề xuất".
   onPropose?: (id: string, proposed_at: string, reason: string) => void;
+  // Bấm "Vào phòng xem trực tuyến": báo máy chủ để bên kia nhận thông báo
+  // (link vẫn mở ngay trong tab mới, không chờ API).
+  onJoin?: (id: string) => void;
+  // Điều phối (admin) gắn thêm mục chi tiết, ghi chú và nút riêng vào thẻ;
+  // `hideContactHint` bỏ dòng "hiện sau khi xác nhận" vì admin mở SĐT riêng.
+  decorate?: (v: Viewing) => {
+    facts?: [string, ReactNode][];
+    hints?: string[];
+    actions?: ReactNode;
+    hideContactHint?: boolean;
+  };
 }) {
-  // Lịch đang mở form đề xuất giờ (mỗi lần một lịch).
+  // Lịch đang mở form đề xuất giờ / form phản hồi (mỗi lần một lịch).
   const [proposeFor, setProposeFor] = useState<string | null>(null);
+  const [feedbackFor, setFeedbackFor] = useState<string | null>(null);
   // Lịch rời trạng thái "đã xác nhận" (đã gửi đề xuất, hủy…) thì bỏ chọn, để
   // form không tự bật lại khi khách đồng ý và lịch quay về "đã xác nhận".
   const proposeStillOpen = items.some(
@@ -603,227 +631,206 @@ export function ViewingList({
         icon="calendar"
       />
     );
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   return (
     <div className="viewing-list">
-      {paged.items.map((v) => (
-        <article className="viewing-row" key={v.id}>
-          <div className="date-icon">
-            <Icon name="calendar" size={22} />
-          </div>
-          <div>
-            {/* B1 (15/11): hiện tên phòng; chỉ dùng mã khi máy chủ không trả tên. */}
-            <h3>
-              {v.room_title ? roomTitle(v.room_title) : `Phòng ${v.room_id}`}
-            </h3>
-            <p>
-              {new Intl.DateTimeFormat("vi-VN", {
-                dateStyle: "medium",
-                timeStyle: "short",
-              }).format(new Date(v.requested_at))}
-              {v.time_slot
-                ? ` · ${{ morning: "Sáng", afternoon: "Chiều", evening: "Tối" }[v.time_slot]}`
-                : ""}
-            </p>
-            <small>
-              {v.mode === "online" ? "Xem trực tuyến" : "Xem trực tiếp"} ·{" "}
-              {v.session_id
-                ? `Phiên ${v.session_id.slice(0, 8)}`
-                : "Đặt từ tin đăng"}{" "}
-              · giờ {Intl.DateTimeFormat().resolvedOptions().timeZone}
-            </small>
-            {v.mode === "online" &&
-              v.meeting_url &&
-              v.status === "confirmed" && (
-                <a
-                  className="button small"
-                  href={v.meeting_url}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <Icon name="video" size={16} /> Vào phòng xem trực tuyến
-                </a>
-              )}
-            {v.status === "reschedule_proposed" && v.proposed_at && (
-              <small>
-                Giờ đề xuất mới:{" "}
-                {new Intl.DateTimeFormat("vi-VN", {
-                  dateStyle: "medium",
-                  timeStyle: "short",
-                }).format(new Date(v.proposed_at))}
-              </small>
+      {paged.items.map((v) => {
+        const title = v.room_title
+          ? roomTitle(v.room_title)
+          : `Phòng ${v.room_id}`;
+        const roomHref = `/tin/${encodeURIComponent(v.room_id)}`;
+        // Bảng chi tiết: mỗi mục một cặp nhãn – giá trị, chỉ hiện mục có dữ liệu.
+        const extra = decorate?.(v) ?? {};
+        const facts: [string, ReactNode][] = [];
+        if (v.status === "reschedule_proposed" && v.proposed_at)
+          facts.push(["Giờ đề xuất mới", formatDateTime(v.proposed_at)]);
+        if (v.note)
+          facts.push([manager ? "Khách ghi" : "Ghi chú của bạn", v.note]);
+        if (manager) {
+          // Chủ nhà thấy liên hệ khách từ lúc lịch đã xác nhận (máy chủ chỉ trả khi được phép).
+          if (v.contact_name)
+            facts.push([
+              "Liên hệ khách",
+              `${v.contact_name}${v.contact_phone ? ` · ${v.contact_phone}` : ""}`,
+            ]);
+          else if (v.status === "requested" && !extra.hideContactHint)
+            facts.push(["Liên hệ khách", "Hiện sau khi bạn xác nhận lịch"]);
+          if (v.feedback_rating != null)
+            facts.push([
+              "Khách đánh giá",
+              `${v.feedback_rating}/5${v.feedback_note ? ` · ${v.feedback_note}` : ""}`,
+            ]);
+        } else {
+          if (v.contact_shared && v.status !== "requested")
+            facts.push([
+              "Liên hệ đã chia sẻ",
+              `${v.contact_name ?? ""}${v.contact_phone ? ` · ${v.contact_phone}` : ""}`,
+            ]);
+          if (v.status === "completed" && v.feedback_rating != null)
+            facts.push([
+              "Đánh giá của bạn",
+              `${v.feedback_rating}/5${v.feedback_note ? ` · ${v.feedback_note}` : ""}`,
+            ]);
+        }
+        facts.push(...(extra.facts ?? []));
+        if (v.created_at)
+          facts.push(["Gửi yêu cầu lúc", formatDateTime(v.created_at)]);
+        const hints: string[] = [...(extra.hints ?? [])];
+        if (!manager && v.handler === "concierge" && v.status === "requested")
+          hints.push(
+            "HomeMatch sẽ liên hệ người đăng để xác nhận; đây chưa phải lịch đã chốt.",
+          );
+        if (!manager && v.handler === "concierge" && v.status === "completed")
+          hints.push(
+            "Tin lấy từ tin đăng gốc: hợp đồng ký trực tiếp với người đăng, ngoài hệ thống HomeMatch.",
+          );
+        const canFeedback =
+          !manager &&
+          Boolean(onAction || onFeedback) &&
+          v.status === "completed" &&
+          v.feedback_rating == null;
+        return (
+          <article className="viewing-row" key={v.id}>
+            <div className="viewing-head">
+              <ViewingDate iso={v.requested_at} />
+              <div className="viewing-main">
+                {/* B1 (15/11): hiện tên phòng; chỉ dùng mã khi máy chủ không trả tên.
+                    Bấm tên mở trang tin để xem chi tiết căn. */}
+                <h3>
+                  <a href={roomHref}>{title}</a>
+                </h3>
+                <p className="viewing-when" title={`Giờ ${timeZone}`}>
+                  <Icon name="clock" size={14} />
+                  {formatDateTime(v.requested_at)}
+                  {v.time_slot ? ` · ${SLOT_SHORT[v.time_slot]}` : ""}
+                </p>
+                <ul className="viewing-tags">
+                  <li>
+                    <Icon
+                      name={v.mode === "online" ? "video" : "pin"}
+                      size={13}
+                    />
+                    {v.mode === "online" ? "Xem trực tuyến" : "Xem trực tiếp"}
+                  </li>
+                  <li>
+                    <Icon name={v.session_id ? "chat" : "home"} size={13} />
+                    {v.session_id ? "Đặt qua trợ lý AI" : "Đặt từ tin đăng"}
+                  </li>
+                </ul>
+              </div>
+              <Badge status={v.status} />
+            </div>
+            {facts.length > 0 && (
+              <dl className="viewing-facts">
+                {facts.map(([label, value]) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+              </dl>
             )}
-            {/* Ghi chú của khách hiện cho cả hai bên (máy chủ trả theo quyền). */}
-            {v.note && (
-              <small>
-                {manager ? "Khách ghi" : "Ghi chú của bạn"}: {v.note}
-              </small>
-            )}
-            {!manager && v.contact_shared && v.status !== "requested" && (
-              <small>
-                Liên hệ đã chia sẻ: {v.contact_name} · {v.contact_phone}
-              </small>
-            )}
-            {!manager &&
-              v.handler === "concierge" &&
-              v.status === "requested" && (
-                <small>
-                  HomeMatch sẽ liên hệ người đăng để xác nhận; đây chưa phải
-                  lịch đã chốt.
-                </small>
-              )}
-            {!manager &&
-              v.handler === "concierge" &&
-              v.status === "completed" && (
-                <small>
-                  Tin lấy từ tin đăng gốc: hợp đồng ký trực tiếp với người đăng,
-                  ngoài hệ thống HomeMatch.
-                </small>
-              )}
-            {!manager && v.lease_id && v.lease_visible && (
-              // B2 (15/11): dùng kiểu nút/link của hệ thống thay vì link trần
-              // dính liền dòng "Liên hệ đã chia sẻ".
-              <div className="viewing-actions">
+            {hints.map((hint) => (
+              <p className="viewing-hint" key={hint}>
+                <Icon name="shield" size={14} />
+                {hint}
+              </p>
+            ))}
+            <div className="viewing-actions">
+              {v.mode === "online" &&
+                v.meeting_url &&
+                v.status === "confirmed" && (
+                  <a
+                    className="button small"
+                    href={v.meeting_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    title={
+                      manager
+                        ? "Khách sẽ nhận thông báo khi bạn vào phòng"
+                        : v.handler === "concierge"
+                          ? "Bên điều phối HomeMatch sẽ nhận thông báo khi bạn vào phòng"
+                          : "Chủ nhà sẽ nhận thông báo khi bạn vào phòng"
+                    }
+                    onClick={() => onJoin?.(v.id)}
+                  >
+                    <Icon name="video" size={16} /> Vào phòng xem trực tuyến
+                  </a>
+                )}
+              {!manager && v.lease_id && v.lease_visible && (
                 <a className="button small outline" href="/nguoi-thue/hop-dong">
                   Xem hợp đồng
                 </a>
-              </div>
-            )}
-          </div>
-          <Badge status={v.status} />
-          {manager && v.status === "requested" && (
-            <div className="viewing-actions">
-              <button
-                className="button small"
-                onClick={() => onRespond?.(v.id, "confirmed")}
-                disabled={busy}
-              >
-                Xác nhận
-              </button>
-              <button
-                className="button small outline"
-                onClick={() => onRespond?.(v.id, "declined")}
-                disabled={busy}
-              >
-                Từ chối
-              </button>
-              {/* Máy chủ cho bên xử lý đề xuất giờ khác ngay từ yêu cầu mới
-                  (requested → reschedule_proposed), không buộc xác nhận trước. */}
-              {onPropose && (
-                <button
-                  className="button small outline"
-                  aria-expanded={proposeFor === v.id}
-                  onClick={() =>
-                    setProposeFor(proposeFor === v.id ? null : v.id)
-                  }
-                  disabled={busy}
-                >
-                  Đề xuất giờ khác
-                </button>
               )}
-            </div>
-          )}
-          {/* Chủ nhà thấy liên hệ khách từ lúc lịch đã xác nhận (máy chủ chỉ trả khi được phép). */}
-          {manager && v.contact_name && (
-            <small>
-              Liên hệ khách: {v.contact_name}
-              {v.contact_phone ? ` · ${v.contact_phone}` : ""}
-            </small>
-          )}
-          {/* E-08: lịch đã xem xong của tin chủ nhà → soạn hợp đồng, không gõ mã tài khoản. */}
-          {manager &&
-            v.status === "completed" &&
-            v.handler !== "concierge" &&
-            (v.lease_id ? (
-              <div className="viewing-actions">
-                <a className="button small outline" href="/chu-nha/hop-dong">
-                  Xem hợp đồng
-                </a>
-              </div>
-            ) : (
-              <div className="viewing-actions">
-                <a
-                  className="button small"
-                  href={`/chu-nha/hop-dong?viewing=${encodeURIComponent(v.id)}&room=${encodeURIComponent(v.room_id)}`}
-                >
-                  Tạo hợp đồng
-                </a>
-              </div>
-            ))}
-          {/* Bên xử lý — đề xuất giờ khác, hoàn tất, vắng mặt. */}
-          {manager && onAction && v.status === "confirmed" && (
-            <div className="viewing-actions">
-              <button
-                className="button small outline"
-                aria-expanded={proposeFor === v.id}
-                onClick={() =>
-                  // A3: bấm chỉ mở form chọn ngày + khung giờ, chưa gọi API.
-                  setProposeFor(proposeFor === v.id ? null : v.id)
-                }
-                disabled={busy}
-              >
-                Đề xuất giờ khác
-              </button>
-              <button
-                className="button small"
-                onClick={() => onAction?.(v.id, "complete")}
-                disabled={busy}
-              >
-                Hoàn tất
-              </button>
-              <button
-                className="button small outline"
-                onClick={() => onAction?.(v.id, "no_show")}
-                disabled={busy}
-              >
-                Không có khách
-              </button>
-            </div>
-          )}
-          {/* A3: form đề xuất giờ nằm dưới thẻ lịch, rộng hết chiều ngang. */}
-          {manager &&
-            onPropose &&
-            proposeFor === v.id &&
-            (v.status === "requested" || v.status === "confirmed") && (
-              <ProposeTimeForm
-                busy={busy}
-                onCancel={() => setProposeFor(null)}
-                onSubmit={(proposedAt, reason) =>
-                  onPropose(v.id, proposedAt, reason)
-                }
-              />
-            )}
-          {/* Người thuê — hủy, chấp nhận giờ mới, phản hồi. */}
-          {!manager && (onAction || onFeedback) && (
-            <>
-              {/* Máy chủ cho người thuê hủy cả lịch đã xác nhận (confirmed →
-                  cancelled); thiếu nút thì khách bận đột xuất không có lối ra. */}
-              {(v.status === "requested" || v.status === "confirmed") && (
-                <div className="viewing-actions">
-                  <button
-                    className="button small outline"
-                    onClick={() => onAction?.(v.id, "cancel")}
-                    disabled={busy}
-                  >
-                    Hủy lịch
-                  </button>
-                </div>
-              )}
-              {v.status === "reschedule_proposed" && (
-                <div className="viewing-actions">
+              {manager && v.status === "requested" && (
+                <>
                   <button
                     className="button small"
-                    onClick={() => onAction?.(v.id, "accept")}
+                    onClick={() => onRespond?.(v.id, "confirmed")}
                     disabled={busy}
                   >
-                    Đồng ý giờ mới
+                    Xác nhận
                   </button>
                   <button
                     className="button small outline"
-                    onClick={() => onAction?.(v.id, "choose_time")}
+                    onClick={() => onRespond?.(v.id, "declined")}
                     disabled={busy}
                   >
-                    Chọn giờ khác
+                    Từ chối
                   </button>
+                  {/* Máy chủ cho bên xử lý đề xuất giờ khác ngay từ yêu cầu mới
+                      (requested → reschedule_proposed), không buộc xác nhận trước. */}
+                  {onPropose && (
+                    <button
+                      className="button small outline"
+                      aria-expanded={proposeFor === v.id}
+                      onClick={() =>
+                        setProposeFor(proposeFor === v.id ? null : v.id)
+                      }
+                      disabled={busy}
+                    >
+                      Đề xuất giờ khác
+                    </button>
+                  )}
+                </>
+              )}
+              {/* E-08: lịch đã xem xong của tin chủ nhà → soạn hợp đồng, không gõ mã tài khoản. */}
+              {manager &&
+                v.status === "completed" &&
+                v.handler !== "concierge" &&
+                (v.lease_id ? (
+                  <a className="button small outline" href="/chu-nha/hop-dong">
+                    Xem hợp đồng
+                  </a>
+                ) : (
+                  <a
+                    className="button small"
+                    href={`/chu-nha/hop-dong?viewing=${encodeURIComponent(v.id)}&room=${encodeURIComponent(v.room_id)}`}
+                  >
+                    Tạo hợp đồng
+                  </a>
+                ))}
+              {/* Bên xử lý — đề xuất giờ khác, hoàn tất, vắng mặt. */}
+              {manager && onAction && v.status === "confirmed" && (
+                <>
+                  <button
+                    className="button small outline"
+                    aria-expanded={proposeFor === v.id}
+                    onClick={() =>
+                      // A3: bấm chỉ mở form chọn ngày + khung giờ, chưa gọi API.
+                      setProposeFor(proposeFor === v.id ? null : v.id)
+                    }
+                    disabled={busy}
+                  >
+                    <Icon name="calendar" size={15} /> Đề xuất giờ khác
+                  </button>
+                </>
+              )}
+              {/* Người thuê — hủy, chấp nhận giờ mới, phản hồi. Máy chủ cho hủy cả
+                  lịch đã xác nhận (confirmed → cancelled). */}
+              {!manager &&
+                (onAction || onFeedback) &&
+                (v.status === "requested" || v.status === "confirmed") && (
                   <button
                     className="button small outline"
                     onClick={() => onAction?.(v.id, "cancel")}
@@ -831,28 +838,114 @@ export function ViewingList({
                   >
                     Hủy lịch
                   </button>
-                </div>
+                )}
+              {!manager &&
+                (onAction || onFeedback) &&
+                v.status === "reschedule_proposed" && (
+                  <>
+                    <button
+                      className="button small"
+                      onClick={() => onAction?.(v.id, "accept")}
+                      disabled={busy}
+                    >
+                      Đồng ý giờ mới
+                    </button>
+                    <button
+                      className="button small outline"
+                      onClick={() => onAction?.(v.id, "choose_time")}
+                      disabled={busy}
+                    >
+                      Chọn giờ khác
+                    </button>
+                    <button
+                      className="button small outline"
+                      onClick={() => onAction?.(v.id, "cancel")}
+                      disabled={busy}
+                    >
+                      Hủy lịch
+                    </button>
+                  </>
+                )}
+              {canFeedback && feedbackFor !== v.id && (
+                <button
+                  className="button small"
+                  onClick={() => setFeedbackFor(v.id)}
+                  disabled={busy}
+                >
+                  Gửi phản hồi
+                </button>
               )}
-              {v.status === "completed" && v.feedback_rating == null && (
-                <FeedbackForm
+              {/* Nút riêng của điều phối (vd. xem SĐT khách) đứng sau nút chính. */}
+              {extra.actions}
+              {/* Xem tin là việc phụ: đứng cuối, sau các nút của luồng lịch xem. */}
+              <a
+                className="button small outline viewing-room-link"
+                href={roomHref}
+              >
+                <Icon name="eye" size={15} /> Xem tin phòng
+              </a>
+            </div>
+            {/* Bên xử lý ghi kết quả buổi xem ở một dải riêng, tách khỏi các nút
+                trước buổi xem, để "xong" và "vắng" không lẫn với "vào phòng". */}
+            {manager && onAction && v.status === "confirmed" && (
+              <div
+                className="viewing-outcome"
+                role="group"
+                aria-label="Kết quả buổi xem"
+              >
+                <p>
+                  <strong>Kết quả buổi xem</strong>
+                  <span>
+                    {Date.parse(v.requested_at) > Date.now()
+                      ? "Chưa đến giờ hẹn. Xem xong thì ghi lại ở đây."
+                      : "Đã qua giờ hẹn. Buổi xem có diễn ra không?"}
+                  </span>
+                </p>
+                <div className="viewing-outcome-actions">
+                  <button
+                    className="button small outline"
+                    onClick={() => onAction?.(v.id, "complete")}
+                    disabled={busy}
+                  >
+                    <Icon name="check" size={15} /> Đã xem xong
+                  </button>
+                  <button
+                    className="button small outline"
+                    onClick={() => onAction?.(v.id, "no_show")}
+                    disabled={busy}
+                  >
+                    <Icon name="close" size={15} /> Khách không đến
+                  </button>
+                </div>
+              </div>
+            )}
+            {/* A3: form đề xuất giờ nằm dưới thẻ lịch, rộng hết chiều ngang. */}
+            {manager &&
+              onPropose &&
+              proposeFor === v.id &&
+              (v.status === "requested" || v.status === "confirmed") && (
+                <ProposeTimeForm
                   busy={busy}
-                  onSubmit={(rating, note) =>
-                    onFeedback
-                      ? onFeedback(v.id, rating, note)
-                      : onAction?.(v.id, "feedback")
+                  onCancel={() => setProposeFor(null)}
+                  onSubmit={(proposedAt, reason) =>
+                    onPropose(v.id, proposedAt, reason)
                   }
                 />
               )}
-              {v.status === "completed" && v.feedback_rating != null && (
-                <small>
-                  Bạn đã đánh giá {v.feedback_rating}/5
-                  {v.feedback_note ? `: ${v.feedback_note}` : ""}
-                </small>
-              )}
-            </>
-          )}
-        </article>
-      ))}
+            {canFeedback && feedbackFor === v.id && (
+              <FeedbackForm
+                busy={busy}
+                onCancel={() => setFeedbackFor(null)}
+                onSubmit={(rating, note) =>
+                  onFeedback
+                    ? onFeedback(v.id, rating, note)
+                    : onAction?.(v.id, "feedback")
+                }
+              />
+            )}
+          </article>
+        );
+      })}
       <Pager unit="lịch" {...paged.pagerProps} />
     </div>
   );

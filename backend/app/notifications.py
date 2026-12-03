@@ -33,12 +33,18 @@ def notify(repo, user_id: str, kind: str, title: str, body: str, dedup_key: str,
     return True
 
 
+# Tin nhắn có biểu tượng và trang riêng (/tin-nhan); chuông không hiện chúng nữa.
+# Dòng cũ của hai loại này vẫn nằm trong bảng, chỉ bị lọc khi đọc.
+MESSAGE_KINDS = ("message", "conversation_started")
+_NOT_MESSAGE = "kind NOT IN ('message','conversation_started')"
+
+
 def list_for(repo, user_id: str, limit: int = 50) -> dict:
     rows = [dict(row) for row in repo.db.execute(
         "SELECT id,kind,title,body,link,created_at,read_at FROM hm_notifications WHERE user_id=? "
-        "ORDER BY created_at DESC LIMIT ?", (user_id, limit))]
-    unread = repo.db.execute("SELECT COUNT(*) AS n FROM hm_notifications WHERE user_id=? AND read_at IS NULL",
-                             (user_id,)).fetchone()["n"]
+        f"AND {_NOT_MESSAGE} ORDER BY created_at DESC LIMIT ?", (user_id, limit))]
+    unread = repo.db.execute("SELECT COUNT(*) AS n FROM hm_notifications WHERE user_id=? AND read_at IS NULL "
+                             f"AND {_NOT_MESSAGE}", (user_id,)).fetchone()["n"]
     return {"unread": unread, "items": rows}
 
 

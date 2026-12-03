@@ -35,7 +35,8 @@ import {
 } from "../components/RoutePanel";
 import { SimulationResults } from "../components/Simulation";
 import type { Advice } from "../components/Advice";
-import { openConversation } from "./Inbox";
+import { openChat } from "../components/ChatDock";
+import { ViewingCalendar } from "../components/ViewingCalendar";
 import { ViewingForm, ViewingList } from "../components/ViewingPanel";
 import { LoadingState } from "../components/LoadingState";
 import { AgentMascot } from "../components/AgentMascot";
@@ -862,13 +863,13 @@ export function RenterWorkspace({
           .view_payload ?? null) as Record<string, unknown> | null,
       );
       apply(response);
-      // AG-09: handover chủ nhà → chuyển sang Tin nhắn mở đúng hội thoại.
+      // AG-09: handover chủ nhà → mở cửa sổ chat nổi đúng hội thoại, ở lại trang.
       const handover = response as {
         intent?: string;
         conversation_id?: string;
       };
       if (handover.intent === "landlord_handover" && handover.conversation_id)
-        openConversation(handover.conversation_id, "/tin-nhan");
+        openChat(handover.conversation_id);
       putMessages((m) => [
         ...m,
         {
@@ -1096,7 +1097,7 @@ export function RenterWorkspace({
         room_id: item.room_id,
         session_id: session.session_id,
       });
-      openConversation(conversation.id, "/tin-nhan");
+      openChat(conversation.id);
     } catch (err) {
       setError((err as Error).message);
     }
@@ -1296,67 +1297,80 @@ export function RenterWorkspace({
         <section className="panel">
           <div className="section-heading">
             <h2>Yêu cầu của bạn</h2>
-            <div className="segmented" role="group" aria-label="Lọc lịch xem">
+            <div className="section-tools">
+              <div className="segmented" role="group" aria-label="Lọc lịch xem">
+                <button
+                  type="button"
+                  className={viewingsOnline ? "choice" : "choice active"}
+                  aria-pressed={!viewingsOnline}
+                  onClick={() => setViewingsOnline(false)}
+                >
+                  Tất cả
+                </button>
+                <button
+                  type="button"
+                  className={viewingsOnline ? "choice active" : "choice"}
+                  aria-pressed={viewingsOnline}
+                  onClick={() => setViewingsOnline(true)}
+                >
+                  Trực tuyến
+                </button>
+              </div>
               <button
-                type="button"
-                className={viewingsOnline ? "choice" : "choice active"}
-                aria-pressed={!viewingsOnline}
-                onClick={() => setViewingsOnline(false)}
+                className="button outline small button-icon-only"
+                onClick={() => void loadViews()}
+                disabled={viewsLoading}
+                aria-busy={viewsLoading}
+                aria-label="Đọc lại"
+                title="Đọc lại"
               >
-                Tất cả
-              </button>
-              <button
-                type="button"
-                className={viewingsOnline ? "choice active" : "choice"}
-                aria-pressed={viewingsOnline}
-                onClick={() => setViewingsOnline(true)}
-              >
-                Trực tuyến
+                <Icon name="refresh" size={16} />
               </button>
             </div>
-            <button
-              className="button outline small"
-              onClick={() => void loadViews()}
-              disabled={viewsLoading}
-            >
-              <Icon name="refresh" size={16} />
-              Đọc lại
-            </button>
           </div>
           {(viewsLoading || !viewsLoaded) && !shownViewings.length ? (
             <LoadingState label="Đang tải lịch xem phòng…" />
           ) : (
-            <ViewingList
+            <ViewingCalendar
               items={shownViewings}
-              onFeedback={(id, rating, note) => {
-                void mutate(async () => {
-                  await api.post(`/viewings/${id}/feedback`, {
-                    rating,
-                    note: note || null,
-                  });
-                  await loadViews();
-                });
-              }}
-              onAction={(id, action) => {
-                void mutate(async () => {
-                  // choose_time gửi giờ mới (ngày mai,
-                  // khung sáng, +07:00) để máy chủ cập nhật requested_at thật.
-                  const body =
-                    action === "choose_time"
-                      ? {
-                          action,
-                          requested_at: new Date(
-                            `${new Date(Date.now() + 86400000)
-                              .toISOString()
-                              .slice(0, 10)}T08:00:00+07:00`,
-                          ).toISOString(),
-                          time_slot: "morning",
-                        }
-                      : { action };
-                  await api.post(`/viewings/${id}/actions`, body);
-                  await loadViews();
-                });
-              }}
+              renderDay={(dayItems) => (
+                <ViewingList
+                  items={dayItems}
+                  onJoin={(id) => {
+                    // Chỉ để báo bên kia; lỗi không chặn việc vào phòng.
+                    void api.post(`/viewings/${id}/join`, {}).catch(() => {});
+                  }}
+                  onFeedback={(id, rating, note) => {
+                    void mutate(async () => {
+                      await api.post(`/viewings/${id}/feedback`, {
+                        rating,
+                        note: note || null,
+                      });
+                      await loadViews();
+                    });
+                  }}
+                  onAction={(id, action) => {
+                    void mutate(async () => {
+                      // choose_time gửi giờ mới (ngày mai,
+                      // khung sáng, +07:00) để máy chủ cập nhật requested_at thật.
+                      const body =
+                        action === "choose_time"
+                          ? {
+                              action,
+                              requested_at: new Date(
+                                `${new Date(Date.now() + 86400000)
+                                  .toISOString()
+                                  .slice(0, 10)}T08:00:00+07:00`,
+                              ).toISOString(),
+                              time_slot: "morning",
+                            }
+                          : { action };
+                      await api.post(`/viewings/${id}/actions`, body);
+                      await loadViews();
+                    });
+                  }}
+                />
+              )}
             />
           )}
         </section>
@@ -1714,7 +1728,7 @@ export function RenterWorkspace({
                         onClick={() => {
                           // Danh sách gợi ý thuộc phiên; về đúng màn list của
                           // khách rồi cuộn tới bảng kết quả (cùng cơ chế điều
-                          // hướng với openConversation, không phụ thuộc provider).
+                          // hướng bằng history, không phụ thuộc provider).
                           setSideView("rooms");
                           setShowMap(true);
                           window.history.pushState(null, "", "/tro-ly-ai");

@@ -24,7 +24,6 @@ export function Login({
     [password, setPassword] = useState(""),
     [showPassword, setShowPassword] = useState(false),
     [busy, setBusy] = useState(false),
-    [role, setRole] = useState<"renter" | "owner">("renter"),
     [forgotOpen, setForgotOpen] = useState(false),
     [forgotUsername, setForgotUsername] = useState(""),
     [forgotBusy, setForgotBusy] = useState(false),
@@ -82,30 +81,9 @@ export function Login({
         <div className="auth-card">
           <h1>Đăng nhập HomeMatch</h1>
           <p className="auth-sub">
-            {role === "renter"
-              ? "Trợ lý sẽ ghi nhớ khu vực, ngân sách và số người ở mà bạn đã chia sẻ."
-              : "Quản lý tin đăng, hợp đồng và hóa đơn trong cổng chủ nhà."}
+            Một tài khoản cho cả người thuê và chủ nhà: tìm phòng cùng trợ lý,
+            hoặc quản lý tin đăng, hợp đồng và hóa đơn.
           </p>
-          <div
-            className="auth-toggle"
-            role="group"
-            aria-label="Chọn loại tài khoản"
-          >
-            <button
-              type="button"
-              aria-pressed={role === "renter"}
-              onClick={() => setRole("renter")}
-            >
-              Người thuê
-            </button>
-            <button
-              type="button"
-              aria-pressed={role === "owner"}
-              onClick={() => setRole("owner")}
-            >
-              Chủ nhà
-            </button>
-          </div>
           {pendingNeed && (
             <div className="pending-need">
               <div className="pending-need-icon">

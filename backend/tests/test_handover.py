@@ -26,10 +26,12 @@ def test_handover_from_chat_publishes_conversation_without_income(service, rente
         "SELECT context_json FROM hm_conversations WHERE id=?", (reply["conversation_id"],)).fetchone()
     blob = row["context_json"] or "{}"
     assert "monthly_income_vnd" not in blob and "20000000" not in blob
-    # Chủ nhà nhận thông báo hội thoại mới.
-    rows = service.repo.db.execute(
-        "SELECT kind FROM hm_notifications WHERE user_id=?", (landlord.id,)).fetchall()
-    assert any(item["kind"] == "conversation_started" for item in rows)
+    # Chủ nhà thấy hội thoại mới qua biểu tượng tin nhắn (chưa đọc), không qua chuông.
+    assert service.conversations_unread(landlord)["unread"] == 1
+    assert service.conversations(landlord)[0]["unread"] == 1
+    assert service.notifications(landlord)["unread"] == 0
+    service.conversation_messages(landlord, reply["conversation_id"])
+    assert service.conversations_unread(landlord)["unread"] == 0
 
 
 def test_handover_without_a_named_room_asks_with_visible_options(service, renter, profile):
