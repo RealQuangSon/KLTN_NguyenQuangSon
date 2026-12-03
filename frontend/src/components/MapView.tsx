@@ -89,6 +89,28 @@ const bandFor = (monthly: number | null | undefined) =>
     ? null
     : (PRICE_BANDS.find((band) => monthly <= band.max) ?? null);
 // URL tuyệt đối tới file worker do plugin vite phục vụ (dev) hoặc emit (build).
+// Ghim vị trí (giọt nước màu nhấn, lõi trắng) cho marker kiểu "location".
+const SVG_NS = "http://www.w3.org/2000/svg";
+const locationPinSvg = () => {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("width", "40");
+  svg.setAttribute("height", "40");
+  svg.setAttribute("aria-hidden", "true");
+  const drop = document.createElementNS(SVG_NS, "path");
+  drop.setAttribute(
+    "d",
+    "M12 1.5c-4.3 0-7.75 3.4-7.75 7.6 0 5.7 7.75 13.4 7.75 13.4s7.75-7.7 7.75-13.4c0-4.2-3.45-7.6-7.75-7.6z",
+  );
+  drop.setAttribute("class", "pin-body");
+  const core = document.createElementNS(SVG_NS, "circle");
+  core.setAttribute("cx", "12");
+  core.setAttribute("cy", "9.2");
+  core.setAttribute("r", "2.9");
+  core.setAttribute("fill", "#fff");
+  svg.append(drop, core);
+  return svg;
+};
 const workerHref = () =>
   new URL("/maplibre-gl-worker.mjs", document.baseURI).href;
 export function MapView({
@@ -100,6 +122,7 @@ export function MapView({
   anchor = null,
   route = null,
   overlay,
+  marker = "price",
 }: {
   pins: MapPin[];
   selectedId?: string | null;
@@ -114,6 +137,9 @@ export function MapView({
   route?: MapRoute | null;
   // Khung nổi góc phải trên (bảng chỉ đường của trang cha).
   overlay?: ReactNode;
+  // "price": pill giá tháng (danh sách nhiều căn); "location": ghim vị trí,
+  // dùng ở trang một tin, nơi giá đã hiện ngay trên trang.
+  marker?: "price" | "location";
 }) {
   const host = useRef<HTMLDivElement>(null);
   const [error, setError] = useState<string | null>(null);
@@ -166,6 +192,8 @@ export function MapView({
   latestSelect.current = onSelect;
   const savedRef = useRef(savedIds);
   savedRef.current = savedIds;
+  const markerKindRef = useRef(marker);
+  markerKindRef.current = marker;
   const toggleSaveRef = useRef(onToggleSave);
   toggleSaveRef.current = onToggleSave;
   // Như pins: so theo nội dung để trang cha dựng object mới mỗi render không
@@ -455,11 +483,12 @@ export function MapView({
       pinsRef.current.set(pin.id, pin);
       let marker = markersRef.current.get(pin.id);
       if (!marker) {
+        const asPin = markerKindRef.current === "location";
         const pill = document.createElement("button");
         pill.type = "button";
-        pill.className = "map-price-marker";
-        const span = document.createElement("span");
-        pill.appendChild(span);
+        pill.className = asPin ? "map-location-marker" : "map-price-marker";
+        if (asPin) pill.appendChild(locationPinSvg());
+        else pill.appendChild(document.createElement("span"));
         pill.addEventListener("click", (event) => {
           event.stopPropagation();
           // Đọc pin mới nhất: giá/dữ liệu có thể đổi mà marker không được tạo lại.
@@ -474,7 +503,10 @@ export function MapView({
           if (latest) openPopup(latest, false);
         });
         pill.addEventListener("mouseleave", scheduleClose);
-        marker = new mod.Marker({ element: pill })
+        marker = new mod.Marker({
+          element: pill,
+          anchor: asPin ? "bottom" : "center",
+        })
           .setLngLat([pin.longitude!, pin.latitude!])
           .addTo(map);
         markersRef.current.set(pin.id, marker);
@@ -666,6 +698,11 @@ export function MapView({
     const pin = pinsRef.current.get(id);
     if (!marker || !pin) return;
     const pill = marker.getElement() as HTMLElement;
+    if (markerKindRef.current === "location") {
+      pill.title = `${roomTitle(pin.title)} · vị trí gần đúng`;
+      pill.setAttribute("aria-label", pill.title);
+      return;
+    }
     const span = pill.firstElementChild as HTMLElement | null;
     if (!span) return;
     const band = bandFor(pin.monthly);
@@ -681,9 +718,9 @@ export function MapView({
     span.replaceChildren(dot, priceShortLabel(pin.monthly));
     pill.title = `${roomTitle(pin.title)} · vị trí gần đúng`;
   };
-  const hasLegend = placed.some(
-    (pin) => pin.monthly != null && Number.isFinite(pin.monthly),
-  );
+  const hasLegend =
+    marker === "price" &&
+    placed.some((pin) => pin.monthly != null && Number.isFinite(pin.monthly));
   return (
     <div className="map-view">
       {error ? (

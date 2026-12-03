@@ -3690,6 +3690,44 @@ input[aria-invalid="true"] {
   border-color: #f8d2dc;
   color: var(--accent);
 }
+/* Trang một tin: ghim vị trí thay cho pill giá (giá đã hiện trên trang). */
+.map-location-marker {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  line-height: 0;
+  filter: drop-shadow(0 2px 3px #1f273359);
+}
+.map-location-marker .pin-body {
+  fill: var(--accent);
+  stroke: #fff;
+  stroke-width: 1.2;
+}
+.maplibregl-marker.map-location-marker {
+  z-index: 2;
+}
+.listing-map-address {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0 0 10px;
+  color: var(--ink);
+}
+.listing-map-address svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+  color: var(--accent);
+}
+.listing-map-address small {
+  color: var(--muted);
+}
+.listing-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 10px;
+}
 .listing-map-links {
   display: flex;
   gap: 14px;

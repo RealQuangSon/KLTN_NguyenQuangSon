@@ -11,6 +11,7 @@ import {
   CostBreakdown,
   DescriptionText,
   EmptyState,
+  Icon,
   PosterBadge,
   PromotionBadge,
   SpecList,
@@ -45,6 +46,12 @@ export function PublicListing({ roomId }: { roomId: string }) {
   // D-4: gửi token nếu đã đăng nhập — người đã đăng nhập thấy tên người đăng
   // trong khối liên hệ và đặt lịch được; khách ẩn danh vẫn xem được tin.
   const signedIn = Boolean(sessionStorage.getItem("homematch.token"));
+  // Quay lại trang trước trong lịch sử; tin mở thẳng từ link chia sẻ (tab mới,
+  // không có trang trước) thì về tìm kiếm.
+  const goBack = () => {
+    if (window.history.length > 1) window.history.back();
+    else window.location.assign("/tim-kiem");
+  };
   const api = useMemo(
     () => new Api(sessionStorage.getItem("homematch.token"), () => {}),
     [],
@@ -101,6 +108,13 @@ export function PublicListing({ roomId }: { roomId: string }) {
           </a>
         )}
       </header>
+      <button
+        type="button"
+        className="text-button listing-back"
+        onClick={goBack}
+      >
+        <Icon name="back" size={14} /> Quay lại
+      </button>
       <section className="panel listing-detail">
         {error ? (
           <EmptyState
@@ -223,9 +237,21 @@ export function PublicListing({ roomId }: { roomId: string }) {
               </section>
               <section className="listing-detail-section">
                 <h2>Vị trí trên bản đồ</h2>
+                <p className="listing-map-address">
+                  <Icon name="pin" size={15} />
+                  <span>
+                    {[addressLine(room) || room.area, room.city]
+                      .filter(Boolean)
+                      .join(", ")}
+                    {room.location_accuracy !== "exact" && (
+                      <small> · vị trí gần đúng</small>
+                    )}
+                  </span>
+                </p>
                 {mapOpen ? (
                   <>
                     <MapView
+                      marker="location"
                       pins={[
                         {
                           ...room,
