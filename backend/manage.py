@@ -327,10 +327,10 @@ def _strip_legacy_marker(service: HomeMatchService) -> None:
     if db.postgres:
         columns = [(row["table_name"], row["column_name"]) for row in db.execute(
             "SELECT table_name,column_name FROM information_schema.columns WHERE table_schema=current_schema() "
-            "AND table_name LIKE 'hm_%' AND data_type IN ('text','character varying')").fetchall()]
+            "AND table_name LIKE ? AND data_type IN ('text','character varying')", ("hm_%",)).fetchall()]
     else:
         tables = [row["name"] for row in db.execute(
-            "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'hm_%'").fetchall()]
+            "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE ?", ("hm_%",)).fetchall()]
         columns = [(table, row["name"]) for table in tables
                    for row in db.execute(f"PRAGMA table_info({table})").fetchall()
                    if (row["type"] or "").upper() == "TEXT"]
