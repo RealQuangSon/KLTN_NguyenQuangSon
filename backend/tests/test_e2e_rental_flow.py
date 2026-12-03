@@ -389,6 +389,49 @@ def test_crawled_branch_concierge_queue(service):
             assert lease.status_code in (403, 404)  # concierge: không thuộc owner nào
 
 
+def test_crawled_viewing_goes_to_demo_landlord_when_flag_set(service):
+    """HOMEMATCH_CRAWLED_VIEWING_HANDLER=landlord: lịch tin cào giao cho chủ nhà
+    demo của tin (room.landlord), owner thấy, được báo, xác nhận và tạo hợp đồng."""
+    service.crawled_viewing_handler = "landlord"
+    service.catalog.import_rooms([_crawled_room().model_copy(update={"landlord_id": "owner2"})])
+    with _client(service) as client:
+        renter = _login(client, "renter")
+        owner = _login(client, "owner2")
+        other = _login(client, "owner1")
+        admin = _login(client, "admin")
+        auth = lambda token: {"Authorization": f"Bearer {token}"}  # noqa: E731
+
+        booked = _book(client, renter, "chotot-e2e-1", key_suffix="landlord-flag")
+        assert booked.status_code == 201, booked.text
+        viewing = booked.json()
+        assert viewing["handler"] == "landlord" and viewing["landlord_id"] == "owner2"
+
+        assert viewing["id"] in {item["id"] for item in client.get("/viewings", headers=auth(owner)).json()}
+        assert viewing["id"] not in {item["id"] for item in client.get("/viewings", headers=auth(other)).json()}
+        assert viewing["id"] not in {row["id"] for row in client.get("/admin/viewings", headers=auth(admin)).json()}
+        notes = client.get("/notifications", headers=auth(owner)).json()
+        notes = notes.get("items", notes)
+        assert any(item.get("kind") == "viewing_requested" and "chotot-e2e-1" in item.get("body", "")
+                   for item in notes)
+
+        for action in ("confirm", "complete"):
+            done = client.post(f"/viewings/{viewing['id']}/actions", headers=auth(owner), json={"action": action})
+            assert done.status_code == 200, done.text
+        from datetime import date
+        lease = client.post("/landlord/leases", headers=auth(owner), json={
+            "room_id": "chotot-e2e-1", "viewing_id": viewing["id"],
+            "start_date": (date.today() + timedelta(days=1)).isoformat(),
+            "end_date": (date.today() + timedelta(days=30)).isoformat()})
+        assert lease.status_code == 201, lease.text
+
+
+def test_crawled_viewing_handler_rejects_unknown_value(monkeypatch, tmp_path):
+    from backend.app.service import HomeMatchService
+    monkeypatch.setenv("HOMEMATCH_CRAWLED_VIEWING_HANDLER", "owner")
+    with pytest.raises(ValueError, match="HOMEMATCH_CRAWLED_VIEWING_HANDLER"):
+        HomeMatchService(tmp_path / "x.sqlite")
+
+
 # --- A1 (15/11): link tin gốc của hàng đợi điều phối lấy từ `source` của phòng ---
 
 

@@ -40,7 +40,7 @@ from .interpreter import (DemoInterpreter, OpenAIInterpreter, Interpreter, budge
                           income_amount, income_question, income_without_budget, make_interpreter, redact, relative_budget,
                           rent_budget_hint, strip_income, NEAR_PLACE)
 from .meeting import meeting_url
-from .locations import city_for_area, find_unsupported_city, resolve_place
+from .locations import MERGED_INTO_HCM, city_for_area, find_unsupported_city, resolve_place
 from .models import (AMENITY_KEYS, Actor, CatalogStatus, CostRequest, Destination,
                      DomainError, DraftPatch, DraftProfile, Profile, RoomInput, RoomUpdate, Scenario,
                      SimulationRequest, redact_destination)
@@ -152,6 +152,11 @@ class HomeMatchService:
         self.matching_method = os.getenv("HOMEMATCH_MATCHING_METHOD", "B1")
         if self.matching_method not in {"B1", "P"}:
             raise ValueError("HOMEMATCH_MATCHING_METHOD must be B1 or P")
+        # Bên xử lý lịch xem tin cào: concierge (mặc định, admin điều phối) hoặc
+        # landlord (demo: giao cho tài khoản chủ nhà demo gắn với tin, owner1/owner2).
+        self.crawled_viewing_handler = os.getenv("HOMEMATCH_CRAWLED_VIEWING_HANDLER", "concierge").strip().lower()
+        if self.crawled_viewing_handler not in {"concierge", "landlord"}:
+            raise ValueError("HOMEMATCH_CRAWLED_VIEWING_HANDLER must be concierge or landlord")
         try:
             self._initialize(db_path, catalog, interpreter)
         except Exception:
@@ -835,7 +840,12 @@ class HomeMatchService:
         chọn thành phố khi nháp chưa có. Không ghi nháp, không tìm, không công bố, 0 LLM."""
         name = find_unsupported_city(text)
         question = "Bạn muốn tìm ở TP.HCM hay Hà Nội?"
-        message = f"HomeMatch hiện chỉ có phòng ở TP.HCM và Hà Nội, chưa có tin ở {name}. {question}"
+        if name in MERGED_INTO_HCM:
+            # Từ 01/07/2025 Bình Dương và Bà Rịa - Vũng Tàu thuộc TP.HCM: không nói là "ngoài TP.HCM".
+            message = (f"Từ 01/07/2025 khu {name} cũ đã thuộc TP.HCM, nhưng HomeMatch mới có phòng ở "
+                       f"TP.HCM cũ và Hà Nội, chưa có tin ở khu {name}. {question}")
+        else:
+            message = f"HomeMatch hiện chỉ có phòng ở TP.HCM và Hà Nội, chưa có tin ở {name}. {question}"
         clarification = None
         try:
             from . import clarify as clarify_layer
@@ -967,8 +977,8 @@ class HomeMatchService:
             kind = place_ref
         elif place_ref in {"named", "none"} and kind in {"current", "personal"}:
             kind = None
-        from .locations import stated_area
-        return {"city": find_city(text) or city_for_area(find_area(text)),
+        from .locations import stated_area, ward_city
+        return {"city": find_city(text) or city_for_area(find_area(text)) or ward_city(text),
                 "district": stated_area(text),
                 "range": budget_range(text), "area": area_m2_hint(text), "cheapest": wants_cheapest(text),
                 "approx": budget_approx_hint(text),
@@ -2383,11 +2393,13 @@ class HomeMatchService:
             items = [listings.listing_card(room, people) for room in rooms]
             return {"items": items, "advice": advisor.advise(items, budget=budget, preferences=preferences)}
 
-    @staticmethod
-    def _resolve_viewing_handler(room) -> tuple[str, str | None]:
+    def _resolve_viewing_handler(self, room) -> tuple[str, str | None]:
         """E-02: tin cào (source thuộc CRAWLED_SOURCE_PREFIXES) do điều phối viên
-        xử lý — handler='concierge', landlord_id NULL; tin chủ nhà giữ nguyên."""
-        if room.source.startswith(listings.CRAWLED_SOURCE_PREFIXES):
+        xử lý — handler='concierge', landlord_id NULL; tin chủ nhà giữ nguyên.
+        HOMEMATCH_CRAWLED_VIEWING_HANDLER=landlord (demo) giao lịch tin cào cho
+        tài khoản chủ nhà demo của tin (room.landlord), như tin chủ nhà."""
+        if room.source.startswith(listings.CRAWLED_SOURCE_PREFIXES) \
+                and self.crawled_viewing_handler == "concierge":
             return "concierge", None
         return "landlord", room.landlord
 
@@ -2795,6 +2807,10 @@ class HomeMatchService:
                                                old_requested_at=old_requested_at)
             if updated is None:
                 raise DomainError("viewing_conflict", "Lịch xem đã ở trạng thái khác.", 409)
+            if viewing["status"] == "confirmed":
+                # Rời trạng thái đã xác nhận (xem xong, hủy, đổi giờ…): thẻ "vào
+                # phòng ngay" của lịch này không còn đúng nên không bật lên nữa.
+                notifications.retire_by_prefix(self.repo, f"viewing_join:{viewing['id']}:")
             self._notify_viewing_action(viewing, updated, actor, action)
             return self._viewing_projection(updated, actor)
 

@@ -198,6 +198,10 @@ def test_landlord_opens_the_online_room_and_the_renter_is_told_at_once(two_landl
     assert two_landlords.join_viewing_meeting(viewing["id"], renter)["notified"] is False
     assert [item["title"] for item in joined(owner)] == ["Khách đã vào phòng xem trực tuyến"]
     assert len(joined(renter)) == 1
+    assert joined(renter)[0]["read_at"] is None
+    # Xem xong thì thẻ "vào phòng ngay" thôi bật lên ở cả hai phía.
+    two_landlords.viewing_action(viewing["id"], owner, "complete")
+    assert all(item["read_at"] for item in joined(renter) + joined(owner))
 
 
 def test_offline_viewing_has_no_online_room(two_landlords, renter):

@@ -63,3 +63,38 @@ def test_frontend_location_list_matches_backend_dictionary():
         elif match := re.match(r'\s*"(.+)",', line):
             parsed[city].append(match[1])
     assert parsed == {city: list(areas) for city, areas in AREA_ALIASES.items()}
+
+
+# 04/12: phường/xã sau sáp nhập 01/07/2025 (data/wards.json lập từ catalog Chợ Tốt).
+@pytest.mark.parametrize(("text", "area"), [
+    ("tìm phòng phường Tân Sơn", "Quận Tân Bình"),          # phường mới
+    ("p.Thạnh Mỹ Tây tầm 5 triệu", "Quận Bình Thạnh"),     # viết tắt "p."
+    ("phòng ở phường Dịch Vọng", "Quận Cầu Giấy"),          # phường cũ
+    ("xã Bát Tràng", "Huyện Gia Lâm"),
+    ("phòng Gia Lâm", "Huyện Gia Lâm"),                     # huyện mới thêm
+    ("Hóc Môn", "Huyện Hóc Môn"),
+])
+def test_ward_resolves_to_its_old_district(text, area):
+    from backend.app.locations import stated_area
+    assert find_area(text) == area
+    assert stated_area(text) == area
+
+
+@pytest.mark.parametrize("text", [
+    "phường Nghĩa Đô",       # trải Cầu Giấy và Bắc Từ Liêm: không đoán quận
+    "gần Bách Khoa",         # tên trường, không có tiền tố phường
+    "phòng ở Sài Gòn",       # tên thành phố, không phải phường Sài Gòn
+])
+def test_ward_lookup_never_guesses(text):
+    assert find_area(text) is None
+
+
+def test_multi_district_ward_still_pins_city():
+    from backend.app.locations import ward_city
+    assert ward_city("phường Nghĩa Đô") == "Hà Nội"
+    assert ward_city("gần Bách Khoa") is None
+
+
+def test_negated_ward_is_not_a_stated_area():
+    from backend.app.locations import stated_area
+    assert stated_area("không muốn ở phường Tân Sơn") is None

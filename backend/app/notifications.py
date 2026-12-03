@@ -56,3 +56,14 @@ def mark_read(repo, user_id: str, notification_id: str | None = None):
         else:
             repo.db.execute("UPDATE hm_notifications SET read_at=? WHERE id=? AND user_id=?",
                             (utc_now(), notification_id, user_id))
+
+
+def retire_by_prefix(repo, dedup_prefix: str) -> None:
+    """Mark unread notices whose dedup key starts with the prefix as read.
+
+    04/12: a "room is open, join now" notice must stop popping up once the
+    viewing is no longer confirmed (done, cancelled, moved). The prefix is a
+    parameter: a literal % in the SQL breaks psycopg placeholders."""
+    with repo.db:
+        repo.db.execute("UPDATE hm_notifications SET read_at=? WHERE read_at IS NULL AND dedup_key LIKE ?",
+                        (utc_now(), dedup_prefix + "%"))

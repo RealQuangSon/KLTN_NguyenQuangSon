@@ -37,6 +37,8 @@ _HCM_NAMED = {
     "TP. Thủ Đức": ("thu duc", "quan 9", "q9", "q 9"),
     "Huyện Bình Chánh": ("binh chanh",),
     "Huyện Nhà Bè": ("nha be",),
+    "Huyện Hóc Môn": ("hoc mon",),
+    "Huyện Củ Chi": ("cu chi",),
 }
 _HANOI_NAMED = {
     "Quận Ba Đình": ("ba dinh",),
@@ -51,6 +53,14 @@ _HANOI_NAMED = {
     "Quận Bắc Từ Liêm": ("bac tu liem",),
     "Quận Nam Từ Liêm": ("nam tu liem",),
     "Quận Hà Đông": ("ha dong",),
+    # 04/12: các huyện có phòng thật trong catalog Chợ Tốt (Gia Lâm ~190 tin).
+    "Huyện Gia Lâm": ("gia lam",),
+    "Huyện Thanh Trì": ("thanh tri",),
+    "Huyện Hoài Đức": ("hoai duc",),
+    "Huyện Đông Anh": ("dong anh",),
+    "Huyện Thanh Oai": ("thanh oai",),
+    "Huyện Chương Mỹ": ("chuong my",),
+    "Huyện Đan Phượng": ("dan phuong",),
 }
 AREA_ALIASES: dict[str, dict[str, tuple[str, ...]]] = {
     "TP.HCM": {**_HCM_NUMBERED, **_HCM_NAMED},
@@ -76,6 +86,70 @@ _AREA_PATTERNS = sorted(
 )
 
 
+# --- 04/12: phường/xã sau sáp nhập 01/07/2025 → quận cũ của kho ---
+# Bảng data/wards.json lập từ catalog Chợ Tốt (data.build_wards): mỗi tên phường mới hoặc
+# cũ kèm số tin theo quận cũ. Chỉ nhận khi khách gõ RÕ tiền tố "phường/p./xã/thị trấn",
+# vì tên trần va với địa danh khác ("gần Bách Khoa" là trường, không phải phường Bách
+# Khoa; "Sài Gòn" là thành phố, không phải phường Sài Gòn). Phường số ("Phường 15") có ở
+# nhiều quận nên bỏ. Phường trải nhiều quận cũ thì không đoán quận.
+_WARDS_PATH = Path(os.getenv(
+    "HOMEMATCH_WARDS_PATH", Path(__file__).resolve().parents[2] / "data" / "wards.json"))
+_WARD_PREFIXES = ("phuong", "p", "xa", "thi tran", "tt")
+_WARD_KIND = re.compile(r"^(?:phuong|xa|thi tran)\s+")
+_WARD_MIN_SHARE = 0.1  # quận chiếm dưới 10% tin của phường coi là nhãn sai của tin đăng
+
+
+def _load_wards() -> dict[tuple[str, str], dict]:
+    if not _WARDS_PATH.exists():
+        return {}
+    merged: dict[tuple[str, str], dict] = {}
+    for item in json.loads(_WARDS_PATH.read_text(encoding="utf-8")).get("wards", []):
+        bare = _WARD_KIND.sub("", fold(item["name"]))
+        if not bare or bare.isdigit():
+            continue
+        entry = merged.setdefault((item["city"], bare), {"names": [], "counts": {}})
+        entry["names"].append(item["name"])
+        for area, count in item["areas"].items():
+            entry["counts"][area] = entry["counts"].get(area, 0) + count
+    wards = {}
+    for key, entry in merged.items():
+        total = sum(entry["counts"].values())
+        areas = sorted(area for area, count in entry["counts"].items() if count >= total * _WARD_MIN_SHARE)
+        wards[key] = {"name": entry["names"][0], "city": key[0], "areas": areas}
+    return wards
+
+
+_WARDS = _load_wards()
+_WARD_PATTERNS = sorted(
+    ((ward, alias, _pattern(alias)) for (_, bare), ward in _WARDS.items()
+     for alias in (f"{prefix} {bare}" for prefix in _WARD_PREFIXES)),
+    key=lambda item: -len(item[1]),
+)
+
+
+def find_wards(text: str, city: str | None = None) -> list[dict]:
+    """Mọi phường/xã khách gõ kèm tiền tố, mỗi mục {name, city, areas}; `city` giới hạn
+    khi đã biết. Cùng một tên ở cả hai thành phố mà chưa biết thành phố thì trả cả hai."""
+    value = fold(text)
+    found: dict[tuple[str, str], dict] = {}
+    for ward, _, pattern in _WARD_PATTERNS:
+        if (city is None or ward["city"] == city) and pattern.search(value):
+            found.setdefault((ward["city"], ward["name"]), ward)
+    return list(found.values())
+
+
+def _ward_area(text: str, city: str | None = None) -> str | None:
+    """Quận cũ duy nhất của phường khách nêu; nhiều phường/quận hoặc không có → None."""
+    areas = {(ward["city"], area) for ward in find_wards(text, city) for area in ward["areas"]}
+    return areas.pop()[1] if len(areas) == 1 else None
+
+
+def ward_city(text: str) -> str | None:
+    """Thành phố của phường khách nêu, kể cả phường trải nhiều quận cũ (cùng một thành phố)."""
+    cities = {ward["city"] for ward in find_wards(text)}
+    return cities.pop() if len(cities) == 1 else None
+
+
 def find_city(text: str) -> str | None:
     value = fold(text)
     found = {city for city, pattern in _CITY_PATTERNS if pattern.search(value)}
@@ -83,12 +157,13 @@ def find_city(text: str) -> str | None:
 
 
 def find_area(text: str, city: str | None = None) -> str | None:
-    """First area named in the text, restricted to `city` when it is known."""
+    """First area named in the text, restricted to `city` when it is known. A district
+    name wins; otherwise a prefixed ward that sits in a single old district."""
     value = fold(text)
     for area_city, area, _, pattern in _AREA_PATTERNS:
         if (city is None or area_city == city) and pattern.search(value):
             return area
-    return None
+    return _ward_area(text, city)
 
 
 def city_for_area(area: str | None) -> str | None:
@@ -123,6 +198,12 @@ def stated_area(text: str) -> str | None:
             if _AREA_NEGATION_BEFORE.search(value[:match.start()]):
                 return None
             found.add(area)
+    # 04/12: phường gõ kèm tiền tố cũng là nơi nêu rõ; phường trải nhiều quận → mơ hồ.
+    for ward, _, pattern in _WARD_PATTERNS:
+        for match in pattern.finditer(value):
+            if _AREA_NEGATION_BEFORE.search(value[:match.start()]):
+                return None
+            found.update(ward["areas"])
     return found.pop() if len(found) == 1 else None
 
 
@@ -177,6 +258,10 @@ _OOC_PATTERNS = [
      re.compile(r"(?:" + _LOCATIVE + r"|^)(?:" + risky + r")(?![\w])") if risky else None,
      re.compile(_STREET_BEFORE + r"(?<![\w])(?:" + plain + r")(?![\w])") if plain else None)
     for name, accent, risky, plain in _OUT_OF_COVERAGE]
+
+
+# Từ 01/07/2025 hai tỉnh này thuộc TP.HCM; kho vẫn chưa có tin ở đó nên chỉ đổi cách nói.
+MERGED_INTO_HCM = frozenset({"Bình Dương", "Vũng Tàu"})
 
 
 def find_unsupported_city(text: str) -> str | None:

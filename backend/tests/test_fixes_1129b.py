@@ -548,3 +548,30 @@ def test_needs_page_can_clear_money_but_never_write_it(tmp_path, renter):
         assert (draft.city, draft.area, draft.budget_hint_vnd, draft.must_amenities) == (None, None, None, [])
     finally:
         service.close()
+
+
+def test_merged_province_reply_says_it_now_belongs_to_hcm(tmp_path, monkeypatch, renter):
+    # 04/12: từ 01/07/2025 Bình Dương thuộc TP.HCM — không nói là "ngoài TP.HCM".
+    monkeypatch.setenv("HOMEMATCH_CATALOG_PATH", "data/catalog/rooms.json")
+    service = HomeMatchService(tmp_path / "ooc-merged.sqlite")
+    try:
+        sid = service.create_session(renter)["session_id"]
+        reply = service.message(sid, renter, "tìm trọ ở Thủ Dầu Một tầm 3 triệu")
+        assert reply["status"] != "published"
+        assert "đã thuộc TP.HCM" in reply["message"] and "Bình Dương" in reply["message"]
+        assert service.session(sid, renter)["draft"]["city"] is None
+    finally:
+        service.close()
+
+
+def test_ward_sentence_pins_city_and_old_district(tmp_path, monkeypatch, renter):
+    # 04/12: "phường Tân Sơn" (tên sau sáp nhập) → TP.HCM, khu Tân Bình cũ.
+    monkeypatch.setenv("HOMEMATCH_CATALOG_PATH", "data/catalog/rooms.json")
+    service = HomeMatchService(tmp_path / "ward.sqlite")
+    try:
+        sid = service.create_session(renter)["session_id"]
+        service.message(sid, renter, "tìm phòng trọ phường Tân Sơn tầm 4 triệu cho 1 người")
+        draft = service.session(sid, renter)["draft"]
+        assert draft["city"] == "TP.HCM" and draft["area"] == "Quận Tân Bình"
+    finally:
+        service.close()

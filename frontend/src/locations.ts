@@ -22,6 +22,8 @@ export const cityAreas: Record<string, string[]> = {
     "TP. Thủ Đức",
     "Huyện Bình Chánh",
     "Huyện Nhà Bè",
+    "Huyện Hóc Môn",
+    "Huyện Củ Chi",
   ],
   "Hà Nội": [
     "Quận Ba Đình",
@@ -36,6 +38,13 @@ export const cityAreas: Record<string, string[]> = {
     "Quận Bắc Từ Liêm",
     "Quận Nam Từ Liêm",
     "Quận Hà Đông",
+    "Huyện Gia Lâm",
+    "Huyện Thanh Trì",
+    "Huyện Hoài Đức",
+    "Huyện Đông Anh",
+    "Huyện Thanh Oai",
+    "Huyện Chương Mỹ",
+    "Huyện Đan Phượng",
   ],
 };
 export const defaultDestination: Record<

@@ -1,0 +1,3738 @@
+{
+ "source": "Chợ Tốt snapshot chotot-2026-11-07-5k-r2",
+ "wards": [
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Phường Ba Đình",
+   "areas": {
+    "Quận Ba Đình": 9
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Phường Bạch Mai",
+   "areas": {
+    "Quận Hai Bà Trưng": 43
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Phường Bồ Đề",
+   "areas": {
+    "Quận Long Biên": 39
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Phường Chương Mỹ",
+   "areas": {
+    "Huyện Chương Mỹ": 1,
+    "Quận Hà Đông": 4
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Phường Cầu Giấy",
+   "areas": {
+    "Quận Cầu Giấy": 73
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Phường Cửa Nam",
+   "areas": {
+    "Quận Hoàn Kiếm": 5
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Phường Dương Nội",
+   "areas": {
+    "Quận Hà Đông": 7
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Phường Giảng Võ",
+   "areas": {
+    "Quận Ba Đình": 28
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Phường Hai Bà Trưng",
+   "areas": {
+    "Quận Hai Bà Trưng": 11
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Phường Hoàn Kiếm",
+   "areas": {
+    "Quận Hoàn Kiếm": 1
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Phường Hoàng Liệt",
+   "areas": {
+    "Quận Hoàng Mai": 39
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Phường Hoàng Mai",
+   "areas": {
+    "Quận Hoàng Mai": 22
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Phường Hà Đông",
+   "areas": {
+    "Quận Hà Đông": 72
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Phường Hồng Hà",
+   "areas": {
+    "Quận Ba Đình": 1,
+    "Quận Hai Bà Trưng": 12,
+    "Quận Hoàn Kiếm": 6,
+    "Quận Tây Hồ": 22
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Phường Khương Đình",
+   "areas": {
+    "Quận Thanh Xuân": 122
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Phường Kim Liên",
+   "areas": {
+    "Quận Đống Đa": 38
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Phường Kiến Hưng",
+   "areas": {
+    "Quận Hà Đông": 15
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Phường Long Biên",
+   "areas": {
+    "Quận Long Biên": 56
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Phường Láng",
+   "areas": {
+    "Quận Đống Đa": 54
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Phường Lĩnh Nam",
+   "areas": {
+    "Quận Hoàng Mai": 20
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Phường Nghĩa Đô",
+   "areas": {
+    "Quận Bắc Từ Liêm": 16,
+    "Quận Cầu Giấy": 47
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Phường Ngọc Hà",
+   "areas": {
+    "Quận Ba Đình": 42
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Phường Phú Diễn",
+   "areas": {
+    "Quận Bắc Từ Liêm": 18,
+    "Quận Cầu Giấy": 31
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Phường Phú Lương",
+   "areas": {
+    "Quận Hà Đông": 3
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Phường Phú Thượng",
+   "areas": {
+    "Quận Tây Hồ": 15
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Phường Phúc Lợi",
+   "areas": {
+    "Quận Long Biên": 8
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Phường Phương Liệt",
+   "areas": {
+    "Quận Thanh Xuân": 18
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Phường Thanh Liệt",
+   "areas": {
+    "Huyện Thanh Trì": 22
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Phường Thanh Xuân",
+   "areas": {
+    "Quận Thanh Xuân": 51
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Phường Thượng Cát",
+   "areas": {
+    "Quận Bắc Từ Liêm": 1
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Phường Tây Hồ",
+   "areas": {
+    "Quận Tây Hồ": 52
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Phường Tây Mỗ",
+   "areas": {
+    "Quận Nam Từ Liêm": 94
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Phường Tây Tựu",
+   "areas": {
+    "Quận Bắc Từ Liêm": 7
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Phường Tương Mai",
+   "areas": {
+    "Quận Hai Bà Trưng": 9,
+    "Quận Hoàng Mai": 32
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Phường Từ Liêm",
+   "areas": {
+    "Quận Nam Từ Liêm": 183
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Phường Việt Hưng",
+   "areas": {
+    "Quận Long Biên": 12
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Phường Văn Miếu - Quốc Tử Giám",
+   "areas": {
+    "Quận Đống Đa": 39
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Phường Vĩnh Hưng",
+   "areas": {
+    "Quận Hoàng Mai": 11
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Phường Vĩnh Tuy",
+   "areas": {
+    "Quận Hai Bà Trưng": 14,
+    "Quận Hoàng Mai": 19
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Phường Xuân Phương",
+   "areas": {
+    "Quận Nam Từ Liêm": 21
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Phường Xuân Đỉnh",
+   "areas": {
+    "Quận Bắc Từ Liêm": 32
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Phường Yên Hòa",
+   "areas": {
+    "Quận Cầu Giấy": 64
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Phường Yên Nghĩa",
+   "areas": {
+    "Quận Hà Đông": 9
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Phường Yên Sở",
+   "areas": {
+    "Quận Hoàng Mai": 8
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Phường Ô Chợ Dừa",
+   "areas": {
+    "Quận Đống Đa": 36
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Phường Đông Ngạc",
+   "areas": {
+    "Quận Bắc Từ Liêm": 25
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Phường Đại Mỗ",
+   "areas": {
+    "Quận Nam Từ Liêm": 9
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Phường Định Công",
+   "areas": {
+    "Quận Hoàng Mai": 105
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Phường Đống Đa",
+   "areas": {
+    "Quận Đống Đa": 20
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Xã An Khánh",
+   "areas": {
+    "Huyện Hoài Đức": 8
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Xã Bát Tràng",
+   "areas": {
+    "Huyện Gia Lâm": 67
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Xã Bình Minh",
+   "areas": {
+    "Huyện Thanh Oai": 1
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Xã Gia Lâm",
+   "areas": {
+    "Huyện Gia Lâm": 121
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Xã Hoài Đức",
+   "areas": {
+    "Huyện Hoài Đức": 17
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Xã Phù Đổng",
+   "areas": {
+    "Huyện Gia Lâm": 2
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Xã Sơn Đồng",
+   "areas": {
+    "Huyện Hoài Đức": 4
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Xã Thanh Trì",
+   "areas": {
+    "Huyện Thanh Trì": 15
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Xã Thuận An",
+   "areas": {
+    "Huyện Gia Lâm": 3
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Xã Vĩnh Thanh",
+   "areas": {
+    "Huyện Đông Anh": 1
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Xã Đan Phượng",
+   "areas": {
+    "Huyện Đan Phượng": 1
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Xã Đông Anh",
+   "areas": {
+    "Huyện Đông Anh": 2
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "2025",
+   "name": "Xã Đại Thanh",
+   "areas": {
+    "Huyện Thanh Trì": 14
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Biên Giang",
+   "areas": {
+    "Quận Hà Đông": 4
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Bách Khoa",
+   "areas": {
+    "Quận Hai Bà Trưng": 4
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Bùi Thị Xuân",
+   "areas": {
+    "Quận Hai Bà Trưng": 1
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Bưởi",
+   "areas": {
+    "Quận Tây Hồ": 16
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Bạch Mai",
+   "areas": {
+    "Quận Hai Bà Trưng": 11
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Bạch Đằng",
+   "areas": {
+    "Quận Hai Bà Trưng": 12
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Bồ Đề",
+   "areas": {
+    "Quận Long Biên": 30
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Chương Dương",
+   "areas": {
+    "Quận Hoàn Kiếm": 3
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Cát Linh",
+   "areas": {
+    "Quận Đống Đa": 13
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Cầu Diễn",
+   "areas": {
+    "Quận Nam Từ Liêm": 44
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Cầu Dền",
+   "areas": {
+    "Quận Hai Bà Trưng": 2
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Cống Vị",
+   "areas": {
+    "Quận Ba Đình": 14
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Cổ Nhuế 1",
+   "areas": {
+    "Quận Bắc Từ Liêm": 16
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Cổ Nhuế 2",
+   "areas": {
+    "Quận Bắc Từ Liêm": 17
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Cửa Nam",
+   "areas": {
+    "Quận Hoàn Kiếm": 2
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Cửa Đông",
+   "areas": {
+    "Quận Hoàn Kiếm": 1
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Dương Nội",
+   "areas": {
+    "Quận Hà Đông": 7
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Dịch Vọng",
+   "areas": {
+    "Quận Cầu Giấy": 61
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Dịch Vọng Hậu",
+   "areas": {
+    "Quận Cầu Giấy": 12
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Gia Thụy",
+   "areas": {
+    "Quận Long Biên": 1
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Giáp Bát",
+   "areas": {
+    "Quận Hoàng Mai": 4
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Giảng Võ",
+   "areas": {
+    "Quận Ba Đình": 19
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Hoàng Liệt",
+   "areas": {
+    "Quận Hoàng Mai": 39
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Hoàng Văn Thụ",
+   "areas": {
+    "Quận Hoàng Mai": 13
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Hà Cầu",
+   "areas": {
+    "Quận Hà Đông": 4
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Hàng Bột",
+   "areas": {
+    "Quận Đống Đa": 6
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Hạ Đình",
+   "areas": {
+    "Quận Thanh Xuân": 51
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Khâm Thiên",
+   "areas": {
+    "Quận Đống Đa": 11
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Khương Mai",
+   "areas": {
+    "Quận Thanh Xuân": 8
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Khương Thượng",
+   "areas": {
+    "Quận Đống Đa": 6
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Khương Trung",
+   "areas": {
+    "Quận Thanh Xuân": 10
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Khương Đình",
+   "areas": {
+    "Quận Thanh Xuân": 44
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Kim Giang",
+   "areas": {
+    "Quận Thanh Xuân": 8
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Kim Liên",
+   "areas": {
+    "Quận Đống Đa": 16
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Kim Mã",
+   "areas": {
+    "Quận Ba Đình": 5
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Kiến Hưng",
+   "areas": {
+    "Quận Hà Đông": 12
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường La Khê",
+   "areas": {
+    "Quận Hà Đông": 13
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Liên Mạc",
+   "areas": {
+    "Quận Bắc Từ Liêm": 1
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Liễu Giai",
+   "areas": {
+    "Quận Ba Đình": 7
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Long Biên",
+   "areas": {
+    "Quận Long Biên": 11
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Láng Hạ",
+   "areas": {
+    "Quận Đống Đa": 21
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Láng Thượng",
+   "areas": {
+    "Quận Đống Đa": 33
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Lê Đại Hành",
+   "areas": {
+    "Quận Hai Bà Trưng": 2
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Lĩnh Nam",
+   "areas": {
+    "Quận Hoàng Mai": 20
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Mai Dịch",
+   "areas": {
+    "Quận Cầu Giấy": 31
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Mai Động",
+   "areas": {
+    "Quận Hoàng Mai": 19
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Minh Khai",
+   "areas": {
+    "Quận Bắc Từ Liêm": 3,
+    "Quận Hai Bà Trưng": 13
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Mễ Trì",
+   "areas": {
+    "Quận Nam Từ Liêm": 31
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Mộ Lao",
+   "areas": {
+    "Quận Hà Đông": 6
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Mỹ Đình 1",
+   "areas": {
+    "Quận Nam Từ Liêm": 64
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Mỹ Đình 2",
+   "areas": {
+    "Quận Nam Từ Liêm": 32
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Nam Đồng",
+   "areas": {
+    "Quận Đống Đa": 3
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Nghĩa Tân",
+   "areas": {
+    "Quận Cầu Giấy": 6
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Nghĩa Đô",
+   "areas": {
+    "Quận Cầu Giấy": 20
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Nguyễn Du",
+   "areas": {
+    "Quận Hai Bà Trưng": 3
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Nguyễn Trãi",
+   "areas": {
+    "Quận Hà Đông": 1
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Ngã Tư Sở",
+   "areas": {
+    "Quận Đống Đa": 5
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Ngọc Hà",
+   "areas": {
+    "Quận Ba Đình": 15
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Ngọc Khánh",
+   "areas": {
+    "Quận Ba Đình": 3
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Ngọc Lâm",
+   "areas": {
+    "Quận Long Biên": 2
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Ngọc Thụy",
+   "areas": {
+    "Quận Long Biên": 6
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Nhân Chính",
+   "areas": {
+    "Quận Thanh Xuân": 21
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Nhật Tân",
+   "areas": {
+    "Quận Tây Hồ": 15
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Phan Chu Trinh",
+   "areas": {
+    "Quận Hoàn Kiếm": 1
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Phú Diễn",
+   "areas": {
+    "Quận Bắc Từ Liêm": 15
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Phú La",
+   "areas": {
+    "Quận Hà Đông": 3
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Phú Lương",
+   "areas": {
+    "Quận Hà Đông": 3
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Phú Thượng",
+   "areas": {
+    "Quận Tây Hồ": 15
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Phú Đô",
+   "areas": {
+    "Quận Nam Từ Liêm": 12
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Phúc Diễn",
+   "areas": {
+    "Quận Bắc Từ Liêm": 3
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Phúc La",
+   "areas": {
+    "Quận Hà Đông": 11
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Phúc Lợi",
+   "areas": {
+    "Quận Long Biên": 3
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Phúc Tân",
+   "areas": {
+    "Quận Hoàn Kiếm": 3
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Phúc Xá",
+   "areas": {
+    "Quận Ba Đình": 1
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Phúc Đồng",
+   "areas": {
+    "Quận Long Biên": 4
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Phương Canh",
+   "areas": {
+    "Quận Nam Từ Liêm": 7
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Phương Liên",
+   "areas": {
+    "Quận Đống Đa": 9
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Phương Liệt",
+   "areas": {
+    "Quận Thanh Xuân": 10
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Phương Mai",
+   "areas": {
+    "Quận Đống Đa": 6
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Phố Huế",
+   "areas": {
+    "Quận Hai Bà Trưng": 3
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Quan Hoa",
+   "areas": {
+    "Quận Cầu Giấy": 21
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Quang Trung",
+   "areas": {
+    "Quận Hà Đông": 5,
+    "Quận Đống Đa": 5
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Quảng An",
+   "areas": {
+    "Quận Tây Hồ": 14
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Quốc Tử Giám",
+   "areas": {
+    "Quận Đống Đa": 2
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Quỳnh Lôi",
+   "areas": {
+    "Quận Hai Bà Trưng": 3
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Quỳnh Mai",
+   "areas": {
+    "Quận Hai Bà Trưng": 2
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Sài Đồng",
+   "areas": {
+    "Quận Long Biên": 1
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Thanh Lương",
+   "areas": {
+    "Quận Hai Bà Trưng": 4
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Thanh Nhàn",
+   "areas": {
+    "Quận Hai Bà Trưng": 4
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Thanh Trì",
+   "areas": {
+    "Quận Hoàng Mai": 4
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Thanh Xuân Bắc",
+   "areas": {
+    "Quận Thanh Xuân": 7
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Thanh Xuân Nam",
+   "areas": {
+    "Quận Thanh Xuân": 10
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Thanh Xuân Trung",
+   "areas": {
+    "Quận Thanh Xuân": 13
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Thành Công",
+   "areas": {
+    "Quận Ba Đình": 1
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Thượng Thanh",
+   "areas": {
+    "Quận Long Biên": 3
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Thượng Đình",
+   "areas": {
+    "Quận Thanh Xuân": 9
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Thạch Bàn",
+   "areas": {
+    "Quận Long Biên": 45
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Thịnh Liệt",
+   "areas": {
+    "Quận Hoàng Mai": 11
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Thịnh Quang",
+   "areas": {
+    "Quận Đống Đa": 8
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Thổ Quan",
+   "areas": {
+    "Quận Đống Đa": 3
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Thụy Khuê",
+   "areas": {
+    "Quận Tây Hồ": 5
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Thụy Phương",
+   "areas": {
+    "Quận Bắc Từ Liêm": 2
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Trung Hoà",
+   "areas": {
+    "Quận Cầu Giấy": 34
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Trung Liệt",
+   "areas": {
+    "Quận Đống Đa": 9
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Trung Phụng",
+   "areas": {
+    "Quận Đống Đa": 1
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Trung Tự",
+   "areas": {
+    "Quận Đống Đa": 1
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Trung Văn",
+   "areas": {
+    "Quận Nam Từ Liêm": 9
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Tràng Tiền",
+   "areas": {
+    "Quận Hoàn Kiếm": 2
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Trương Định",
+   "areas": {
+    "Quận Hai Bà Trưng": 9
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Tân Mai",
+   "areas": {
+    "Quận Hoàng Mai": 11
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Tây Mỗ",
+   "areas": {
+    "Quận Nam Từ Liêm": 77
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Tây Tựu",
+   "areas": {
+    "Quận Bắc Từ Liêm": 4
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Tương Mai",
+   "areas": {
+    "Quận Hoàng Mai": 15
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Tứ Liên",
+   "areas": {
+    "Quận Tây Hồ": 4
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Việt Hưng",
+   "areas": {
+    "Quận Long Biên": 4
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Văn Chương",
+   "areas": {
+    "Quận Đống Đa": 2
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Văn Miếu",
+   "areas": {
+    "Quận Đống Đa": 4
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Văn Quán",
+   "areas": {
+    "Quận Hà Đông": 22
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Vĩnh Hưng",
+   "areas": {
+    "Quận Hoàng Mai": 7
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Vĩnh Phúc",
+   "areas": {
+    "Quận Ba Đình": 6
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Vĩnh Tuy",
+   "areas": {
+    "Quận Hai Bà Trưng": 10
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Vạn Phúc",
+   "areas": {
+    "Quận Hà Đông": 10
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Xuân La",
+   "areas": {
+    "Quận Tây Hồ": 17
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Xuân Phương",
+   "areas": {
+    "Quận Nam Từ Liêm": 14
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Xuân Tảo",
+   "areas": {
+    "Quận Bắc Từ Liêm": 3
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Xuân Đỉnh",
+   "areas": {
+    "Quận Bắc Từ Liêm": 29
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Yên Hoà",
+   "areas": {
+    "Quận Cầu Giấy": 30
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Yên Nghĩa",
+   "areas": {
+    "Quận Hà Đông": 9
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Yên Phụ",
+   "areas": {
+    "Quận Tây Hồ": 3
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Yên Sở",
+   "areas": {
+    "Quận Hoàng Mai": 8
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Ô Chợ Dừa",
+   "areas": {
+    "Quận Đống Đa": 23
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Điện Biên",
+   "areas": {
+    "Quận Ba Đình": 2
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Đông Ngạc",
+   "areas": {
+    "Quận Bắc Từ Liêm": 5
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Đại Kim",
+   "areas": {
+    "Quận Hoàng Mai": 78
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Đại Mỗ",
+   "areas": {
+    "Quận Nam Từ Liêm": 17
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Định Công",
+   "areas": {
+    "Quận Hoàng Mai": 27
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Đống Mác",
+   "areas": {
+    "Quận Hai Bà Trưng": 1
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Đồng Nhân",
+   "areas": {
+    "Quận Hai Bà Trưng": 1
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Đồng Tâm",
+   "areas": {
+    "Quận Hai Bà Trưng": 4
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Đội Cấn",
+   "areas": {
+    "Quận Ba Đình": 7
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Đức Giang",
+   "areas": {
+    "Quận Long Biên": 5
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Phường Đức Thắng",
+   "areas": {
+    "Quận Bắc Từ Liêm": 1
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Thị trấn Chúc Sơn",
+   "areas": {
+    "Huyện Chương Mỹ": 1
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Thị trấn Trâu Quỳ",
+   "areas": {
+    "Huyện Gia Lâm": 111
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Thị trấn Trạm Trôi",
+   "areas": {
+    "Huyện Hoài Đức": 13
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Thị trấn Văn Điển",
+   "areas": {
+    "Huyện Thanh Trì": 10
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Thị trấn Đông Anh",
+   "areas": {
+    "Huyện Đông Anh": 1
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Xã An Khánh",
+   "areas": {
+    "Huyện Hoài Đức": 6
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Xã Cổ Bi",
+   "areas": {
+    "Huyện Gia Lâm": 3
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Xã Cự Khê",
+   "areas": {
+    "Huyện Thanh Oai": 1
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Xã Di Trạch",
+   "areas": {
+    "Huyện Hoài Đức": 2
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Xã Dương Xá",
+   "areas": {
+    "Huyện Gia Lâm": 7
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Xã Hữu Hoà",
+   "areas": {
+    "Huyện Thanh Trì": 6
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Xã Kim Chung",
+   "areas": {
+    "Huyện Hoài Đức": 2
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Xã Ngũ Hiệp",
+   "areas": {
+    "Huyện Thanh Trì": 1
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Xã Phù Đổng",
+   "areas": {
+    "Huyện Gia Lâm": 2
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Xã Thanh Liệt",
+   "areas": {
+    "Huyện Thanh Trì": 10
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Xã Thượng Mỗ",
+   "areas": {
+    "Huyện Đan Phượng": 1
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Xã Tân Triều",
+   "areas": {
+    "Huyện Thanh Trì": 12
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Xã Tả Thanh Oai",
+   "areas": {
+    "Huyện Thanh Trì": 7
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Xã Tứ Hiệp",
+   "areas": {
+    "Huyện Thanh Trì": 4
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Xã Vân Canh",
+   "areas": {
+    "Huyện Hoài Đức": 4
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Xã Vĩnh Ngọc",
+   "areas": {
+    "Huyện Đông Anh": 1
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Xã Vĩnh Quỳnh",
+   "areas": {
+    "Huyện Thanh Trì": 1
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Xã Đa Tốn",
+   "areas": {
+    "Huyện Gia Lâm": 67
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Xã Đông Hội",
+   "areas": {
+    "Huyện Đông Anh": 1
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Xã Đông La",
+   "areas": {
+    "Huyện Hoài Đức": 2
+   }
+  },
+  {
+   "city": "Hà Nội",
+   "era": "old",
+   "name": "Xã Đặng Xá",
+   "areas": {
+    "Huyện Gia Lâm": 3
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường An Hội Tây",
+   "areas": {
+    "Quận Gò Vấp": 46
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường An Hội Đông",
+   "areas": {
+    "Quận Gò Vấp": 26
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường An Khánh",
+   "areas": {
+    "TP. Thủ Đức": 19
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường An Lạc",
+   "areas": {
+    "Quận Bình Tân": 56
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường An Nhơn",
+   "areas": {
+    "Quận Gò Vấp": 47
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường An Phú Đông",
+   "areas": {
+    "Quận 12": 43
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường An Đông",
+   "areas": {
+    "Quận 5": 10
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Bàn Cờ",
+   "areas": {
+    "Quận 3": 12
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Bình Hưng Hòa",
+   "areas": {
+    "Quận Bình Tân": 34
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Bình Lợi Trung",
+   "areas": {
+    "Quận Bình Thạnh": 27
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Bình Phú",
+   "areas": {
+    "Quận 6": 6
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Bình Quới",
+   "areas": {
+    "Quận Bình Thạnh": 12
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Bình Thạnh",
+   "areas": {
+    "Quận Bình Thạnh": 42
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Bình Thới",
+   "areas": {
+    "Quận 11": 13
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Bình Tiên",
+   "areas": {
+    "Quận 6": 4
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Bình Trưng",
+   "areas": {
+    "TP. Thủ Đức": 32
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Bình Trị Đông",
+   "areas": {
+    "Quận Bình Tân": 24
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Bình Tân",
+   "areas": {
+    "Quận Bình Tân": 5
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Bình Tây",
+   "areas": {
+    "Quận 6": 2
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Bình Đông",
+   "areas": {
+    "Quận 8": 14
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Bảy Hiền",
+   "areas": {
+    "Quận Tân Bình": 49
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Bến Thành",
+   "areas": {
+    "Quận 1": 6
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Chánh Hưng",
+   "areas": {
+    "Quận 8": 34
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Chợ Lớn",
+   "areas": {
+    "Quận 5": 9
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Chợ Quán",
+   "areas": {
+    "Quận 5": 8
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Cát Lái",
+   "areas": {
+    "TP. Thủ Đức": 17
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Cầu Kiệu",
+   "areas": {
+    "Quận Phú Nhuận": 23
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Cầu Ông Lãnh",
+   "areas": {
+    "Quận 1": 21
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Diên Hồng",
+   "areas": {
+    "Quận 10": 20
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Gia Định",
+   "areas": {
+    "Quận Bình Thạnh": 25
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Gò Vấp",
+   "areas": {
+    "Quận Gò Vấp": 18
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Hiệp Bình",
+   "areas": {
+    "TP. Thủ Đức": 57
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Hòa Bình",
+   "areas": {
+    "Quận 11": 12
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Hòa Hưng",
+   "areas": {
+    "Quận 10": 39
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Hạnh Thông",
+   "areas": {
+    "Quận Gò Vấp": 36
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Khánh Hội",
+   "areas": {
+    "Quận 4": 10
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Linh Xuân",
+   "areas": {
+    "TP. Thủ Đức": 33
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Long Bình",
+   "areas": {
+    "TP. Thủ Đức": 18
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Long Phước",
+   "areas": {
+    "TP. Thủ Đức": 3
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Long Trường",
+   "areas": {
+    "TP. Thủ Đức": 21
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Minh Phụng",
+   "areas": {
+    "Quận 11": 16
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Nhiêu Lộc",
+   "areas": {
+    "Quận 3": 39
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Phú Lâm",
+   "areas": {
+    "Quận 6": 13
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Phú Nhuận",
+   "areas": {
+    "Quận Phú Nhuận": 25
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Phú Thuận",
+   "areas": {
+    "Quận 7": 13
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Phú Thạnh",
+   "areas": {
+    "Quận Tân Phú": 30
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Phú Thọ",
+   "areas": {
+    "Quận 11": 29
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Phú Thọ Hòa",
+   "areas": {
+    "Quận Tân Phú": 37
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Phú Định",
+   "areas": {
+    "Quận 8": 18
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Phước Long",
+   "areas": {
+    "TP. Thủ Đức": 23
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Sài Gòn",
+   "areas": {
+    "Quận 1": 7
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Tam Bình",
+   "areas": {
+    "TP. Thủ Đức": 11
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Thông Tây Hội",
+   "areas": {
+    "Quận Gò Vấp": 40
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Thạnh Mỹ Tây",
+   "areas": {
+    "Quận Bình Thạnh": 72
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Thới An",
+   "areas": {
+    "Quận 12": 25
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Thủ Đức",
+   "areas": {
+    "TP. Thủ Đức": 18
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Trung Mỹ Tây",
+   "areas": {
+    "Quận 12": 32
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Tân Bình",
+   "areas": {
+    "Quận Tân Bình": 48
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Tân Hòa",
+   "areas": {
+    "Quận Tân Bình": 11
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Tân Hưng",
+   "areas": {
+    "Quận 7": 39
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Tân Mỹ",
+   "areas": {
+    "Quận 7": 22
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Tân Phú",
+   "areas": {
+    "Quận Tân Phú": 23
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Tân Sơn",
+   "areas": {
+    "Quận Tân Bình": 72
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Tân Sơn Hòa",
+   "areas": {
+    "Quận Tân Bình": 40
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Tân Sơn Nhì",
+   "areas": {
+    "Quận Tân Phú": 38
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Tân Sơn Nhất",
+   "areas": {
+    "Quận Tân Bình": 16
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Tân Thuận",
+   "areas": {
+    "Quận 7": 31
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Tân Thới Hiệp",
+   "areas": {
+    "Quận 12": 13
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Tân Tạo",
+   "areas": {
+    "Quận Bình Tân": 14
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Tân Định",
+   "areas": {
+    "Quận 1": 14
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Tây Thạnh",
+   "areas": {
+    "Quận Tân Phú": 18
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Tăng Nhơn Phú",
+   "areas": {
+    "TP. Thủ Đức": 16
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Vĩnh Hội",
+   "areas": {
+    "Quận 4": 14
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Vườn Lài",
+   "areas": {
+    "Quận 10": 13
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Xuân Hòa",
+   "areas": {
+    "Quận 3": 26
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Xóm Chiếu",
+   "areas": {
+    "Quận 4": 11
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Đông Hưng Thuận",
+   "areas": {
+    "Quận 12": 61
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Phường Đức Nhuận",
+   "areas": {
+    "Quận Phú Nhuận": 16
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Xã Bà Điểm",
+   "areas": {
+    "Huyện Hóc Môn": 6
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Xã Bình Chánh",
+   "areas": {
+    "Huyện Bình Chánh": 4
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Xã Bình Hưng",
+   "areas": {
+    "Huyện Bình Chánh": 25
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Xã Bình Lợi",
+   "areas": {
+    "Huyện Bình Chánh": 1
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Xã Củ Chi",
+   "areas": {
+    "Huyện Củ Chi": 1
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Xã Hiệp Phước",
+   "areas": {
+    "Huyện Nhà Bè": 3
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Xã Hưng Long",
+   "areas": {
+    "Huyện Bình Chánh": 1
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Xã Nhà Bè",
+   "areas": {
+    "Huyện Nhà Bè": 21
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Xã Tân An Hội",
+   "areas": {
+    "Huyện Củ Chi": 1
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Xã Tân Nhựt",
+   "areas": {
+    "Huyện Bình Chánh": 14
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Xã Tân Vĩnh Lộc",
+   "areas": {
+    "Huyện Bình Chánh": 3
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Xã Vĩnh Lộc",
+   "areas": {
+    "Huyện Bình Chánh": 1
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Xã Xuân Thới Sơn",
+   "areas": {
+    "Huyện Hóc Môn": 7
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "2025",
+   "name": "Xã Đông Thạnh",
+   "areas": {
+    "Huyện Hóc Môn": 4
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường 1",
+   "areas": {
+    "Quận 10": 3,
+    "Quận 11": 5,
+    "Quận 4": 7,
+    "Quận 8": 3,
+    "Quận Bình Thạnh": 6,
+    "Quận Gò Vấp": 8,
+    "Quận Phú Nhuận": 6,
+    "Quận Tân Bình": 2
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường 10",
+   "areas": {
+    "Quận 10": 3,
+    "Quận 11": 3,
+    "Quận 3": 3,
+    "Quận 4": 1,
+    "Quận 6": 2,
+    "Quận 8": 1,
+    "Quận Gò Vấp": 6,
+    "Quận Phú Nhuận": 3,
+    "Quận Tân Bình": 10
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường 11",
+   "areas": {
+    "Quận 11": 5,
+    "Quận 3": 15,
+    "Quận 5": 5,
+    "Quận 6": 4,
+    "Quận Bình Thạnh": 4,
+    "Quận Gò Vấp": 24,
+    "Quận Phú Nhuận": 5,
+    "Quận Tân Bình": 9
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường 12",
+   "areas": {
+    "Quận 10": 13,
+    "Quận 3": 9,
+    "Quận 5": 4,
+    "Quận 6": 2,
+    "Quận 8": 1,
+    "Quận Bình Thạnh": 11,
+    "Quận Gò Vấp": 19,
+    "Quận Tân Bình": 18
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường 13",
+   "areas": {
+    "Quận 10": 11,
+    "Quận 11": 2,
+    "Quận 3": 2,
+    "Quận 4": 5,
+    "Quận 6": 3,
+    "Quận 8": 1,
+    "Quận Bình Thạnh": 13,
+    "Quận Phú Nhuận": 6,
+    "Quận Tân Bình": 32
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường 14",
+   "areas": {
+    "Quận 10": 10,
+    "Quận 11": 2,
+    "Quận 3": 3,
+    "Quận 6": 6,
+    "Quận Bình Thạnh": 5,
+    "Quận Gò Vấp": 24,
+    "Quận Tân Bình": 10
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường 15",
+   "areas": {
+    "Quận 10": 7,
+    "Quận 11": 16,
+    "Quận 4": 2,
+    "Quận 8": 1,
+    "Quận Bình Thạnh": 3,
+    "Quận Gò Vấp": 9,
+    "Quận Phú Nhuận": 2,
+    "Quận Tân Bình": 58
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường 16",
+   "areas": {
+    "Quận 11": 3,
+    "Quận 4": 4,
+    "Quận 8": 12,
+    "Quận Gò Vấp": 12
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường 17",
+   "areas": {
+    "Quận Bình Thạnh": 4,
+    "Quận Gò Vấp": 9,
+    "Quận Phú Nhuận": 2
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường 18",
+   "areas": {
+    "Quận 4": 1
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường 19",
+   "areas": {
+    "Quận Bình Thạnh": 11
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường 2",
+   "areas": {
+    "Quận 10": 1,
+    "Quận 3": 1,
+    "Quận 4": 3,
+    "Quận 5": 3,
+    "Quận 8": 6,
+    "Quận Bình Thạnh": 3,
+    "Quận Phú Nhuận": 6,
+    "Quận Tân Bình": 21
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường 21",
+   "areas": {
+    "Quận Bình Thạnh": 7
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường 22",
+   "areas": {
+    "Quận Bình Thạnh": 29
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường 24",
+   "areas": {
+    "Quận Bình Thạnh": 3
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường 25",
+   "areas": {
+    "Quận Bình Thạnh": 21
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường 26",
+   "areas": {
+    "Quận Bình Thạnh": 17
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường 27",
+   "areas": {
+    "Quận Bình Thạnh": 5
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường 28",
+   "areas": {
+    "Quận Bình Thạnh": 7
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường 3",
+   "areas": {
+    "Quận 11": 4,
+    "Quận 3": 2,
+    "Quận 4": 2,
+    "Quận 5": 1,
+    "Quận 8": 4,
+    "Quận Bình Thạnh": 3,
+    "Quận Gò Vấp": 8,
+    "Quận Phú Nhuận": 2,
+    "Quận Tân Bình": 7
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường 4",
+   "areas": {
+    "Quận 10": 1,
+    "Quận 3": 3,
+    "Quận 4": 1,
+    "Quận 5": 2,
+    "Quận 6": 1,
+    "Quận 8": 8,
+    "Quận Gò Vấp": 2,
+    "Quận Phú Nhuận": 4,
+    "Quận Tân Bình": 10
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường 5",
+   "areas": {
+    "Quận 10": 1,
+    "Quận 11": 9,
+    "Quận 3": 4,
+    "Quận 5": 2,
+    "Quận 8": 6,
+    "Quận Bình Thạnh": 6,
+    "Quận Gò Vấp": 21,
+    "Quận Phú Nhuận": 2,
+    "Quận Tân Bình": 3
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường 6",
+   "areas": {
+    "Quận 10": 1,
+    "Quận 4": 4,
+    "Quận 5": 1,
+    "Quận 6": 1,
+    "Quận 8": 7,
+    "Quận Bình Thạnh": 2,
+    "Quận Gò Vấp": 22,
+    "Quận Tân Bình": 1
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường 7",
+   "areas": {
+    "Quận 10": 5,
+    "Quận 11": 4,
+    "Quận 5": 1,
+    "Quận 8": 5,
+    "Quận Bình Thạnh": 2,
+    "Quận Gò Vấp": 9,
+    "Quận Phú Nhuận": 5,
+    "Quận Tân Bình": 2
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường 8",
+   "areas": {
+    "Quận 11": 4,
+    "Quận 4": 2,
+    "Quận 5": 2,
+    "Quận 6": 2,
+    "Quận Gò Vấp": 4,
+    "Quận Phú Nhuận": 6,
+    "Quận Tân Bình": 3
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường 9",
+   "areas": {
+    "Quận 10": 2,
+    "Quận 11": 1,
+    "Quận 3": 3,
+    "Quận 4": 1,
+    "Quận 5": 2,
+    "Quận 6": 1,
+    "Quận 8": 3,
+    "Quận Gò Vấp": 6,
+    "Quận Phú Nhuận": 6,
+    "Quận Tân Bình": 6
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường An Khánh (Quận 2 cũ)",
+   "areas": {
+    "TP. Thủ Đức": 13
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường An Lạc",
+   "areas": {
+    "Quận Bình Tân": 43
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường An Lạc A",
+   "areas": {
+    "Quận Bình Tân": 3
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường An Phú (Quận 2 cũ)",
+   "areas": {
+    "TP. Thủ Đức": 14
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường An Phú Đông",
+   "areas": {
+    "Quận 12": 30
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Bình Chiểu (Quận Thủ Đức cũ)",
+   "areas": {
+    "TP. Thủ Đức": 3
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Bình Hưng Hoà A",
+   "areas": {
+    "Quận Bình Tân": 7
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Bình Hưng Hoà B",
+   "areas": {
+    "Quận Bình Tân": 5
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Bình Hưng Hòa",
+   "areas": {
+    "Quận Bình Tân": 21
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Bình Thuận",
+   "areas": {
+    "Quận 7": 9
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Bình Thọ (Quận Thủ Đức cũ)",
+   "areas": {
+    "TP. Thủ Đức": 1
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Bình Trưng Tây (Quận 2 cũ)",
+   "areas": {
+    "TP. Thủ Đức": 7
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Bình Trưng Đông (Quận 2 cũ)",
+   "areas": {
+    "TP. Thủ Đức": 4
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Bình Trị Đông",
+   "areas": {
+    "Quận Bình Tân": 16
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Bình Trị Đông A",
+   "areas": {
+    "Quận Bình Tân": 4
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Bình Trị Đông B",
+   "areas": {
+    "Quận Bình Tân": 3
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Bến Nghé",
+   "areas": {
+    "Quận 1": 5
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Bến Thành",
+   "areas": {
+    "Quận 1": 4
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Cát Lái (Quận 2 cũ)",
+   "areas": {
+    "TP. Thủ Đức": 9
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Cô Giang",
+   "areas": {
+    "Quận 1": 3
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Cầu Ông Lãnh",
+   "areas": {
+    "Quận 1": 12
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Hiệp Bình Chánh (Quận Thủ Đức cũ)",
+   "areas": {
+    "TP. Thủ Đức": 15
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Hiệp Bình Phước (Quận Thủ Đức cũ)",
+   "areas": {
+    "TP. Thủ Đức": 22
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Hiệp Phú (Quận 9 cũ)",
+   "areas": {
+    "TP. Thủ Đức": 3
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Hiệp Thành",
+   "areas": {
+    "Quận 12": 6
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Hiệp Tân",
+   "areas": {
+    "Quận Tân Phú": 2
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Hòa Thạnh",
+   "areas": {
+    "Quận Tân Phú": 10
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Linh Chiểu (Quận Thủ Đức cũ)",
+   "areas": {
+    "TP. Thủ Đức": 2
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Linh Trung (Quận Thủ Đức cũ)",
+   "areas": {
+    "TP. Thủ Đức": 5
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Linh Tây (Quận Thủ Đức cũ)",
+   "areas": {
+    "TP. Thủ Đức": 1
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Linh Xuân (Quận Thủ Đức cũ)",
+   "areas": {
+    "TP. Thủ Đức": 19
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Linh Đông (Quận Thủ Đức cũ)",
+   "areas": {
+    "TP. Thủ Đức": 6
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Long Bình (Quận 9 cũ)",
+   "areas": {
+    "TP. Thủ Đức": 4
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Long Phước (Quận 9 cũ)",
+   "areas": {
+    "TP. Thủ Đức": 3
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Long Thạnh Mỹ (Quận 9 cũ)",
+   "areas": {
+    "TP. Thủ Đức": 10
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Long Trường (Quận 9 cũ)",
+   "areas": {
+    "TP. Thủ Đức": 8
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Nguyễn Cư Trinh",
+   "areas": {
+    "Quận 1": 1
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Phú Hữu (Quận 9 cũ)",
+   "areas": {
+    "TP. Thủ Đức": 9
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Phú Mỹ",
+   "areas": {
+    "Quận 7": 14
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Phú Thuận",
+   "areas": {
+    "Quận 7": 9
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Phú Thạnh",
+   "areas": {
+    "Quận Tân Phú": 13
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Phú Thọ Hòa",
+   "areas": {
+    "Quận Tân Phú": 27
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Phú Trung",
+   "areas": {
+    "Quận Tân Phú": 10
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Phước Bình (Quận 9 cũ)",
+   "areas": {
+    "TP. Thủ Đức": 1
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Phước Long A (Quận 9 cũ)",
+   "areas": {
+    "TP. Thủ Đức": 6
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Phước Long B (Quận 9 cũ)",
+   "areas": {
+    "TP. Thủ Đức": 11
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Phạm Ngũ Lão",
+   "areas": {
+    "Quận 1": 1
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Sơn Kỳ",
+   "areas": {
+    "Quận Tân Phú": 13
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Tam Bình (Quận Thủ Đức cũ)",
+   "areas": {
+    "TP. Thủ Đức": 3
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Tam Phú (Quận Thủ Đức cũ)",
+   "areas": {
+    "TP. Thủ Đức": 4
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Thạnh Lộc",
+   "areas": {
+    "Quận 12": 6
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Thạnh Mỹ Lợi (Quận 2 cũ)",
+   "areas": {
+    "TP. Thủ Đức": 7
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Thạnh Xuân",
+   "areas": {
+    "Quận 12": 9
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Thảo Điền (Quận 2 cũ)",
+   "areas": {
+    "TP. Thủ Đức": 4
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Thới An",
+   "areas": {
+    "Quận 12": 11
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Trung Mỹ Tây",
+   "areas": {
+    "Quận 12": 18
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Trường Thọ (Quận Thủ Đức cũ)",
+   "areas": {
+    "TP. Thủ Đức": 14
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Tân Chánh Hiệp",
+   "areas": {
+    "Quận 12": 10
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Tân Hưng",
+   "areas": {
+    "Quận 7": 19
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Tân Kiểng",
+   "areas": {
+    "Quận 7": 6
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Tân Phong",
+   "areas": {
+    "Quận 7": 3
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Tân Phú",
+   "areas": {
+    "Quận 7": 4
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Tân Phú (Quận 9 cũ)",
+   "areas": {
+    "TP. Thủ Đức": 2
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Tân Quy",
+   "areas": {
+    "Quận 7": 5
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Tân Quý",
+   "areas": {
+    "Quận Tân Phú": 4
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Tân Sơn Nhì",
+   "areas": {
+    "Quận Tân Phú": 15
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Tân Thuận Tây",
+   "areas": {
+    "Quận 7": 12
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Tân Thuận Đông",
+   "areas": {
+    "Quận 7": 3
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Tân Thành",
+   "areas": {
+    "Quận Tân Phú": 6
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Tân Thới Hiệp",
+   "areas": {
+    "Quận 12": 6
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Tân Thới Hòa",
+   "areas": {
+    "Quận Tân Phú": 3
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Tân Thới Nhất",
+   "areas": {
+    "Quận 12": 27
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Tân Tạo",
+   "areas": {
+    "Quận Bình Tân": 8
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Tân Tạo A",
+   "areas": {
+    "Quận Bình Tân": 5
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Tân Định",
+   "areas": {
+    "Quận 1": 8
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Tây Thạnh",
+   "areas": {
+    "Quận Tân Phú": 16
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Tăng Nhơn Phú A (Quận 9 cũ)",
+   "areas": {
+    "TP. Thủ Đức": 6
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Tăng Nhơn Phú B (Quận 9 cũ)",
+   "areas": {
+    "TP. Thủ Đức": 2
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Võ Thị Sáu",
+   "areas": {
+    "Quận 3": 22
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Đa Kao",
+   "areas": {
+    "Quận 1": 5
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Phường Đông Hưng Thuận",
+   "areas": {
+    "Quận 12": 28
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Thị trấn Củ Chi",
+   "areas": {
+    "Huyện Củ Chi": 1
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Thị trấn Tân Túc",
+   "areas": {
+    "Huyện Bình Chánh": 2
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Xã An Phú Tây",
+   "areas": {
+    "Huyện Bình Chánh": 2
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Xã Bà Điểm",
+   "areas": {
+    "Huyện Hóc Môn": 5
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Xã Bình Chánh",
+   "areas": {
+    "Huyện Bình Chánh": 1
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Xã Bình Hưng",
+   "areas": {
+    "Huyện Bình Chánh": 21
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Xã Bình Lợi",
+   "areas": {
+    "Huyện Bình Chánh": 1
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Xã Nhơn Đức",
+   "areas": {
+    "Huyện Nhà Bè": 3
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Xã Phong Phú",
+   "areas": {
+    "Huyện Bình Chánh": 1
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Xã Phú Xuân",
+   "areas": {
+    "Huyện Nhà Bè": 4
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Xã Phước Kiển",
+   "areas": {
+    "Huyện Nhà Bè": 13
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Xã Phước Lộc",
+   "areas": {
+    "Huyện Nhà Bè": 1
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Xã Thới Tam Thôn",
+   "areas": {
+    "Huyện Hóc Môn": 1
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Xã Tân Kiên",
+   "areas": {
+    "Huyện Bình Chánh": 8
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Xã Tân Nhựt",
+   "areas": {
+    "Huyện Bình Chánh": 1
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Xã Tân Quý Tây",
+   "areas": {
+    "Huyện Bình Chánh": 1
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Xã Vĩnh Lộc A",
+   "areas": {
+    "Huyện Bình Chánh": 1
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Xã Vĩnh Lộc B",
+   "areas": {
+    "Huyện Bình Chánh": 2
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Xã Xuân Thới Sơn",
+   "areas": {
+    "Huyện Hóc Môn": 2
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Xã Xuân Thới Đông",
+   "areas": {
+    "Huyện Hóc Môn": 4
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Xã Đa Phước",
+   "areas": {
+    "Huyện Bình Chánh": 1
+   }
+  },
+  {
+   "city": "TP.HCM",
+   "era": "old",
+   "name": "Xã Đông Thạnh",
+   "areas": {
+    "Huyện Hóc Môn": 2
+   }
+  }
+ ]
+}
