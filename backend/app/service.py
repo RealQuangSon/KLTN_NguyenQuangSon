@@ -81,9 +81,6 @@ VIEWING_STATUSES = ("requested", "confirmed", "declined", "cancelled",
                     "reschedule_proposed", "completed", "no_show")
 TIME_SLOTS = ("morning", "afternoon", "evening")
 VN_TZ = timezone(timedelta(hours=7))
-# Khung giờ báo "bên kia đã vào phòng": từ 30 phút trước giờ hẹn tới 2 giờ sau.
-MEETING_JOIN_EARLY = timedelta(minutes=30)
-MEETING_JOIN_LATE = timedelta(hours=2)
 
 
 def _time_slot_for(moment: str | datetime) -> str:
@@ -2666,6 +2663,7 @@ class HomeMatchService:
                 "note", "proposed_at", "feedback_rating", "feedback_note",
                 "lease_id", "created_at", "updated_at", "lease_status", "lease_visible")
         data = {key: viewing.get(key) for key in keys}
+        data["meeting_open"] = self._meeting_open(viewing)
         # Dựng lại link từ mã lịch: đổi HOMEMATCH_MEETING_BASE_URL thì lịch cũ cũng theo.
         data["meeting_url"] = meeting_url(viewing["id"], viewing.get("mode"))
         contact = self.viewing_contact_of(viewing, actor) if actor is not None             else {"contact_name": None, "contact_phone": None}
@@ -2832,12 +2830,19 @@ class HomeMatchService:
                              f"{label}: {body}",
                              f"viewing:{updated['id']}:{updated['status']}", link)
 
+    @staticmethod
+    def _meeting_open(viewing: dict) -> bool:
+        """Phòng họp đang mở khi bên dẫn xem đã mở cho đúng giờ hẹn hiện tại."""
+        return (viewing.get("status") == "confirmed"
+                and bool(viewing.get("meeting_opened_for"))
+                and viewing.get("meeting_opened_for") == viewing.get("requested_at"))
+
     def join_viewing_meeting(self, viewing_id: str, actor: Actor) -> dict:
-        """Một bên bấm "Vào phòng xem trực tuyến": trả link phòng họp và báo cho
-        bên kia một lần (mỗi bên, mỗi giờ hẹn) nếu đang trong khung giờ hẹn.
-        HomeMatch không biết ai thật sự đang ở trong phòng Jitsi (D-07): đây chỉ
-        là việc bấm nút trong ứng dụng. Lịch điều phối (tin cào): bên dẫn xem là
-        admin điều phối — admin vào thì báo khách, khách vào thì báo mọi admin."""
+        """Xem trực tuyến (04/12): bên dẫn xem (chủ nhà, hoặc admin điều phối với
+        tin cào) chủ động MỞ phòng; khách nhận thông báo ngay, không phụ thuộc
+        giờ hẹn. Khách chỉ vào được sau khi phòng mở; khách vào thì bên dẫn xem
+        được báo. Mỗi bên báo một lần cho mỗi giờ hẹn. HomeMatch không biết ai
+        thật sự đang ở trong phòng Jitsi (D-07): đây chỉ là việc bấm nút."""
         with self.lock:
             require("viewing:read", actor)
             viewing = self.repo.viewing(viewing_id)
@@ -2851,33 +2856,40 @@ class HomeMatchService:
                 raise DomainError("viewing_not_online", "Lịch này xem trực tiếp, không có phòng trực tuyến.", 409)
             if viewing["status"] != "confirmed":
                 raise DomainError("viewing_conflict", "Chỉ lịch đã xác nhận mới vào phòng được.", 409)
-            start = datetime.fromisoformat(viewing["requested_at"].replace("Z", "+00:00"))
-            if start.tzinfo is None:
-                start = start.replace(tzinfo=timezone.utc)
-            now = datetime.now(timezone.utc)
-            in_window = start - MEETING_JOIN_EARLY <= now <= start + MEETING_JOIN_LATE
-            if is_renter:
+            if is_host:
+                if not self._meeting_open(viewing):
+                    with self.repo.db:
+                        self.repo.db.execute("UPDATE hm_viewings SET meeting_opened_for=? WHERE id=?",
+                                             (viewing["requested_at"], viewing["id"]))
+                recipients = [viewing["owner_id"]]
+                title = ("Bên điều phối HomeMatch đã mở phòng xem trực tuyến" if concierge
+                         else "Chủ nhà đã mở phòng xem trực tuyến")
+                body_tail = "bấm để vào phòng ngay."
+            else:
+                if not self._meeting_open(viewing):
+                    who = "Bên điều phối" if concierge else "Chủ nhà"
+                    raise DomainError("meeting_not_open",
+                                      f"{who} chưa mở phòng. Bạn sẽ nhận thông báo ngay khi phòng mở.", 409)
                 recipients = ([row["id"] for row in self.repo.db.execute(
                     "SELECT id FROM hm_users WHERE role='admin' ORDER BY id")]
                     if concierge else [viewing.get("landlord_id")])
                 title = "Khách đã vào phòng xem trực tuyến"
-            else:
-                recipients = [viewing["owner_id"]]
-                title = ("Bên điều phối HomeMatch đã vào phòng xem trực tuyến" if concierge
-                         else "Chủ nhà đã vào phòng xem trực tuyến")
+                body_tail = "bấm để vào phòng cùng."
+            start = datetime.fromisoformat(viewing["requested_at"].replace("Z", "+00:00"))
+            if start.tzinfo is None:
+                start = start.replace(tzinfo=timezone.utc)
+            room = self._room_titles([viewing["room_id"]]).get(viewing["room_id"]) or viewing["room_id"]
+            local = start.astimezone(VN_TZ).strftime("%H:%M %d/%m")
+            side = "renter" if is_renter else "host"
             notified = False
-            if in_window:
-                room = self._room_titles([viewing["room_id"]]).get(viewing["room_id"]) or viewing["room_id"]
-                local = start.astimezone(VN_TZ).strftime("%H:%M")
-                side = "renter" if is_renter else "host"
-                for recipient in filter(None, recipients):
-                    # Khóa chống trùng theo từng người nhận: nhiều admin cùng nhận được.
-                    notified = notifications.notify(
-                        self.repo, recipient, "viewing_joined", title,
-                        f"{room.split('. ')[0]} · lịch {local}: bấm để vào phòng cùng.",
-                        f"viewing_join:{viewing['id']}:{side}:{viewing['requested_at']}:{recipient}",
-                        url) or notified
-            return {"meeting_url": url, "in_window": in_window, "notified": notified}
+            for recipient in filter(None, recipients):
+                # Khóa chống trùng theo từng người nhận: nhiều admin cùng nhận được.
+                notified = notifications.notify(
+                    self.repo, recipient, "viewing_joined", title,
+                    f"{room.split('. ')[0]} · lịch {local}: {body_tail}",
+                    f"viewing_join:{viewing['id']}:{side}:{viewing['requested_at']}:{recipient}",
+                    url) or notified
+            return {"meeting_url": url, "meeting_open": True, "notified": notified}
 
     def viewing_feedback(self, viewing_id: str, actor: Actor, rating: int,
                          note: str | None = None) -> dict:
@@ -2975,9 +2987,10 @@ class HomeMatchService:
                                                   "handler", "created_at", "updated_at",
                                                   "feedback_rating", "feedback_note")}
                    for row in rows]
-            for item in out:
+            for item, row in zip(out, rows):
                 # Admin dẫn buổi xem trực tuyến của tin cào: cần link phòng họp như chủ nhà.
                 item["meeting_url"] = meeting_url(item["id"], item.get("mode"))
+                item["meeting_open"] = self._meeting_open(row)
             # A1 (15/11): link tin gốc lấy từ `source` của phòng (mã phòng KHÔNG
             # phải mã tin) — tra theo lô từ catalog, không truy vấn từng dòng.
             sources = {room.id: room.source for room in self.catalog.rooms()}
@@ -3261,9 +3274,26 @@ class HomeMatchService:
     def lease_document(self, actor: Actor, lease_id: str) -> dict:
         with self.lock:
             item = pms.lease_for(self.repo, lease_id, actor)
-            title = self.catalog.room(item["room_id"]).title.split(". ")[0] \
-                if isinstance(self.catalog, StoredCatalog) else item["room_id"]
-            return {"html": pms.lease_document(item, title)}
+            title, address = item["room_id"], None
+            if isinstance(self.catalog, StoredCatalog):
+                room = self.catalog.room(item["room_id"])
+                title = room.title.split(". ")[0]
+                address = ", ".join(part for part in (room.street, room.ward, room.area, room.city) if part)
+            # Tự điền thông tin hai bên đã có trong hệ thống: tên hiển thị và SĐT
+            # của hồ sơ tài khoản; bên thuê bổ sung bằng tên/SĐT đã để lại ở lịch xem
+            # dẫn tới hợp đồng này. Thiếu gì thì để dòng chấm, không điền mã tài khoản.
+            parties = {row["user_id"]: {"name": row["display_name"], "phone": row["contact_phone"]}
+                       for row in self.repo.db.execute(
+                           "SELECT user_id,display_name,contact_phone FROM hm_account_profiles "
+                           "WHERE user_id IN (?,?)", (item["landlord_id"], item["renter_id"]))}
+            renter = dict(parties.get(item["renter_id"]) or {})
+            viewing = self.repo.db.execute(
+                "SELECT contact_name,contact_phone FROM hm_viewings WHERE lease_id=? "
+                "ORDER BY updated_at DESC LIMIT 1", (item["id"],)).fetchone()
+            if viewing is not None:
+                renter["name"] = renter.get("name") or viewing["contact_name"]
+                renter["phone"] = viewing["contact_phone"] or renter.get("phone")
+            return {"html": pms.lease_document(item, title, address, parties.get(item["landlord_id"]), renter)}
 
     def record_reading(self, actor: Actor, lease_id: str, data: "pms.ReadingInput") -> dict:
         with self.lock:

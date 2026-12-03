@@ -716,7 +716,12 @@ export function MapView({
     dot.className = "dot";
     dot.setAttribute("aria-hidden", "true");
     span.replaceChildren(dot, priceShortLabel(pin.monthly));
-    pill.title = `${roomTitle(pin.title)} · vị trí gần đúng`;
+    // Không dùng title: tooltip của trình duyệt trùng với popup và đè lên nó.
+    pill.removeAttribute("title");
+    pill.setAttribute(
+      "aria-label",
+      `${roomTitle(pin.title)} · vị trí gần đúng`,
+    );
   };
   const hasLegend =
     marker === "price" &&

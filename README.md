@@ -56,7 +56,7 @@ export HOMEMATCH_CATALOG_PATH=data/catalog/rooms.json
 export HOMEMATCH_AUTH_MODE=seed HOMEMATCH_LLM_MODE=demo HOMEMATCH_MATCHING_METHOD=B1 HOMEMATCH_EMBEDDING_MODE=disabled
 .venv/bin/python -m backend.manage setup
 .venv/bin/python -m backend.manage seed-users
-.venv/bin/python -m backend.manage seed-demo    # tùy chọn: hợp đồng, hóa đơn, sự cố, lịch xem, tin mẫu gắn nhãn [DEMO]
+.venv/bin/python -m backend.manage seed-demo    # tùy chọn: hợp đồng, hóa đơn, sự cố, lịch xem, tin mẫu (không còn nhãn [DEMO]; chạy lại sẽ xoá nhãn cũ)
 .venv/bin/python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --workers 1 --no-access-log --log-config backend/logging.json
 ```
 

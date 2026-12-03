@@ -1,4 +1,4 @@
-# Kiến trúc HomeMatch (schema v24)
+# Kiến trúc HomeMatch (schema v25)
 
 Tài liệu này mô tả code hiện có. Kiến trúc agent chi tiết ở [thiet-ke-agent.md](thiet-ke-agent.md).
 
@@ -49,7 +49,7 @@ Có ba vai trò nghiệp vụ: `renter` (khách), `owner` (chủ nhà), `admin`.
 | Tài khoản, đơn vị | `hm_users`, `hm_tokens`, `hm_account_profiles` (v10: `landlord_status`, v14: `contact_phone` do chủ nhà tự khai), `hm_verification_tokens`, `hm_organizations`, `hm_memberships`, `hm_room_ownership`, `hm_audit_log` |
 | Trợ lý AI | `hm_sessions`, `hm_profile_snapshots`, `hm_runs`, `hm_run_reviews` (chỉ đọc, dữ liệu cũ), `hm_agent_turns`, `hm_agent_steps` (v20–v21), `hm_preference_memory` (v4), `hm_query_embeddings` (v4), `hm_chat_transcripts` (v7) |
 | Kho | `hm_rooms`, `hm_catalog_meta`, `hm_embeddings` (chỉ PG), `hm_room_views` (v6). Payload `Room` là JSON: 31/10 (LF) thêm trường tin đăng — `description` (đã che SĐT/email, ≤ 4000 ký tự), `posted_at`, `poster_kind` (`broker`/`individual`/`null`), `ward`, `ward_2025`, `street`, `available_from`; `Quote` thêm `payment_cycle_months` (1–12), `min_lease_months` (1–60); `AMENITY_KEYS` có 19 khóa. Không cần migration DB; đổi schema làm `catalog_version` đổi một lần và kết quả cũ được xếp hạng lại để kiểm tra (D-11). Xếp hạng không đọc `posted_at`/`poster_kind` (kiểm bằng `eval invariants`). |
-| Giao tiếp | `hm_viewings` (v6: lịch từ tin; v5: mode, link họp), `hm_conversations`, `hm_messages` (v7), `hm_notifications`, `hm_job_runs` (v8), `hm_support` (v11: `assignee`, `note`, `updated_at`, `resolved_at`) |
+| Giao tiếp | `hm_viewings` (v6: lịch từ tin; v5: mode, link họp; v25: `meeting_opened_for` — bên dẫn xem đã mở phòng trực tuyến cho giờ hẹn nào), `hm_conversations`, `hm_messages` (v7), `hm_notifications`, `hm_job_runs` (v8), `hm_support` (v11: `assignee`, `note`, `updated_at`, `resolved_at`) |
 | PMS & CRM (v9) | `hm_leases`, `hm_meter_readings`, `hm_invoices`, `hm_payments`, `hm_payment_claims`, `hm_maintenance`, `hm_leads` (bỏ dùng 19/11/2026, chỉ giữ dữ liệu cũ) |
 | Ảnh, ưu đãi | `hm_media` (v12, UNIQUE theo đối tượng + hash), `hm_promotions` (v13, mỗi tin một ưu đãi) |
 

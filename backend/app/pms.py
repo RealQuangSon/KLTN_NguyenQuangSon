@@ -222,22 +222,168 @@ def set_lease_status(repo, item: dict, status: str, expected: tuple[str, ...], *
     return lease(repo, item["id"])
 
 
-def lease_document(item: dict, room_title: str) -> str:
+_DIGITS = ("không", "một", "hai", "ba", "bốn", "năm", "sáu", "bảy", "tám", "chín")
+
+
+def _three_digits(n: int, full: bool) -> str:
+    """Đọc một nhóm ba chữ số; `full` khi nhóm không đứng đầu (đọc cả "không trăm")."""
+    hundreds, tens, ones = n // 100, n // 10 % 10, n % 10
+    words: list[str] = []
+    if hundreds or full:
+        words += [_DIGITS[hundreds], "trăm"]
+    if tens == 0:
+        if ones and words:
+            words.append("lẻ")
+    elif tens == 1:
+        words.append("mười")
+    else:
+        words += [_DIGITS[tens], "mươi"]
+    if ones:
+        if ones == 1 and tens > 1:
+            words.append("mốt")
+        elif ones == 5 and tens > 0:
+            words.append("lăm")
+        elif ones == 4 and tens > 1:
+            words.append("tư")
+        else:
+            words.append(_DIGITS[ones])
+    return " ".join(words)
+
+
+def money_words(value: int) -> str:
+    """Số tiền VND bằng chữ, như dòng "(Bằng chữ: …)" của hợp đồng giấy."""
+    if value == 0:
+        return "Không đồng"
+    units = ("", " nghìn", " triệu", " tỷ")
+    groups: list[int] = []
+    while value:
+        groups.append(value % 1000)
+        value //= 1000
+    parts: list[str] = []
+    for index in range(len(groups) - 1, -1, -1):
+        group = groups[index]
+        if not group:
+            continue
+        unit = units[index % 4] if index < 4 else units[index % 3 or 3]
+        parts.append(_three_digits(group, full=index != len(groups) - 1) + unit)
+    text = " ".join(parts)
+    return text[0].upper() + text[1:] + " đồng"
+
+
+LEASE_STATUS_LABEL = {"draft": "Bản nháp", "sent": "Đã gửi bên thuê, chờ chấp thuận",
+                      "accepted": "Bên thuê đã chấp thuận", "active": "Đang hiệu lực",
+                      "ended": "Đã kết thúc", "terminated": "Đã chấm dứt trước hạn"}
+
+# Văn bản hợp đồng theo thể thức thường gặp ở Việt Nam: Times New Roman, khổ A4,
+# quốc hiệu – tiêu ngữ căn giữa, các "Điều" đánh số, khung ký hai bên.
+_LEASE_STYLE = """<style>
+@page{size:A4;margin:20mm 20mm 20mm 30mm}
+body{margin:28px 36px}
+.contract{font:13.5pt/1.5 "Times New Roman",Times,serif;color:#000;max-width:720px;margin:0 auto}
+.contract p{margin:0 0 4px;text-align:justify}
+.contract .nation{text-align:center;margin-bottom:18px}
+.contract .nation strong{display:block;font-size:13pt}
+.contract .nation span{display:inline-block;font-weight:bold;border-bottom:1px solid #000;padding-bottom:2px}
+.contract h1{font-size:15pt;text-align:center;margin:10px 0 2px}
+.contract .no{text-align:center;font-style:italic;margin-bottom:12px}
+.contract .basis{font-style:italic}
+.contract h2{font-size:13.5pt;margin:12px 0 4px}
+.contract .party{margin:10px 0 4px;font-weight:bold}
+.contract .row{display:flex;gap:16px}.contract .row p{flex:1}
+.contract ul,.contract ol{margin:0 0 4px;padding-left:26px}
+.contract li{margin-bottom:2px;text-align:justify}
+.contract .sign{display:flex;margin-top:26px;text-align:center}
+.contract .sign div{flex:1}
+.contract .sign em{display:block;font-weight:normal}
+.contract .sign .space{height:84px}
+.contract .accepted{font-size:11.5pt;font-style:italic;color:#333}
+.contract .meta{margin-top:26px;border-top:1px solid #999;padding-top:6px;font:10.5pt/1.4 Arial,sans-serif;color:#555}
+</style>"""
+
+
+def _vn_date(value: str | None) -> str:
+    if not value:
+        return "……/……/………"
+    day = date.fromisoformat(value[:10])
+    return f"{day.day:02d}/{day.month:02d}/{day.year}"
+
+
+def _months_between(start: str, end: str) -> int:
+    a, b = date.fromisoformat(start[:10]), date.fromisoformat(end[:10])
+    months = (b.year - a.year) * 12 + b.month - a.month
+    return months + (1 if b.day >= a.day else 0)
+
+
+def lease_document(item: dict, room_title: str, address: str | None = None,
+                   landlord: dict | None = None, renter: dict | None = None) -> str:
+    """HTML hợp đồng thuê phòng, tự điền những gì hệ thống đã có (tên, SĐT, địa
+    chỉ phòng, giá, cọc, thời hạn). Ô chưa có — và CCCD, nơi thường trú, vì ứng
+    dụng không lưu giấy tờ tùy thân — để dòng chấm cho hai bên điền tay khi in."""
     esc = html.escape
-    terms = "".join(f"<li>{esc(line.split('. ', 1)[-1])}</li>" for line in item["terms"].splitlines() if line.strip())
-    accepted = ("Bên thuê đã chấp thuận phiên bản " + str(item["renter_accepted_version"])
-                if item["renter_accepted_version"] else "Bên thuê chưa chấp thuận")
-    return f"""<article class="document"><h1>HỢP ĐỒNG THUÊ PHÒNG</h1>
-<p>Mã hợp đồng: {esc(item['id'])} · Phiên bản {item['version']} · Trạng thái: {esc(item['status'])}</p>
-<p><strong>Bên cho thuê:</strong> {esc(item['landlord_id'])} &nbsp; <strong>Bên thuê:</strong> {esc(item['renter_id'])}</p>
-<p><strong>Phòng:</strong> {esc(room_title)} ({esc(item['room_id'])})</p>
-<p><strong>Thời hạn:</strong> {esc(item['start_date'])} đến {esc(item['end_date'])} · Thanh toán trước ngày
-{item['payment_day']} hằng tháng</p>
-<p><strong>Giá thuê:</strong> {money(item['rent_vnd'])}/tháng · <strong>Tiền cọc:</strong> {money(item['deposit_vnd'])}
-· Số người ở: {item['occupants']} · Số xe: {item['vehicles']}</p>
-<h2>Điều khoản</h2><ol>{terms}</ol>
-<p><em>{accepted}. Chấp thuận trong ứng dụng là xác nhận nội dung giữa hai bên, không thay thế chữ ký số có
-giá trị pháp lý.</em></p></article>"""
+    blank = "……………………………………"
+    landlord, renter = landlord or {}, renter or {}
+    place = esc(address) if address else blank
+    signed = date.fromisoformat((item.get("created_at") or utc_now())[:10])
+    terms = [line.split(". ", 1)[-1] if line[:1].isdigit() else line
+             for line in item["terms"].splitlines() if line.strip()]
+    terms_html = "".join(f"<li>{esc(line)}</li>" for line in terms)
+
+    def party(label: str, short: str, info: dict) -> str:
+        name = f"<strong>{esc(info['name'])}</strong>" if info.get("name") else blank
+        phone = esc(info.get("phone") or blank)
+        return (f'<p class="party">{label} (sau đây gọi là {short}):</p>'
+                f"<p>Ông/Bà: {name}</p>"
+                f'<div class="row"><p>CCCD số: {blank}</p><p>Ngày cấp: ……/……/………</p></div>'
+                f"<p>Nơi thường trú: {blank}{blank}</p>"
+                f"<p>Số điện thoại: {phone}</p>")
+
+    months = _months_between(item["start_date"], item["end_date"])
+    accepted = (f"Bên thuê đã chấp thuận phiên bản {item['renter_accepted_version']} trong ứng dụng HomeMatch."
+                if item.get("renter_accepted_version") else "Bên thuê chưa chấp thuận trong ứng dụng.")
+    landlord_name = esc(landlord.get("name") or "")
+    renter_name = esc(renter.get("name") or "")
+    return f"""{_LEASE_STYLE}<article class="document contract">
+<div class="nation"><strong>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</strong><span>Độc lập – Tự do – Hạnh phúc</span></div>
+<h1>HỢP ĐỒNG THUÊ PHÒNG</h1>
+<p class="no">Số: {esc(item['id'][:8].upper())}/HĐTP</p>
+<p class="basis">– Căn cứ Bộ luật Dân sự số 91/2015/QH13 ngày 24/11/2015;</p>
+<p class="basis">– Căn cứ Luật Nhà ở số 27/2023/QH15 ngày 27/11/2023;</p>
+<p class="basis">– Căn cứ nhu cầu và sự thỏa thuận của hai bên.</p>
+<p style="margin-top:8px">Hôm nay, ngày {signed.day:02d} tháng {signed.month:02d} năm {signed.year}, tại {place}, chúng tôi gồm:</p>
+{party("BÊN CHO THUÊ", "Bên A", landlord)}
+{party("BÊN THUÊ", "Bên B", renter)}
+<p style="margin-top:8px">Sau khi bàn bạc, hai bên thống nhất ký kết hợp đồng thuê phòng với các điều khoản sau:</p>
+<h2>Điều 1. Đối tượng của hợp đồng</h2>
+<p>Bên A đồng ý cho Bên B thuê phòng: <strong>{esc(room_title)}</strong>.</p>
+<p>Địa chỉ: {place}.</p>
+<p>Số người ở tối đa: {item['occupants']} người. Số xe gửi kèm: {item['vehicles']} xe.</p>
+<h2>Điều 2. Thời hạn thuê</h2>
+<p>Thời hạn thuê là {months} tháng, kể từ ngày {_vn_date(item['start_date'])} đến hết ngày {_vn_date(item['end_date'])}.
+Khi hết hạn, hai bên có thể thỏa thuận gia hạn bằng một hợp đồng mới.</p>
+<h2>Điều 3. Giá thuê, tiền đặt cọc và phương thức thanh toán</h2>
+<p>1. Giá thuê: <strong>{money(item['rent_vnd'])}/tháng</strong> (Bằng chữ: {money_words(item['rent_vnd'])}).</p>
+<p>2. Tiền đặt cọc: <strong>{money(item['deposit_vnd'])}</strong> (Bằng chữ: {money_words(item['deposit_vnd'])}).
+Tiền cọc được hoàn lại khi kết thúc hợp đồng, sau khi trừ các khoản hư hỏng hoặc còn nợ (nếu có).</p>
+<p>3. Tiền điện, nước và các khoản phí dịch vụ tính theo hóa đơn hằng tháng do Bên A lập.</p>
+<p>4. Bên B thanh toán trước ngày {item['payment_day']} hằng tháng, bằng tiền mặt hoặc chuyển khoản.</p>
+<h2>Điều 4. Thỏa thuận cụ thể giữa hai bên</h2>
+<ol>{terms_html}</ol>
+<h2>Điều 5. Điều khoản chung</h2>
+<p>1. Hai bên cam kết thực hiện đúng các điều khoản đã thỏa thuận. Mọi sửa đổi, bổ sung phải được hai bên
+đồng ý; mỗi lần sửa, hợp đồng được nâng phiên bản và Bên B chấp thuận lại.</p>
+<p>2. Tranh chấp phát sinh được giải quyết trước hết bằng thương lượng; nếu không thương lượng được, một
+trong hai bên có quyền yêu cầu Tòa án có thẩm quyền giải quyết.</p>
+<p>3. Hợp đồng có hiệu lực từ ngày {_vn_date(item['start_date'])}, được lập thành 02 bản có giá trị như nhau,
+mỗi bên giữ 01 bản.</p>
+<div class="sign">
+<div><strong>BÊN CHO THUÊ (BÊN A)</strong><em>(Ký, ghi rõ họ tên)</em><div class="space"></div>{landlord_name}</div>
+<div><strong>BÊN THUÊ (BÊN B)</strong><em>(Ký, ghi rõ họ tên)</em><div class="space"></div>{renter_name}</div>
+</div>
+<p class="accepted" style="margin-top:14px">{accepted} Chấp thuận trong ứng dụng là xác nhận nội dung giữa hai bên,
+không thay thế chữ ký số hay chữ ký tay có giá trị pháp lý.</p>
+<p class="meta">Mã hợp đồng: {esc(item['id'])} · Phiên bản {item['version']} ·
+Trạng thái: {esc(LEASE_STATUS_LABEL.get(item['status'], item['status']))}</p>
+</article>"""
 
 
 # ---------------------------------------------------------------- billing

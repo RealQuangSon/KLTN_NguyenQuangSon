@@ -424,6 +424,11 @@ MIGRATIONS = (
         DELETE FROM hm_users WHERE role='manager'
             OR id IN ('renter-a','renter-b','owner-a','owner-b','owner-c','owner-d','admin-a');
     """),
+    (25, "viewing_meeting_opened", """
+        -- Xem trực tuyến: bên dẫn xem mở phòng trước, khách vào sau. Cột giữ giờ
+        -- hẹn tại lúc mở phòng: đổi giờ thì phòng coi như chưa mở.
+        ALTER TABLE hm_viewings ADD COLUMN meeting_opened_for TEXT;
+    """),
 )
 SCHEMA_VERSION = MIGRATIONS[-1][0]
 

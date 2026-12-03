@@ -239,6 +239,16 @@ def test_landlord_branch_full_flow(service):
                 assert created.status_code in (200, 201), created.text
                 lease = created.json().get("lease", created.json())
                 lease_id = lease["id"]
+                # Văn bản hợp đồng tự điền liên hệ khách đã để lại ở lịch xem;
+                # chủ nhà chưa có hồ sơ thì để dòng chấm, không in mã tài khoản.
+                paper = client.get(
+                f"/leases/{lease_id}/document",
+                headers={"Authorization": f"Bearer {owner}"},
+                ).json()["html"]
+                assert "Số điện thoại: 0901234567" in paper
+                assert "Ông/Bà: <strong>" in paper  # tên khách từ lịch xem
+                assert "Ông/Bà: ……" in paper  # chủ nhà chưa có tên hiển thị
+                assert ">owner1<" not in paper and ">owner2<" not in paper
                 sent = client.post(
                 f"/landlord/leases/{lease_id}/send",
                 headers={"Authorization": f"Bearer {owner}"},
@@ -924,10 +934,15 @@ def test_admin_hosts_online_concierge_viewing_and_sees_queue_counts(service):
             items = client.get("/notifications", headers=headers).json()["items"]
             return [item["title"] for item in items if item["kind"] == "viewing_joined"]
 
+        # Khách bấm trước: phòng chưa mở thì chờ, không báo ai.
+        early = client.post(f"/viewings/{viewing_id}/join", headers=as_renter, json={})
+        assert early.status_code == 409 and early.json()["error"]["code"] == "meeting_not_open"
         host = client.post(f"/viewings/{viewing_id}/join", headers=as_admin, json={})
         assert host.status_code == 200, host.text
-        assert host.json()["in_window"] and host.json()["notified"]
-        assert joined(as_renter) == ["Bên điều phối HomeMatch đã vào phòng xem trực tuyến"]
+        assert host.json()["meeting_open"] and host.json()["notified"]
+        assert joined(as_renter) == ["Bên điều phối HomeMatch đã mở phòng xem trực tuyến"]
+        [row] = [r for r in client.get("/admin/viewings", headers=as_admin).json() if r["id"] == viewing_id]
+        assert row["meeting_open"] is True
         guest = client.post(f"/viewings/{viewing_id}/join", headers=as_renter, json={})
         assert guest.json()["notified"] is True
         assert joined(as_admin) == ["Khách đã vào phòng xem trực tuyến"]

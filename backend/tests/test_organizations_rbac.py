@@ -205,7 +205,7 @@ def test_retiring_legacy_owner_releases_owned_rooms(storage):
     with db:
         db.execute("CREATE TABLE IF NOT EXISTS hm_schema_migrations ("
                    "version INTEGER PRIMARY KEY, name TEXT NOT NULL, applied_at TEXT NOT NULL)")
-        for version, name, sql in MIGRATIONS[:-1]:
+        for version, name, sql in [m for m in MIGRATIONS if m[0] < 24]:
             db.executescript(sql)
             db.execute("INSERT INTO hm_schema_migrations VALUES(?,?,?)",
                        (version, name, "2026-11-01T00:00:00+00:00"))

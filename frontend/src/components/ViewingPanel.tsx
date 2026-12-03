@@ -684,6 +684,22 @@ export function ViewingList({
           hints.push(
             "Tin lấy từ tin đăng gốc: hợp đồng ký trực tiếp với người đăng, ngoài hệ thống HomeMatch.",
           );
+        if (v.mode === "online" && v.status === "confirmed") {
+          const host =
+            v.handler === "concierge" ? "Bên điều phối HomeMatch" : "Chủ nhà";
+          if (manager)
+            hints.push(
+              v.meeting_open
+                ? "Phòng đang mở, khách đã nhận thông báo vào phòng."
+                : "Đến giờ thì bấm “Mở phòng xem trực tuyến”: khách nhận thông báo ngay để vào cùng.",
+            );
+          else
+            hints.push(
+              v.meeting_open
+                ? `${host} đã mở phòng và đang chờ bạn.`
+                : `${host} sẽ mở phòng khi đến giờ. Bạn nhận thông báo ngay lúc đó.`,
+            );
+        }
         const canFeedback =
           !manager &&
           Boolean(onAction || onFeedback) &&
@@ -737,9 +753,12 @@ export function ViewingList({
               </p>
             ))}
             <div className="viewing-actions">
+              {/* 04/12: bên dẫn xem chủ động mở phòng, khách nhận thông báo
+                  ngay; khách chỉ vào được sau khi phòng mở. */}
               {v.mode === "online" &&
                 v.meeting_url &&
-                v.status === "confirmed" && (
+                v.status === "confirmed" &&
+                (manager || v.meeting_open ? (
                   <a
                     className="button small"
                     href={v.meeting_url}
@@ -747,16 +766,35 @@ export function ViewingList({
                     rel="noreferrer"
                     title={
                       manager
-                        ? "Khách sẽ nhận thông báo khi bạn vào phòng"
+                        ? v.meeting_open
+                          ? "Khách đã được báo phòng đang mở"
+                          : "Khách nhận thông báo ngay khi bạn mở phòng"
                         : v.handler === "concierge"
-                          ? "Bên điều phối HomeMatch sẽ nhận thông báo khi bạn vào phòng"
-                          : "Chủ nhà sẽ nhận thông báo khi bạn vào phòng"
+                          ? "Bên điều phối HomeMatch nhận thông báo khi bạn vào"
+                          : "Chủ nhà nhận thông báo khi bạn vào"
                     }
                     onClick={() => onJoin?.(v.id)}
                   >
-                    <Icon name="video" size={16} /> Vào phòng xem trực tuyến
+                    <Icon name="video" size={16} />{" "}
+                    {manager
+                      ? v.meeting_open
+                        ? "Vào lại phòng xem trực tuyến"
+                        : "Mở phòng xem trực tuyến"
+                      : "Vào phòng ngay"}
                   </a>
-                )}
+                ) : (
+                  <button
+                    type="button"
+                    className="button small"
+                    disabled
+                    title="Bạn sẽ nhận thông báo ngay khi phòng mở"
+                  >
+                    <Icon name="video" size={16} />{" "}
+                    {v.handler === "concierge"
+                      ? "Chờ bên điều phối mở phòng"
+                      : "Chờ chủ nhà mở phòng"}
+                  </button>
+                ))}
               {!manager && v.lease_id && v.lease_visible && (
                 <a className="button small outline" href="/nguoi-thue/hop-dong">
                   Xem hợp đồng

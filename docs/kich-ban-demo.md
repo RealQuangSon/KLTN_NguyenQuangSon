@@ -44,8 +44,8 @@ export HOMEMATCH_AUTH_MODE=seed HOMEMATCH_LLM_MODE=demo HOMEMATCH_MATCHING_METHO
 npm --prefix frontend run dev
 ```
 
-- **Kết quả mong đợi:** `setup` in `{"storage": "sqlite", "schema_version": …, "rooms": 220}`; `seed-users` in `{"status": "seeded", "passwords_rotated": false}`; `seed-demo` in trạng thái đã nạp kịch bản PMS (hợp đồng, hóa đơn, sự cố, hội thoại của `owner2`/`renter`, toàn bộ nội dung có tiền tố `[DEMO]`). Uvicorn ghi `Application startup complete`, Vite ghi sẵn sàng ở `http://127.0.0.1:5173/`.
-> **Đã có `seed-demo` (BE-08, 08/10/2026):** lệnh `python -m backend.manage seed-demo` tạo sẵn dữ liệu PMS `[DEMO]` cho `owner2`/`renter` (hợp đồng, 2 kỳ hóa đơn — kỳ 1 đã thu đủ, kỳ 2 quá hạn kèm báo chuyển một phần, 1 sự cố đang xử lý, 1 hội thoại). Từ 02/12 lệnh còn đăng 3 tin mẫu `[DEMO]` do chủ nhà tự đăng (2 của `owner2` ở TP.HCM, 1 của `owner1` ở Hà Nội), tạo 5 lịch xem đủ trạng thái (xem trực tuyến đã xác nhận có link Jitsi, chủ nhà đề xuất giờ khác, `owner1` chưa trả lời, đã xem xong kèm đánh giá, 1 lịch trên tin Chợ Tốt nằm trong hàng đợi điều phối của admin) và 4 phòng đã lưu. Với catalog Chợ Tốt (tin cào không có giá điện nước), hợp đồng và hóa đơn gắn vào tin mẫu của `owner2`, không bao giờ vào tin thật. Từ 03/12 lệnh thêm 2 tin mẫu có hợp đồng: `owner1` (Đống Đa, Hà Nội) có hợp đồng đang chạy với 3 kỳ hóa đơn — 2 kỳ đã thu đủ, kỳ tháng này mới phát hành chưa tới hạn — cùng 2 sự cố (1 đã sửa xong và người thuê đã đóng, 1 mới gửi) và 1 hội thoại; `owner2` có thêm 1 hợp đồng đã gửi chờ người thuê chấp nhận (Phú Nhuận) và 2 sự cố (1 đã sửa xong, 1 khẩn mới gửi). Máy đã nạp bản cũ chỉ cần chạy lại lệnh, phần mới được bổ sung một lần. Lệnh idempotent — chạy lại chỉ báo `already_seeded`; từ chối chạy khi `HOMEMATCH_PUBLIC=true`, trừ khi người vận hành thêm `--allow-public` cho bản demo bảo vệ.
+- **Kết quả mong đợi:** `setup` in `{"storage": "sqlite", "schema_version": …, "rooms": 220}`; `seed-users` in `{"status": "seeded", "passwords_rotated": false}`; `seed-demo` in trạng thái đã nạp kịch bản PMS (hợp đồng, hóa đơn, sự cố, hội thoại của `owner2`/`renter`). Uvicorn ghi `Application startup complete`, Vite ghi sẵn sàng ở `http://127.0.0.1:5173/`.
+> **Đã có `seed-demo` (BE-08, 08/10/2026):** lệnh `python -m backend.manage seed-demo` tạo sẵn dữ liệu PMS mẫu cho `owner2`/`renter` (hợp đồng, 2 kỳ hóa đơn — kỳ 1 đã thu đủ, kỳ 2 quá hạn kèm báo chuyển một phần, 1 sự cố đang xử lý, 1 hội thoại). Từ 02/12 lệnh còn đăng 3 tin mẫu do chủ nhà tự đăng (2 của `owner2` ở TP.HCM, 1 của `owner1` ở Hà Nội), tạo 5 lịch xem đủ trạng thái (xem trực tuyến đã xác nhận có link Jitsi, chủ nhà đề xuất giờ khác, `owner1` chưa trả lời, đã xem xong kèm đánh giá, 1 lịch trên tin Chợ Tốt nằm trong hàng đợi điều phối của admin) và 4 phòng đã lưu. Với catalog Chợ Tốt (tin cào không có giá điện nước), hợp đồng và hóa đơn gắn vào tin mẫu của `owner2`, không bao giờ vào tin thật. Từ 03/12 lệnh thêm 2 tin mẫu có hợp đồng: `owner1` (Đống Đa, Hà Nội) có hợp đồng đang chạy với 3 kỳ hóa đơn — 2 kỳ đã thu đủ, kỳ tháng này mới phát hành chưa tới hạn — cùng 2 sự cố (1 đã sửa xong và người thuê đã đóng, 1 mới gửi) và 1 hội thoại; `owner2` có thêm 1 hợp đồng đã gửi chờ người thuê chấp nhận (Phú Nhuận) và 2 sự cố (1 đã sửa xong, 1 khẩn mới gửi). Máy đã nạp bản cũ chỉ cần chạy lại lệnh, phần mới được bổ sung một lần. Lệnh idempotent — chạy lại chỉ báo `already_seeded`; từ chối chạy khi `HOMEMATCH_PUBLIC=true`, trừ khi người vận hành thêm `--allow-public` cho bản demo bảo vệ.
 
 **Tài khoản dùng trong demo** (mật khẩu chung `123456`, tạo bởi `seed-users`):
 
@@ -98,7 +98,7 @@ Chế độ `HOMEMATCH_LLM_MODE=demo` dùng trình hiểu ngôn ngữ ngoại tu
 - **Tài khoản:** đăng xuất `renter`, đăng nhập `owner2` / `123456`.
 - **URL:** `http://127.0.0.1:5173/dang-nhap` → về `http://127.0.0.1:5173/chu-nha/tong-quan`
 - **Thao tác:** đăng nhập, quan sát trang Tổng quan.
-- **Kết quả mong đợi:** thanh bên "KHÔNG GIAN CHỦ NHÀ"; Tổng quan hiển thị số liệu từ dữ liệu thật của owner2 (phòng, hợp đồng, nợ, sự cố) trong đó các mục do `seed-demo` tạo mang tiền tố `[DEMO]`.
+- **Kết quả mong đợi:** thanh bên "KHÔNG GIAN CHỦ NHÀ"; Tổng quan hiển thị số liệu từ dữ liệu thật của owner2 (phòng, hợp đồng, nợ, sự cố).
 ### Bước 07 — Chủ nhà không phải duyệt hay theo dõi gì
 
 - **Tài khoản:** đăng xuất `owner2`, đăng nhập `owner1` / `123456`.
@@ -141,7 +141,7 @@ Chế độ `HOMEMATCH_LLM_MODE=demo` dùng trình hiểu ngôn ngữ ngoại tu
 - **Kết quả mong đợi:** gallery chuyển ảnh bằng bàn phím; nhãn ưu đãi chỉ hiện ở tin owner2 vừa đặt, giá hiển thị **không đổi**; bảng so sánh có ưu/nhược điểm theo dữ liệu; đặt lịch thành công và owner2 nhận yêu cầu xem.
 ---
 
-## Phần 4 — PMS chạy bằng dữ liệu [DEMO] (owner2 ↔ renter)
+## Phần 4 — PMS chạy bằng dữ liệu mẫu (owner2 ↔ renter)
 
 ### Bước 13 — Chat với chủ nhà
 
@@ -149,23 +149,23 @@ Chế độ `HOMEMATCH_LLM_MODE=demo` dùng trình hiểu ngôn ngữ ngoại tu
 - **URL:** renter: `http://127.0.0.1:5173/tin-nhan` (mở hội thoại của phòng); owner: `http://127.0.0.1:5173/chu-nha/hop-thu`
 - **Thao tác:** renter bấm **Chat với chủ nhà** từ khung xem nhanh rồi gửi một tin; đổi sang owner2, mở Hộp thư, trả lời.
 - **Kết quả mong đợi:** hai bên thấy tin của nhau, có bộ đếm tin chưa đọc; ngữ cảnh chuyển giao (phòng, nhu cầu, băng tài chính) hiển thị phía trên hội thoại phía chủ nhà — **không** có thu nhập, tỷ lệ, SĐT hay email.
-### Bước 14 — Hợp đồng [DEMO]: chấp thuận và kích hoạt
+### Bước 14 — Hợp đồng mẫu: chấp thuận và kích hoạt
 
 - **Tài khoản:** `renter` chấp thuận, rồi `owner2` kích hoạt.
 - **URL:** renter: `http://127.0.0.1:5173/nguoi-thue/hop-dong`; owner: `http://127.0.0.1:5173/chu-nha/hop-dong`
-- **Thao tác:** renter mở hợp đồng `[DEMO]` ở trạng thái "Đã gửi", đọc văn bản, bấm **Chấp thuận phiên bản 1**; đổi sang owner2, bấm **Kích hoạt**.
+- **Thao tác:** renter mở hợp đồng mẫu ở trạng thái "Đã gửi", đọc văn bản, bấm **Chấp thuận phiên bản 1**; đổi sang owner2, bấm **Kích hoạt**.
 - **Kết quả mong đợi:** renter thấy hợp đồng chờ chấp thuận đúng phiên bản; sau khi kích hoạt, hợp đồng sang "Có hiệu lực" và phòng chuyển thành "Đã thuê" trong kho của owner2.
-### Bước 15 — Hóa đơn [DEMO]: báo chuyển tiền, xác nhận thu, biên lai
+### Bước 15 — Hóa đơn mẫu: báo chuyển tiền, xác nhận thu, biên lai
 
 - **Tài khoản:** `renter` báo đã chuyển, rồi `owner2` xác nhận.
 - **URL:** renter: `http://127.0.0.1:5173/nguoi-thue/hoa-don`; owner: `http://127.0.0.1:5173/chu-nha/hoa-don`
-- **Thao tác:** renter bấm **Báo đã chuyển** trên hóa đơn `[DEMO]`; owner2 mở Hóa đơn & công nợ, ở phần yêu cầu chuyển tiền bấm **Đã nhận** để xác nhận thu.
+- **Thao tác:** renter bấm **Báo đã chuyển** trên hóa đơn mẫu; owner2 mở Hóa đơn & công nợ, ở phần yêu cầu chuyển tiền bấm **Đã nhận** để xác nhận thu.
 - **Kết quả mong đợi:** renter thấy trạng thái "Đã báo chuyển tiền" trước, sau khi chủ nhà xác nhận chuyển "Đã thanh toán" và có biên lai; chủ nhà ghi được thu đúng số còn nợ, không thu vượt.
-### Bước 16 — Sự cố [DEMO] kèm ảnh (BE-06)
+### Bước 16 — Sự cố kèm ảnh (BE-06)
 
 - **Tài khoản:** `renter` báo hỏng, rồi `owner2` xử lý.
 - **URL:** renter: `http://127.0.0.1:5173/nguoi-thue/sua-chua`; owner: `http://127.0.0.1:5173/chu-nha/sua-chua`
-- **Thao tác:** renter bấm **Báo hỏng**, nhập mô tả `Điều hòa [DEMO] chạy tiếng ồn`, đính kèm 1–2 ảnh, mức "Bình thường", gửi; owner2 mở Sửa chữa, xem ảnh trong ticket, lần lượt bấm **Phân công** → **Bắt đầu xử lý** → **Đã xử lý**.
+- **Thao tác:** renter bấm **Báo hỏng**, nhập mô tả `Điều hòa chạy tiếng ồn`, đính kèm 1–2 ảnh, mức "Bình thường", gửi; owner2 mở Sửa chữa, xem ảnh trong ticket, lần lượt bấm **Phân công** → **Bắt đầu xử lý** → **Đã xử lý**.
 - **Kết quả mong đợi:** ticket tạo thành công, tối đa 5 ảnh được tải sau khi tạo; ảnh sự cố chỉ hai bên xem được; owner2 nhận sự cố mới và đổi được trạng thái; renter thấy cập nhật và có thể đóng hoặc mở lại kèm lý do.
 ---
 

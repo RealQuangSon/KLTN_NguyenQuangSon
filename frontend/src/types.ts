@@ -484,6 +484,8 @@ export interface Viewing {
   landlord_id?: string | null;
   mode?: "offline" | "online";
   meeting_url?: string | null;
+  // 04/12: bên dẫn xem đã mở phòng trực tuyến cho giờ hẹn hiện tại.
+  meeting_open?: boolean;
   handler?: "landlord" | "concierge" | null;
   time_slot?: "morning" | "afternoon" | "evening" | null;
   note?: string | null;

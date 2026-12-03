@@ -10,18 +10,23 @@ from backend.app import listings, pms
 from backend.app.catalog import Catalog, StoredCatalog
 from backend.app.service import HomeMatchService
 from backend.app.auth import SeedAuth, account_profile, update_account_profile
-from backend.app.models import Actor, Fee, Quote, RoomInput
+from backend.app.models import Actor, Fee, Quote, Room, RoomInput
 from backend.app.repository import Repository
 
-# Every demo text carries this prefix; it also marks the seed as done (idempotency).
+# 04/12: demo texts no longer carry a visible "[DEMO]" prefix (it looked broken on
+# screen); seed-demo strips it from data seeded earlier. Idempotency now matches
+# the exact demo lease terms, viewing notes and listing titles below.
 DEMO_MARKER = "[DEMO]"
 # Display name of the demo renter; the viewing form prefills it (the phone is never stored on the account).
 DEMO_RENTER_NAME = "Khách thuê demo"
-DEMO_TERMS = ("1. [DEMO] Đây là hợp đồng mẫu do lệnh seed-demo tạo cho buổi demo, không phải hợp đồng thật.\n"
-              "2. Bên thuê thanh toán tiền thuê và các khoản phí theo hóa đơn hằng tháng trước ngày thanh toán.\n"
-              "3. Tiền cọc được hoàn sau khi bàn giao phòng, trừ các khoản hư hỏng hoặc nợ phí có biên bản.\n"
-              "4. Bên nào chấm dứt trước hạn phải báo trước ít nhất 30 ngày.\n"
-              "5. Bên thuê tuân thủ nội quy của nhà; bên cho thuê sửa chữa hư hỏng không do bên thuê gây ra.")
+LEGACY_TERMS_LINE = "1. [DEMO] Đây là hợp đồng mẫu do lệnh seed-demo tạo cho buổi demo, không phải hợp đồng thật.\n"
+DEMO_TERMS = ("1. Bên thuê thanh toán tiền thuê và các khoản phí theo hóa đơn hằng tháng trước ngày thanh toán.\n"
+              "2. Tiền cọc được hoàn sau khi bàn giao phòng, trừ các khoản hư hỏng hoặc nợ phí có biên bản.\n"
+              "3. Bên nào chấm dứt trước hạn phải báo trước ít nhất 30 ngày.\n"
+              "4. Bên thuê tuân thủ nội quy của nhà; bên cho thuê sửa chữa hư hỏng không do bên thuê gây ra.\n"
+              "5. Bên thuê giữ gìn tài sản trong phòng, không tự ý sửa chữa hay cải tạo khi chưa báo bên cho thuê.")
+LEGACY_TERMS = LEGACY_TERMS_LINE + "".join(
+    f"{int(line[0]) + 1}{line[1:]}\n" for line in DEMO_TERMS.splitlines()[:4]).rstrip("\n")
 
 
 def _month_start(today: date, months_back: int) -> date:
@@ -45,6 +50,14 @@ DEMO_LISTINGS = {
 }
 # Listings that carry leases, never offered for viewings or saved.
 LEASE_LISTINGS = {"owner2_lease", "owner1_lease", "owner2_offer"}
+DEMO_TITLES = {spec[3] for spec in DEMO_LISTINGS.values()}
+DEMO_VIEWING_NOTES = {"Em muốn xem qua video trước khi qua tận nơi.", "Em qua xem buổi sáng được không ạ?",
+                      "Em là sinh viên, muốn xem phòng cuối tuần.", "Em đã qua xem trực tiếp.",
+                      "Nhờ HomeMatch liên hệ giúp tin này."}
+
+
+def _is_demo_lease(item: dict) -> bool:
+    return (item["terms"] or "") == DEMO_TERMS or DEMO_MARKER in (item["terms"] or "")
 
 
 def _priced(room) -> bool:
@@ -61,7 +74,7 @@ def _demo_room(service: HomeMatchService, owner: Actor):
     rooms = [room for room in service.catalog.rooms()
              if room.landlord == owner.id and room.city == "TP.HCM" and room.published
              and room.occupancy in (None, "vacant") and _priced(room)
-             and DEMO_MARKER not in room.title
+             and room.title not in DEMO_TITLES
              # A real crawled post must never look rented by the demo renter.
              and not room.source.startswith(listings.CRAWLED_SOURCE_PREFIXES)]
     return min(rooms, key=lambda room: room.id) if rooms else None
@@ -81,7 +94,7 @@ def _area_centre(service: HomeMatchService, city: str, area: str) -> tuple[float
 def _demo_listing(service: HomeMatchService, key: str):
     """Create (once) and return one landlord-posted [DEMO] listing."""
     owner_id, city, area, title, rent, size = DEMO_LISTINGS[key]
-    full_title = f"{DEMO_MARKER} {title}"
+    full_title = title
     existing = next((room for room in service.catalog.rooms()
                      if room.landlord == owner_id and room.title == full_title), None)
     if existing is not None:
@@ -102,10 +115,9 @@ def _demo_listing(service: HomeMatchService, key: str):
         latitude=latitude, longitude=longitude,
         location_accuracy="approximate" if latitude is not None else "area_only",
         uncertainty_m=800 if latitude is not None else None, quote=quote,
-        features_text=f"{DEMO_MARKER} Tin mẫu do lệnh seed-demo tạo cho buổi demo.",
-        house_rules=f"{DEMO_MARKER} Giờ giấc tự do, giữ yên lặng sau 22h.",
-        description=(f"{DEMO_MARKER} Đây là tin mẫu chủ nhà tự đăng để minh hoạ luồng lịch xem, "
-                     "hợp đồng và hoá đơn. Không phải phòng thật."))
+        features_text="Phòng thoáng, có cửa sổ, máy lạnh, nóng lạnh và chỗ để xe.",
+        house_rules="Giờ giấc tự do, giữ yên lặng sau 22h.",
+        description="Phòng sạch sẽ, có cửa sổ thoáng, gần chợ và trạm xe buýt. Điện nước tính theo chỉ số.")
     created = service.create_room(Actor(id=owner_id, role="owner"), data)["room"]
     return next(room for room in service.catalog.rooms() if room.id == created["id"])
 
@@ -117,7 +129,8 @@ def _slot(when: datetime) -> str:
 
 def _seed_viewings(service: HomeMatchService, renter: Actor, rooms: dict) -> int:
     """Viewings in each state the demo walks through; skipped when [DEMO] viewings exist."""
-    if any(DEMO_MARKER in (item.get("note") or "") for item in service.viewings(renter)):
+    if any(DEMO_MARKER in (item.get("note") or "") or item.get("note") in DEMO_VIEWING_NOTES
+           for item in service.viewings(renter)):
         return 0
     owner1, owner2 = Actor(id="owner1", role="owner"), Actor(id="owner2", role="owner")
     today = datetime.now(VN).date()
@@ -128,7 +141,7 @@ def _seed_viewings(service: HomeMatchService, renter: Actor, rooms: dict) -> int
     def request(room, when: datetime, mode: str, note: str) -> dict:
         return service.request_listing_viewing(
             renter, room.id, when, f"demo-viewing-{room.id}-{when.isoformat()}", mode,
-            contact={"name": DEMO_RENTER_NAME}, time_slot=_slot(when), note=f"{DEMO_MARKER} {note}")
+            contact={"name": DEMO_RENTER_NAME}, time_slot=_slot(when), note=note)
 
     view2, view1 = rooms["owner2_view"], rooms["owner1_view"]
     # 1. Online viewing the landlord confirmed: the Jitsi link shows on both sides.
@@ -136,7 +149,7 @@ def _seed_viewings(service: HomeMatchService, renter: Actor, rooms: dict) -> int
     service.viewing_action(online["id"], owner2, "confirm")
     # 2. The landlord proposed another time; the renter decides on stage.
     moved = request(view2, at(4, 10), "offline", "Em qua xem buổi sáng được không ạ?")
-    service.viewing_action(moved["id"], owner2, "propose", reason=f"{DEMO_MARKER} Sáng bận, chiều 17h được em nhé.",
+    service.viewing_action(moved["id"], owner2, "propose", reason="Sáng bận, chiều 17h được em nhé.",
                            proposed_at=at(4, 17))
     # 3. A fresh request owner1 has not answered yet (confirm it live in the demo).
     request(view1, at(3, 9, 30), "offline", "Em là sinh viên, muốn xem phòng cuối tuần.")
@@ -144,7 +157,7 @@ def _seed_viewings(service: HomeMatchService, renter: Actor, rooms: dict) -> int
     done = request(view2, datetime.now(VN) + timedelta(minutes=5), "offline", "Em đã qua xem trực tiếp.")
     service.viewing_action(done["id"], owner2, "confirm")
     service.viewing_action(done["id"], owner2, "complete")
-    service.viewing_feedback(done["id"], renter, 5, f"{DEMO_MARKER} Phòng sạch, chủ nhà nhiệt tình.")
+    service.viewing_feedback(done["id"], renter, 5, "Phòng sạch, chủ nhà nhiệt tình.")
     count = 4
     # 5. A crawled listing: the request waits in the admin concierge queue.
     crawled = next((room for room in sorted(service.catalog.rooms(), key=lambda room: room.id)
@@ -177,6 +190,7 @@ def seed_demo(service: HomeMatchService, allow_public: bool = False) -> dict:
         # Deployment guard, not a business rule: demo data must never exist in a public deployment.
         raise SystemExit("seed-demo từ chối chạy khi HOMEMATCH_PUBLIC=true: "
                          "dữ liệu demo không được đưa vào môi trường công khai.")
+    _strip_legacy_marker(service)
     owner = Actor(id="owner2", role="owner")
     renter = Actor(id="renter", role="renter")
     # Name only, and only when the account has none, so a name the renter typed is never overwritten.
@@ -187,7 +201,7 @@ def seed_demo(service: HomeMatchService, allow_public: bool = False) -> dict:
     for room in [*rooms.values(), *_saved_examples(service)]:
         service.set_room_saved(renter, room.id, True)
     # Hợp đồng [DEMO] đang chạy của owner2 (không lấy hợp đồng chờ ký do _seed_extra tạo).
-    demo_leases = sorted((item for item in service.leases(owner) if DEMO_MARKER in (item["terms"] or "")),
+    demo_leases = sorted((item for item in service.leases(owner) if _is_demo_lease(item)),
                          key=lambda item: item["status"] != "active")
     existing = demo_leases[0] if demo_leases else None
     if existing is not None:
@@ -214,27 +228,27 @@ def seed_demo(service: HomeMatchService, allow_public: bool = False) -> dict:
     first = service.issue_invoice(owner, lease["id"], pms.InvoiceInput(period=periods[0]))
     service.record_payment(owner, first["id"], pms.PaymentInput(
         amount_vnd=first["total_vnd"], method="transfer",
-        reference=f"{DEMO_MARKER} Chuyển khoản tiền thuê kỳ {periods[0]}"))
+        reference=f"Chuyển khoản tiền thuê kỳ {periods[0]}"))
     service.record_reading(owner, lease["id"], pms.ReadingInput(
         period=periods[1], electricity_end=Decimal("1310"), water_end=Decimal("58")))
     second = service.issue_invoice(owner, lease["id"], pms.InvoiceInput(period=periods[1]))
     # 3. The renter claims a partial transfer for period 2; it stays unconfirmed (a claim is not a payment).
     service.claim_payment(renter, second["id"], pms.ClaimInput(
         amount_vnd=second["balance_vnd"] // 2,  # fixed demo amount; pms still owns every money rule
-        reference=f"{DEMO_MARKER} Đã chuyển một phần tiền kỳ {periods[1]}"))
+        reference=f"Đã chuyển một phần tiền kỳ {periods[1]}"))
     # 4. One maintenance ticket, moved to in_progress by the landlord.
     ticket = service.create_ticket(renter, pms.TicketInput(
-        room_id=room.id, title=f"{DEMO_MARKER} Vòi nước nhỏ giọt",
-        description=f"{DEMO_MARKER} Vòi nước trong phòng bị nhỏ giọt liên tục, mong chủ nhà sửa giúp."))
+        room_id=room.id, title="Vòi nước nhỏ giọt",
+        description="Vòi nước trong phòng bị nhỏ giọt liên tục, mong chủ nhà sửa giúp."))
     service.update_ticket(owner, ticket["id"], pms.TicketUpdate(
-        status="in_progress", assignee=f"{DEMO_MARKER} Thợ Minh",
-        note=f"{DEMO_MARKER} Đã nhận lịch, hẹn thợ đến kiểm tra trong tuần."))
+        status="in_progress", assignee="Thợ Minh",
+        note="Đã nhận lịch, hẹn thợ đến kiểm tra trong tuần."))
     # 5. One conversation with two messages, stored through the conversations module (PII-masked rules apply).
     conversation = service.start_conversation(renter, room.id)
     service.send_conversation_message(renter, conversation["id"],
-                                      f"{DEMO_MARKER} Chào anh, em nhận phòng rồi, cho em hỏi giờ giữ xe ạ?")
+                                      "Chào anh, em nhận phòng rồi, cho em hỏi giờ giữ xe ạ?")
     service.send_conversation_message(owner, conversation["id"],
-                                      f"{DEMO_MARKER} Chào em, em gửi xe ở tầng trệt và nhận thẻ từ bảo vệ nhé.")
+                                      "Chào em, em gửi xe ở tầng trệt và nhận thẻ từ bảo vệ nhé.")
     extra = _seed_extra(service, renter, room.id)
     return {"status": "seeded", "lease_id": lease["id"], "room_id": room.id, "periods": periods,
             "viewings": viewings, "extra": extra}
@@ -245,13 +259,13 @@ def _seed_extra(service: HomeMatchService, renter: Actor, owner2_room_id: str) -
 
     Idempotent: skipped when owner1 already has a [DEMO] lease."""
     owner1, owner2 = Actor(id="owner1", role="owner"), Actor(id="owner2", role="owner")
-    if any(DEMO_MARKER in (item["terms"] or "") for item in service.leases(owner1)):
+    if any(_is_demo_lease(item) for item in service.leases(owner1)):
         return {}
     today = datetime.now(timezone.utc).date()
 
     def ticket(owner: Actor, room_id: str, title: str, text: str, priority: str = "normal", *moves):
         item = service.create_ticket(renter, pms.TicketInput(
-            room_id=room_id, title=f"{DEMO_MARKER} {title}", description=f"{DEMO_MARKER} {text}",
+            room_id=room_id, title=title, description=text,
             priority=priority))
         for actor, update in moves:
             service.update_ticket(actor, item["id"], update)
@@ -259,8 +273,8 @@ def _seed_extra(service: HomeMatchService, renter: Actor, owner2_room_id: str) -
 
     # 1. owner2: hai sự cố nữa trên phòng đang thuê — một cái đã sửa xong, một cái mới gửi (khẩn).
     ticket(owner2, owner2_room_id, "Bóng đèn nhà tắm bị cháy", "Bóng đèn nhà tắm cháy từ tối qua.", "low",
-           (owner2, pms.TicketUpdate(status="resolved", assignee=f"{DEMO_MARKER} Thợ Minh", cost_vnd=60000,
-                                     note=f"{DEMO_MARKER} Đã thay bóng LED mới.")))
+           (owner2, pms.TicketUpdate(status="resolved", assignee="Thợ Minh", cost_vnd=60000,
+                                     note="Đã thay bóng LED mới.")))
     ticket(owner2, owner2_room_id, "Máy lạnh không mát", "Máy lạnh chạy nhưng không mát, có tiếng kêu.",
            "urgent")
     # 2. owner2: hợp đồng đã gửi, chờ người thuê đọc và chấp nhận.
@@ -290,21 +304,55 @@ def _seed_extra(service: HomeMatchService, renter: Actor, owner2_room_id: str) -
         if index < 2:
             service.record_payment(owner1, invoice["id"], pms.PaymentInput(
                 amount_vnd=invoice["total_vnd"], method="cash" if index == 0 else "transfer",
-                reference=f"{DEMO_MARKER} Thu tiền kỳ {period}"))
+                reference=f"Thu tiền kỳ {period}"))
     ticket(owner1, room.id, "Cửa sổ bị kẹt", "Cửa sổ phòng ngủ kẹt, không mở được.", "normal",
-           (owner1, pms.TicketUpdate(status="in_progress", assignee=f"{DEMO_MARKER} Thợ Hùng",
-                                     note=f"{DEMO_MARKER} Hẹn thợ qua chiều mai.")),
+           (owner1, pms.TicketUpdate(status="in_progress", assignee="Thợ Hùng",
+                                     note="Hẹn thợ qua chiều mai.")),
            (owner1, pms.TicketUpdate(status="resolved", cost_vnd=150000,
-                                     note=f"{DEMO_MARKER} Đã thay bản lề.")),
-           (renter, pms.TicketUpdate(status="closed", note=f"{DEMO_MARKER} Cửa dùng tốt rồi, cảm ơn anh.")))
+                                     note="Đã thay bản lề.")),
+           (renter, pms.TicketUpdate(status="closed", note="Cửa dùng tốt rồi, cảm ơn anh.")))
     ticket(owner1, room.id, "Wifi chập chờn buổi tối", "Wifi hay rớt mạng từ 20h đến 23h.")
     conversation = service.start_conversation(renter, room.id)
     service.send_conversation_message(renter, conversation["id"],
-                                      f"{DEMO_MARKER} Anh ơi kỳ này em chuyển khoản trước ngày 10 nhé.")
+                                      "Anh ơi kỳ này em chuyển khoản trước ngày 10 nhé.")
     service.send_conversation_message(owner1, conversation["id"],
-                                      f"{DEMO_MARKER} Ok em, nhận được anh xác nhận trên hệ thống.")
+                                      "Ok em, nhận được anh xác nhận trên hệ thống.")
     return {"owner1_lease_id": lease["id"], "owner1_periods": periods, "owner2_offer_id": offer["id"],
             "tickets": 4}
+
+
+def _strip_legacy_marker(service: HomeMatchService) -> None:
+    """Remove the old visible "[DEMO]" prefix from data seeded before 04/12."""
+    db = service.repo.db
+    if db.postgres:
+        columns = [(row["table_name"], row["column_name"]) for row in db.execute(
+            "SELECT table_name,column_name FROM information_schema.columns WHERE table_schema=current_schema() "
+            "AND table_name LIKE 'hm_%' AND data_type IN ('text','character varying')").fetchall()]
+    else:
+        tables = [row["name"] for row in db.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'hm_%'").fetchall()]
+        columns = [(table, row["name"]) for table in tables
+                   for row in db.execute(f"PRAGMA table_info({table})").fetchall()
+                   if (row["type"] or "").upper() == "TEXT"]
+    with service.repo.guard():
+        db.execute("UPDATE hm_leases SET terms=? WHERE terms=?", (DEMO_TERMS, LEGACY_TERMS))
+        rooms = [(row["id"], row["payload_json"]) for row in db.execute(
+            "SELECT id,payload_json FROM hm_rooms WHERE payload_json LIKE ?", (f"%{DEMO_MARKER}%",)).fetchall()]
+        for table, column in columns:
+            if table == "hm_rooms":
+                continue
+            db.execute(f"UPDATE {table} SET {column}=REPLACE(REPLACE({column},?,''),?,'') WHERE {column} LIKE ?",
+                       (f"{DEMO_MARKER} ", DEMO_MARKER, f"%{DEMO_MARKER}%"))
+        for room_id, payload in rooms:
+            room = Room.model_validate_json(payload)
+            room = room.model_copy(update={
+                "title": room.title.replace(f"{DEMO_MARKER} ", ""),
+                "features_text": "Phòng thoáng, có cửa sổ, máy lạnh, nóng lạnh và chỗ để xe.",
+                "house_rules": (room.house_rules or "").replace(f"{DEMO_MARKER} ", "") or None,
+                "description": "Phòng sạch sẽ, có cửa sổ thoáng, gần chợ và trạm xe buýt. Điện nước tính theo chỉ số."})
+            db.execute("UPDATE hm_rooms SET payload_json=? WHERE id=?", (room.model_dump_json(), room_id))
+        if rooms and isinstance(service.catalog, StoredCatalog):
+            service.catalog._store_version()
 
 
 def _saved_examples(service: HomeMatchService) -> list:
@@ -312,7 +360,7 @@ def _saved_examples(service: HomeMatchService) -> list:
     picked = []
     for city in ("TP.HCM", "Hà Nội"):
         room = next((room for room in sorted(service.catalog.rooms(), key=lambda room: room.id)
-                     if room.city == city and room.published and DEMO_MARKER not in room.title), None)
+                     if room.city == city and room.published and room.title not in DEMO_TITLES), None)
         if room is not None:
             picked.append(room)
     return picked

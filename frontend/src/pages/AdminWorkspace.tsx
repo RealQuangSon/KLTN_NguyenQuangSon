@@ -1000,9 +1000,12 @@ export function AdminWorkspace({
                   items={dayItems}
                   manager
                   busy={conciergeLoading}
-                  // Admin dẫn buổi xem trực tuyến: bấm vào phòng thì khách được báo.
+                  // Admin dẫn buổi xem trực tuyến: mở phòng thì khách được báo ngay.
                   onJoin={(id) =>
-                    void api.post(`/viewings/${id}/join`, {}).catch(() => {})
+                    void api
+                      .post(`/viewings/${id}/join`, {})
+                      .then(() => reloadConcierge())
+                      .catch(() => {})
                   }
                   onRespond={(id, status) =>
                     void act(() =>

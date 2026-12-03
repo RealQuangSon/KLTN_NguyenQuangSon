@@ -338,6 +338,8 @@ class ViewingResult(Model):
     landlord_id: str | None = None
     mode: Literal["offline", "online"] = "offline"
     meeting_url: str | None = None
+    # 04/12: bên dẫn xem đã mở phòng trực tuyến cho giờ hẹn hiện tại.
+    meeting_open: bool = False
     # E-01/E-02: thông tin vòng đời; liên hệ khách chỉ mở cho đúng người đọc (R3).
     handler: Literal["landlord", "concierge"] | None = None
     time_slot: Literal["morning", "afternoon", "evening"] | None = None

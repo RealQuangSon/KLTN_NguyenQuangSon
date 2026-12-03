@@ -583,47 +583,58 @@ export function LeasesPage({ api, side }: { api: Api; side: Side }) {
   );
 }
 // ------------------------------------------------------------ billing
+// 04/12: màn hóa đơn sắp theo việc cần làm. Trên cùng là bốn con số (còn phải
+// thu, quá hạn, chờ xác nhận, đã thu), rồi khoản khách báo đã chuyển, rồi danh
+// sách hóa đơn lọc theo tình trạng, cuối cùng là lập hóa đơn tháng mới. Mọi
+// tiền do máy chủ tính; giao diện chỉ cộng để hiển thị.
+interface BillingPeriod {
+  period: string;
+  billed_vnd: number;
+  collected_vnd: number;
+  outstanding_vnd: number;
+  overdue_invoices: number;
+}
+type InvoiceFilter = "all" | "open" | "overdue" | "paid";
+const monthLabel = (period: string) => {
+  const [year, month] = period.split("-");
+  return month ? `Tháng ${Number(month)}/${year}` : period;
+};
+const dateLabel = (value: string) => {
+  const [year, month, day] = value.slice(0, 10).split("-");
+  return day ? `${day}/${month}/${year}` : value;
+};
+function invoiceState(invoice: Invoice) {
+  if (invoice.payment_status === "paid")
+    return { tone: "paid", label: payStatus.paid };
+  if (invoice.overdue) return { tone: "overdue", label: "Quá hạn" };
+  if (invoice.payment_status === "partially_paid")
+    return { tone: "partial", label: payStatus.partially_paid };
+  return { tone: "unpaid", label: payStatus.unpaid };
+}
 export function BillingPage({ api, side }: { api: Api; side: Side }) {
+  const landlord = side === "landlord";
   const load = useCallback(async () => {
     const [invoices, claims] = await Promise.all([
       api.get<Invoice[]>("/invoices"),
       api.get<Claim[]>("/payment-claims"),
     ]);
-    const leases =
-      side === "landlord"
-        ? (await api.get<Lease[]>("/leases")).filter(
-            (l) => l.status === "active",
-          )
-        : [];
-    const summary =
-      side === "landlord"
-        ? await api.get<{
-            periods: {
-              period: string;
-              billed_vnd: number;
-              collected_vnd: number;
-              outstanding_vnd: number;
-              overdue_invoices: number;
-            }[];
-          }>("/landlord/billing/summary")
-        : { periods: [] };
+    const leases = landlord
+      ? (await api.get<Lease[]>("/leases")).filter((l) => l.status === "active")
+      : [];
+    const summary = landlord
+      ? await api.get<{ periods: BillingPeriod[] }>("/landlord/billing/summary")
+      : { periods: [] };
     return { invoices, claims, leases, summary };
-  }, [api, side]);
+  }, [api, landlord]);
   const { data, error, setError, act } = useLoad(load, {
     invoices: [] as Invoice[],
     claims: [] as Claim[],
     leases: [] as Lease[],
-    summary: { periods: [] } as {
-      periods: {
-        period: string;
-        billed_vnd: number;
-        collected_vnd: number;
-        outstanding_vnd: number;
-        overdue_invoices: number;
-      }[];
-    },
+    summary: { periods: [] } as { periods: BillingPeriod[] },
   });
-  const pagedInvoices = usePager(data.invoices);
+  const [filter, setFilter] = useState<InvoiceFilter>("all");
+  const [notice, setNotice] = useState<string | null>(null);
+  const [confirmCash, setConfirmCash] = useState<string | null>(null);
   const [doc, setDoc] = useState<{ title: string; html: string } | null>(null);
   const [period, setPeriod] = useState(new Date().toISOString().slice(0, 7));
   const [reading, setReading] = useState<
@@ -632,13 +643,53 @@ export function BillingPage({ api, side }: { api: Api; side: Side }) {
       { e_start: string; e_end: string; w_start: string; w_end: string }
     >
   >({});
+  const pending = data.claims.filter((claim) => claim.status === "pending");
+  const invoiceById = new Map(data.invoices.map((item) => [item.id, item]));
+  const claimed = new Set(pending.map((claim) => claim.invoice_id));
+  const counts = {
+    all: data.invoices.length,
+    open: data.invoices.filter((item) => item.balance_vnd > 0).length,
+    overdue: data.invoices.filter(
+      (item) => item.overdue && item.balance_vnd > 0,
+    ).length,
+    paid: data.invoices.filter((item) => item.payment_status === "paid").length,
+  };
+  const shown = data.invoices.filter((item) =>
+    filter === "open"
+      ? item.balance_vnd > 0
+      : filter === "overdue"
+        ? item.overdue && item.balance_vnd > 0
+        : filter === "paid"
+          ? item.payment_status === "paid"
+          : true,
+  );
+  const pagedInvoices = usePager(shown);
+  const sum = (items: number[]) => items.reduce((a, b) => a + b, 0);
+  const owed = sum(data.invoices.map((item) => item.balance_vnd));
+  const overdueOwed = sum(
+    data.invoices
+      .filter((item) => item.overdue)
+      .map((item) => item.balance_vnd),
+  );
+  const collected = sum(data.invoices.map((item) => item.paid_vnd));
+  const pendingAmount = sum(pending.map((claim) => claim.amount_vnd));
+  const roomName = (item: { room_title?: string | null; room_id: string }) =>
+    item.room_title ? roomTitle(item.room_title) : item.room_id;
+  const run = (action: () => Promise<unknown>, done: string) =>
+    act(async () => {
+      setNotice(null);
+      await action();
+      setNotice(done);
+    });
   const open = (invoice: Invoice, receipt?: string) =>
     act(async () => {
       const result = await api.get<{ html: string }>(
         `/invoices/${invoice.id}/document${receipt ? `?receipt_no=${encodeURIComponent(receipt)}` : ""}`,
       );
       setDoc({
-        title: receipt ? `Biên lai ${receipt}` : `Hóa đơn ${invoice.period}`,
+        title: receipt
+          ? `Biên lai ${receipt}`
+          : `Hóa đơn ${monthLabel(invoice.period).toLowerCase()}`,
         html: result.html,
       });
     });
@@ -649,149 +700,110 @@ export function BillingPage({ api, side }: { api: Api; side: Side }) {
       if (last) await open(detail, last.receipt_no);
     });
   const num = (value: string) => (value === "" ? null : value);
+  const filters: [InvoiceFilter, string][] = [
+    ["all", "Tất cả"],
+    ["open", "Còn nợ"],
+    ["overdue", "Quá hạn"],
+    ["paid", "Đã thu đủ"],
+  ];
   return (
     <>
       <Heading
         eyebrow="TÀI CHÍNH & CÔNG NỢ"
-        title={
-          side === "landlord"
-            ? "Hóa đơn, thu tiền & đối soát"
-            : "Hóa đơn của tôi"
-        }
+        title={landlord ? "Hóa đơn & công nợ" : "Hóa đơn của tôi"}
         text={
-          side === "landlord"
-            ? "Chốt chỉ số công tơ → lập hóa đơn (không sửa sau phát hành) → ghi nhận tiền hoặc xác nhận báo chuyển của khách → biên lai."
-            : "Báo đã chuyển tiền chỉ thành 'đã thanh toán' khi chủ nhà xác nhận đã nhận; khi đó bạn nhận biên lai."
+          landlord
+            ? "Xem ai còn nợ, xác nhận tiền khách đã chuyển và lập hóa đơn tháng mới. Hóa đơn đã phát hành thì không sửa được."
+            : "Bấm “Báo đã chuyển” sau khi chuyển khoản. Hóa đơn chỉ thành “Đã thanh toán” khi chủ nhà xác nhận đã nhận tiền, lúc đó bạn có biên lai."
         }
       />
       <ErrorNotice error={error} onClose={() => setError(null)} />
-      {side === "landlord" && (
-        <section className="panel">
-          <h2>Chốt số & lập hóa đơn</h2>
-          <label className="period-field">
-            Kỳ
-            <input
-              type="month"
-              value={period}
-              onChange={(e) => setPeriod(e.target.value)}
-            />
-          </label>
-          {data.leases.length === 0 && (
-            <p className="subtle">Chưa có hợp đồng đang hiệu lực.</p>
-          )}
-          {data.leases.map((lease) => {
-            const values = reading[lease.id] || {
-              e_start: "",
-              e_end: "",
-              w_start: "",
-              w_end: "",
-            };
-            const set = (key: string, value: string) =>
-              setReading({
-                ...reading,
-                [lease.id]: { ...values, [key]: value },
-              });
-            return (
-              <form
-                key={lease.id}
-                className="inline-form"
-                aria-label={`Chốt số ${lease.room_id}`}
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  void act(async () => {
-                    await api.post(`/landlord/leases/${lease.id}/readings`, {
-                      period,
-                      electricity_start: num(values.e_start),
-                      electricity_end: num(values.e_end),
-                      water_start: num(values.w_start),
-                      water_end: num(values.w_end),
-                    });
-                    await api.post(`/landlord/leases/${lease.id}/invoices`, {
-                      period,
-                    });
-                  });
-                }}
-              >
-                <strong>
-                  {lease.room_title
-                    ? roomTitle(lease.room_title)
-                    : lease.room_id}{" "}
-                  · {lease.renter_id}
-                </strong>
-                <label>
-                  Điện đầu kỳ
-                  <input
-                    type="number"
-                    min={0}
-                    step="any"
-                    value={values.e_start}
-                    onChange={(e) => set("e_start", e.target.value)}
-                    placeholder="tự lấy kỳ trước"
-                  />
-                </label>
-                <label>
-                  Điện cuối kỳ
-                  <input
-                    type="number"
-                    min={0}
-                    step="any"
-                    value={values.e_end}
-                    onChange={(e) => set("e_end", e.target.value)}
-                  />
-                </label>
-                <label>
-                  Nước đầu kỳ
-                  <input
-                    type="number"
-                    min={0}
-                    step="any"
-                    value={values.w_start}
-                    onChange={(e) => set("w_start", e.target.value)}
-                  />
-                </label>
-                <label>
-                  Nước cuối kỳ
-                  <input
-                    type="number"
-                    min={0}
-                    step="any"
-                    value={values.w_end}
-                    onChange={(e) => set("w_end", e.target.value)}
-                  />
-                </label>
-                <button className="button small">Chốt số & lập hóa đơn</button>
-              </form>
-            );
-          })}
-        </section>
+      {notice && (
+        <div className="notice success billing-notice" role="status">
+          <Icon name="check" size={16} />
+          <span>{notice}</span>
+          <button
+            type="button"
+            className="text-button"
+            onClick={() => setNotice(null)}
+          >
+            Đóng
+          </button>
+        </div>
       )}
-      {data.claims.some((claim) => claim.status === "pending") && (
-        <section className="panel">
-          <h2>
-            {side === "landlord"
-              ? "Khách báo đã chuyển tiền (cần đối soát)"
-              : "Báo chuyển tiền đang chờ"}
-          </h2>
-          <ul className="memory-list">
-            {data.claims
-              .filter((claim) => claim.status === "pending")
-              .map((claim) => (
-                <li key={claim.id}>
-                  <span>
-                    Kỳ {claim.period} · {claim.room_id} ·{" "}
-                    {money(claim.amount_vnd)} ·{" "}
-                    {claim.reference || "không ghi nội dung"}
-                  </span>
-                  {side === "landlord" && (
-                    <span className="inline-actions">
+      <div className="billing-stats">
+        <div className={`billing-stat${owed > 0 ? " is-owed" : ""}`}>
+          <span>{landlord ? "Còn phải thu" : "Còn phải trả"}</span>
+          <strong>{money(owed)}</strong>
+          <small>{counts.open} hóa đơn chưa thu đủ</small>
+        </div>
+        <div className={`billing-stat${overdueOwed > 0 ? " is-overdue" : ""}`}>
+          <span>Đã quá hạn</span>
+          <strong>{money(overdueOwed)}</strong>
+          <small>
+            {counts.overdue
+              ? `${counts.overdue} hóa đơn trễ hạn`
+              : "Không có hóa đơn trễ"}
+          </small>
+        </div>
+        <div className={`billing-stat${pending.length ? " is-waiting" : ""}`}>
+          <span>{landlord ? "Chờ bạn xác nhận" : "Đang chờ chủ nhà"}</span>
+          <strong>{money(pendingAmount)}</strong>
+          <small>{pending.length} lần khách báo đã chuyển</small>
+        </div>
+        <div className="billing-stat is-collected">
+          <span>{landlord ? "Đã thu" : "Đã trả"}</span>
+          <strong>{money(collected)}</strong>
+          <small>{counts.paid} hóa đơn đã thu đủ</small>
+        </div>
+      </div>
+      {pending.length > 0 && (
+        <section className="panel billing-claims">
+          <div className="billing-section-head">
+            <h2>
+              {landlord
+                ? "Khách báo đã chuyển tiền"
+                : "Báo chuyển tiền đang chờ"}
+            </h2>
+            <span className="badge">{pending.length}</span>
+          </div>
+          <p className="subtle">
+            {landlord
+              ? "Mở tài khoản ngân hàng kiểm tra trước. Bấm “Đã nhận” thì khoản tiền được ghi vào hóa đơn và khách nhận biên lai; chưa thấy tiền thì bấm “Chưa thấy tiền”."
+              : "Chủ nhà đang kiểm tra tài khoản. Khi họ xác nhận, hóa đơn sẽ trừ số tiền này."}
+          </p>
+          <ul className="claim-list">
+            {pending.map((claim) => {
+              const invoice = invoiceById.get(claim.invoice_id);
+              return (
+                <li className="claim-card" key={claim.id}>
+                  <div className="claim-main">
+                    <strong className="claim-amount">
+                      {money(claim.amount_vnd)}
+                    </strong>
+                    <span>
+                      Hóa đơn {monthLabel(claim.period).toLowerCase()} ·{" "}
+                      {invoice ? roomName(invoice) : claim.room_id}
+                    </span>
+                    <small>
+                      Nội dung chuyển khoản:{" "}
+                      {claim.reference || "khách không ghi"}
+                      {invoice &&
+                        ` · hóa đơn còn nợ ${money(invoice.balance_vnd)}`}
+                    </small>
+                  </div>
+                  {landlord && (
+                    <div className="claim-actions">
                       <button
                         className="button small"
                         onClick={() =>
-                          void act(() =>
-                            api.post(
-                              `/landlord/payment-claims/${claim.id}/confirm`,
-                              {},
-                            ),
+                          void run(
+                            () =>
+                              api.post(
+                                `/landlord/payment-claims/${claim.id}/confirm`,
+                                {},
+                              ),
+                            `Đã ghi nhận ${money(claim.amount_vnd)} vào hóa đơn ${monthLabel(claim.period).toLowerCase()}.`,
                           )
                         }
                       >
@@ -800,148 +812,355 @@ export function BillingPage({ api, side }: { api: Api; side: Side }) {
                       <button
                         className="button small outline"
                         onClick={() =>
-                          void act(() =>
-                            api.post(
-                              `/landlord/payment-claims/${claim.id}/reject`,
-                              {},
-                            ),
+                          void run(
+                            () =>
+                              api.post(
+                                `/landlord/payment-claims/${claim.id}/reject`,
+                                {},
+                              ),
+                            "Đã báo khách là chưa thấy tiền.",
                           )
                         }
                       >
                         Chưa thấy tiền
                       </button>
-                    </span>
+                    </div>
                   )}
                 </li>
-              ))}
+              );
+            })}
           </ul>
         </section>
       )}
       <section className="panel">
-        <h2>Hóa đơn</h2>
+        <div className="billing-section-head">
+          <h2>Danh sách hóa đơn</h2>
+        </div>
         {!data.invoices.length ? (
           <EmptyState
             title="Chưa có hóa đơn"
-            description="Hóa đơn kỳ thuê xuất hiện tại đây."
+            description={
+              landlord
+                ? "Lập hóa đơn tháng đầu tiên ở phần “Lập hóa đơn tháng mới” bên dưới."
+                : "Hóa đơn hằng tháng của chủ nhà sẽ hiện ở đây."
+            }
             icon="clock"
           />
         ) : (
-          <div className="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Kỳ</th>
-                  <th>Phòng</th>
-                  <th>Tổng</th>
-                  <th>Đã thu</th>
-                  <th>Còn lại</th>
-                  <th>Hạn</th>
-                  <th>Trạng thái</th>
-                  <th>Thao tác</th>
-                </tr>
-              </thead>
-              <tbody>
-                {pagedInvoices.items.map((invoice) => (
-                  <tr key={invoice.id}>
-                    <td>{invoice.period}</td>
-                    <td>
-                      {invoice.room_title
-                        ? roomTitle(invoice.room_title)
-                        : invoice.room_id}
-                    </td>
-                    <td>{money(invoice.total_vnd)}</td>
-                    <td>{money(invoice.paid_vnd)}</td>
-                    <td>{money(invoice.balance_vnd)}</td>
-                    <td>{invoice.due_date}</td>
-                    <td>
-                      {payStatus[invoice.payment_status]}
-                      {invoice.overdue && (
-                        <span className="badge"> Quá hạn</span>
-                      )}
-                    </td>
-                    <td className="inline-actions">
-                      <button
-                        className="text-button"
-                        onClick={() => void open(invoice)}
-                      >
-                        Hóa đơn
-                      </button>
-                      {invoice.paid_vnd > 0 && (
-                        <button
-                          className="text-button"
-                          onClick={() => void openDetail(invoice)}
+          <>
+            <div
+              className="billing-filters"
+              role="group"
+              aria-label="Lọc hóa đơn"
+            >
+              {filters.map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  className={`billing-filter${filter === key ? " active" : ""}`}
+                  aria-pressed={filter === key}
+                  onClick={() => setFilter(key)}
+                >
+                  {label} <span>{counts[key]}</span>
+                </button>
+              ))}
+            </div>
+            {!shown.length ? (
+              <p className="subtle billing-empty">
+                Không có hóa đơn nào ở mục này.
+              </p>
+            ) : (
+              <ul className="invoice-list">
+                {pagedInvoices.items.map((invoice) => {
+                  const state = invoiceState(invoice);
+                  const paidShare = invoice.total_vnd
+                    ? Math.min(
+                        100,
+                        (invoice.paid_vnd / invoice.total_vnd) * 100,
+                      )
+                    : 0;
+                  return (
+                    <li
+                      key={invoice.id}
+                      className={`invoice-row tone-${state.tone}`}
+                    >
+                      <div className="invoice-who">
+                        <strong>{monthLabel(invoice.period)}</strong>
+                        <span>{roomName(invoice)}</span>
+                      </div>
+                      <div className="invoice-money">
+                        <div className="invoice-money-line">
+                          <span>
+                            Đã thu {money(invoice.paid_vnd)} /{" "}
+                            {money(invoice.total_vnd)}
+                          </span>
+                        </div>
+                        <div
+                          className="invoice-progress"
+                          role="progressbar"
+                          aria-label={`Đã thu ${Math.round(paidShare)}%`}
+                          aria-valuenow={Math.round(paidShare)}
+                          aria-valuemin={0}
+                          aria-valuemax={100}
                         >
-                          Biên lai
-                        </button>
-                      )}
-                      {invoice.balance_vnd > 0 && side === "landlord" && (
-                        <button
-                          className="text-button"
-                          onClick={() =>
-                            void act(() =>
-                              api.post(
-                                `/landlord/invoices/${invoice.id}/payments`,
-                                {
-                                  amount_vnd: invoice.balance_vnd,
-                                  method: "cash",
-                                },
-                              ),
-                            )
-                          }
-                        >
-                          Thu đủ tiền mặt
-                        </button>
-                      )}
-                      {invoice.balance_vnd > 0 && side === "renter" && (
-                        <button
-                          className="button small"
-                          onClick={() =>
-                            void act(() =>
-                              api.post(`/invoices/${invoice.id}/claims`, {
-                                amount_vnd: invoice.balance_vnd,
-                                reference: `Chuyển khoản kỳ ${invoice.period}`,
-                              }),
-                            )
-                          }
-                        >
-                          Báo đã chuyển {money(invoice.balance_vnd)}
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                          <i style={{ width: `${paidShare}%` }} />
+                        </div>
+                        {invoice.balance_vnd > 0 ? (
+                          <strong className="invoice-balance">
+                            Còn {money(invoice.balance_vnd)}
+                          </strong>
+                        ) : (
+                          <strong className="invoice-balance is-done">
+                            Đã thu đủ
+                          </strong>
+                        )}
+                      </div>
+                      <div className="invoice-status">
+                        <span className={`invoice-pill tone-${state.tone}`}>
+                          {state.label}
+                        </span>
+                        <small>Hạn {dateLabel(invoice.due_date)}</small>
+                        {claimed.has(invoice.id) && (
+                          <small className="invoice-claimed">
+                            Khách báo đã chuyển
+                          </small>
+                        )}
+                      </div>
+                      <div className="invoice-actions">
+                        {confirmCash === invoice.id ? (
+                          <div className="cash-confirm" role="group">
+                            <span>
+                              Ghi nhận đã thu tiền mặt{" "}
+                              {money(invoice.balance_vnd)}? Không hoàn tác được.
+                            </span>
+                            <button
+                              className="button small"
+                              onClick={() => {
+                                setConfirmCash(null);
+                                void run(
+                                  () =>
+                                    api.post(
+                                      `/landlord/invoices/${invoice.id}/payments`,
+                                      {
+                                        amount_vnd: invoice.balance_vnd,
+                                        method: "cash",
+                                      },
+                                    ),
+                                  `Đã ghi nhận ${money(invoice.balance_vnd)} tiền mặt cho ${monthLabel(invoice.period).toLowerCase()}.`,
+                                );
+                              }}
+                            >
+                              Xác nhận đã thu
+                            </button>
+                            <button
+                              className="button small outline"
+                              onClick={() => setConfirmCash(null)}
+                            >
+                              Hủy
+                            </button>
+                          </div>
+                        ) : (
+                          <>
+                            {invoice.balance_vnd > 0 && landlord && (
+                              <button
+                                className="button small outline"
+                                onClick={() => setConfirmCash(invoice.id)}
+                              >
+                                Thu tiền mặt
+                              </button>
+                            )}
+                            {invoice.balance_vnd > 0 && !landlord && (
+                              <button
+                                className="button small"
+                                disabled={claimed.has(invoice.id)}
+                                onClick={() =>
+                                  void run(
+                                    () =>
+                                      api.post(
+                                        `/invoices/${invoice.id}/claims`,
+                                        {
+                                          amount_vnd: invoice.balance_vnd,
+                                          reference: `Chuyển khoản kỳ ${invoice.period}`,
+                                        },
+                                      ),
+                                    "Đã báo chủ nhà. Hóa đơn đổi trạng thái khi chủ nhà xác nhận đã nhận tiền.",
+                                  )
+                                }
+                              >
+                                Báo đã chuyển {money(invoice.balance_vnd)}
+                              </button>
+                            )}
+                            <button
+                              className="text-button"
+                              onClick={() => void open(invoice)}
+                            >
+                              Xem hóa đơn
+                            </button>
+                            {invoice.paid_vnd > 0 && (
+                              <button
+                                className="text-button"
+                                onClick={() => void openDetail(invoice)}
+                              >
+                                Biên lai
+                              </button>
+                            )}
+                          </>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
             <Pager unit="hóa đơn" {...pagedInvoices.pagerProps} />
-          </div>
+          </>
+        )}
+        {landlord && data.summary.periods.length > 0 && (
+          <details className="billing-periods">
+            <summary>Tổng hợp theo tháng</summary>
+            <div className="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Tháng</th>
+                    <th>Phải thu</th>
+                    <th>Đã thu</th>
+                    <th>Còn nợ</th>
+                    <th>Hóa đơn quá hạn</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.summary.periods.map((row) => (
+                    <tr key={row.period}>
+                      <td>{monthLabel(row.period)}</td>
+                      <td>{money(row.billed_vnd)}</td>
+                      <td>{money(row.collected_vnd)}</td>
+                      <td>{money(row.outstanding_vnd)}</td>
+                      <td>{row.overdue_invoices}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </details>
         )}
       </section>
-      {side === "landlord" && data.summary.periods.length > 0 && (
-        <section className="panel">
-          <h2>Đối soát theo kỳ</h2>
-          <div className="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Kỳ</th>
-                  <th>Phải thu</th>
-                  <th>Đã thu</th>
-                  <th>Còn nợ</th>
-                  <th>Quá hạn</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.summary.periods.map((row) => (
-                  <tr key={row.period}>
-                    <td>{row.period}</td>
-                    <td>{money(row.billed_vnd)}</td>
-                    <td>{money(row.collected_vnd)}</td>
-                    <td>{money(row.outstanding_vnd)}</td>
-                    <td>{row.overdue_invoices}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+      {landlord && (
+        <section className="panel billing-create">
+          <div className="billing-section-head">
+            <h2>Lập hóa đơn tháng mới</h2>
+            <label className="period-field">
+              Tháng
+              <input
+                type="month"
+                value={period}
+                onChange={(e) => setPeriod(e.target.value)}
+              />
+            </label>
+          </div>
+          <p className="subtle">
+            Nhập chỉ số công tơ cuối tháng cho từng phòng. Để trống chỉ số đầu
+            kỳ thì hệ thống lấy số cuối kỳ trước. Hóa đơn gồm tiền phòng, điện,
+            nước và phí theo hợp đồng.
+          </p>
+          {data.leases.length === 0 && (
+            <p className="subtle">Chưa có hợp đồng đang hiệu lực.</p>
+          )}
+          <div className="meter-list">
+            {data.leases.map((lease) => {
+              const values = reading[lease.id] || {
+                e_start: "",
+                e_end: "",
+                w_start: "",
+                w_end: "",
+              };
+              const set = (key: string, value: string) =>
+                setReading({
+                  ...reading,
+                  [lease.id]: { ...values, [key]: value },
+                });
+              const existing = data.invoices.find(
+                (item) => item.lease_id === lease.id && item.period === period,
+              );
+              const field = (
+                key: keyof typeof values,
+                label: string,
+                hint?: string,
+              ) => (
+                <label>
+                  {label}
+                  <input
+                    type="number"
+                    min={0}
+                    step="any"
+                    inputMode="decimal"
+                    value={values[key]}
+                    onChange={(e) => set(key, e.target.value)}
+                    placeholder={hint}
+                    disabled={Boolean(existing)}
+                  />
+                </label>
+              );
+              return (
+                <form
+                  key={lease.id}
+                  className="meter-card"
+                  aria-label={`Chốt số ${lease.room_id}`}
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    void run(
+                      async () => {
+                        await api.post(
+                          `/landlord/leases/${lease.id}/readings`,
+                          {
+                            period,
+                            electricity_start: num(values.e_start),
+                            electricity_end: num(values.e_end),
+                            water_start: num(values.w_start),
+                            water_end: num(values.w_end),
+                          },
+                        );
+                        await api.post(
+                          `/landlord/leases/${lease.id}/invoices`,
+                          {
+                            period,
+                          },
+                        );
+                      },
+                      `Đã lập hóa đơn ${monthLabel(period).toLowerCase()} cho ${roomName(lease)}.`,
+                    );
+                  }}
+                >
+                  <div className="meter-card-head">
+                    <strong>{roomName(lease)}</strong>
+                    <span>Tiền phòng {money(lease.rent_vnd)}/tháng</span>
+                  </div>
+                  {existing ? (
+                    <p className="meter-done">
+                      <Icon name="check" size={16} /> Đã lập hóa đơn{" "}
+                      {monthLabel(period).toLowerCase()} (
+                      {money(existing.total_vnd)}).
+                    </p>
+                  ) : (
+                    <>
+                      <fieldset>
+                        <legend>Điện (kWh)</legend>
+                        {field("e_start", "Đầu kỳ", "số kỳ trước")}
+                        {field("e_end", "Cuối kỳ")}
+                      </fieldset>
+                      <fieldset>
+                        <legend>Nước (m³)</legend>
+                        {field("w_start", "Đầu kỳ", "số kỳ trước")}
+                        {field("w_end", "Cuối kỳ")}
+                      </fieldset>
+                      <button className="button small">
+                        Lập hóa đơn {monthLabel(period).toLowerCase()}
+                      </button>
+                    </>
+                  )}
+                </form>
+              );
+            })}
           </div>
         </section>
       )}

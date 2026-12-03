@@ -77,7 +77,14 @@ def test_lease_versioned_acceptance_activation_and_room_status(accounts, renter)
     with pytest.raises(DomainError):
         service.create_lease(OTHER_OWNER, pms.LeaseInput(renter_id="renter-b", room_id="demo-02",
                                                          start_date=date(2027, 1, 1), end_date=date(2027, 6, 1)))
-    assert "hợp đồng thuê phòng" in service.lease_document(renter, draft["id"])["html"].lower()
+    document = service.lease_document(renter, draft["id"])["html"]
+    assert "hợp đồng thuê phòng" in document.lower()
+    # Thể thức hợp đồng giấy: quốc hiệu, căn cứ, các Điều, bằng chữ, khung ký hai bên.
+    for part in ("CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", "Độc lập – Tự do – Hạnh phúc",
+                 "Bộ luật Dân sự số 91/2015/QH13", "Điều 1. Đối tượng của hợp đồng",
+                 "Điều 3. Giá thuê", "(Bằng chữ:", "BÊN CHO THUÊ (BÊN A)", "BÊN THUÊ (BÊN B)",
+                 "Đang hiệu lực"):
+        assert part in document
     kinds = [item["kind"] for item in service.notifications(renter)["items"]]
     assert {"lease_sent", "lease_active"} <= set(kinds)
 
@@ -212,3 +219,10 @@ def test_pms_routes(accounts):
         assert client.get("/landlord/dashboard", headers=renter).status_code == 403
         assert client.get("/landlord/dashboard", headers=owner).json()["rented"] == 1
         assert client.get("/leases", headers=renter).json()[0]["id"] == lease_id
+
+
+def test_money_words_reads_vnd_like_a_paper_contract():
+    assert pms.money_words(3_500_000) == "Ba triệu năm trăm nghìn đồng"
+    assert pms.money_words(2_105_000) == "Hai triệu một trăm lẻ năm nghìn đồng"
+    assert pms.money_words(1_021_000) == "Một triệu không trăm hai mươi mốt nghìn đồng"
+    assert pms.money_words(0) == "Không đồng"

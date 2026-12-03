@@ -49,7 +49,7 @@ Yêu cầu của đề tài và của nền tảng, kèm hiện trạng trong co
 | FR-27 | Khung xem nhanh bên cạnh; chuyển giữa danh sách và bản đồ; vị trí gần đúng có vòng sai số | NT | Đã có (MapLibre GL, tile Goong hoặc OSM; 31/10: xem nhanh và trang tin công khai có địa chỉ chi tiết phường cũ/mới, "Đăng N ngày trước", nhãn môi giới/chính chủ chỉ khi tin ghi rõ, khối "Điều khoản thuê" với mục chưa rõ hiện "Chưa rõ", nội dung tin thu gọn, chip tiện ích true/false/null) | AC-15 |
 | FR-28 | AI phân tích ưu/nhược điểm của các căn được chọn và đề xuất căn tối ưu theo ngân sách | NT | Đã có (tư vấn tất định từ engine chi phí) | AC-16 |
 | FR-29 | Live chat 1-1 với chủ nhà; chuyển ngữ cảnh từ AI: nhu cầu, phòng, băng tài chính, chat gần nhất đã che PII | NT | Đã có (cập nhật định kỳ 5 giây, chưa realtime) | AC-17 |
-| FR-30 | Lịch xem trực tiếp hoặc trực tuyến (link phòng họp); đặt từ danh sách AI hoặc từ tin đăng | NT | Đã có (Jitsi) | AC-18 |
+| FR-30 | Lịch xem trực tiếp hoặc trực tuyến (link phòng họp; chủ nhà hoặc bên điều phối mở phòng, người thuê nhận thông báo ngay và chỉ vào được sau khi phòng mở); đặt từ danh sách AI hoặc từ tin đăng | NT | Đã có (Jitsi) | AC-18 |
 | FR-31 | Cẩm nang: hỏi đáp quyền lợi, quy định chung, điều khoản; nội quy và cách tính phí của từng chủ nhà; hỏi được trong chat | NT | Đã có (truy xuất, không sinh nội dung) | AC-19 |
 
 ## 3. Động cơ tự động hóa

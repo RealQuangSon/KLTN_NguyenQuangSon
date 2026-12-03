@@ -7,6 +7,13 @@ import { Icon } from "./Shared";
 // Nút nằm trên topbar (placement "topbar", bảng mở dạng dropdown dưới nút) hoặc
 // chân thanh điều hướng (mặc định, bảng mở cạnh nút theo đáy nút); đóng khi bấm
 // ra ngoài hoặc nhấn Esc.
+// 04/12: thông báo "đã mở phòng / đã vào phòng xem trực tuyến" còn bật lên
+// thành một thẻ nổi có nút vào phòng, vì người nhận đang chờ đúng lúc đó; chuông
+// cũng phát sự kiện VIEWING_ROOM_EVENT để danh sách lịch tự đọc lại.
+export const VIEWING_ROOM_EVENT = "homematch:viewing-room";
+const ROOM_KIND = "viewing_joined";
+// Thẻ nổi chỉ hiện cho thông báo chưa đọc còn mới (mở trang sau 2 giờ thì thôi).
+const ROOM_FRESH_MS = 2 * 60 * 60 * 1000;
 interface Item {
   id: string;
   kind: string;
@@ -16,7 +23,7 @@ interface Item {
   created_at: string;
   read_at: string | null;
 }
-const POLL_MS = 30000;
+const POLL_MS = 15000;
 export function NotificationBell({
   api,
   onNavigate,
@@ -31,6 +38,8 @@ export function NotificationBell({
     items: [],
   });
   const [open, setOpen] = useState(false);
+  const [toast, setToast] = useState<Item | null>(null);
+  const seen = useRef<Set<string>>(new Set());
   const [anchorBottom, setAnchorBottom] = useState(16);
   const live = useRef(true);
   const root = useRef<HTMLDivElement>(null);
@@ -40,8 +49,21 @@ export function NotificationBell({
       const data = await api.get<{ unread?: number; items?: Item[] }>(
         "/notifications",
       );
-      if (live.current)
-        setState({ unread: data.unread ?? 0, items: data.items ?? [] });
+      if (!live.current) return;
+      const items = data.items ?? [];
+      setState({ unread: data.unread ?? 0, items });
+      const fresh = items.filter(
+        (item) =>
+          item.kind === ROOM_KIND &&
+          !item.read_at &&
+          !seen.current.has(item.id) &&
+          Date.now() - Date.parse(item.created_at) < ROOM_FRESH_MS,
+      );
+      items.forEach((item) => seen.current.add(item.id));
+      if (fresh.length) {
+        setToast(fresh[0]);
+        window.dispatchEvent(new CustomEvent(VIEWING_ROOM_EVENT));
+      }
     } catch {
       // Thông báo là phụ trợ: lỗi đọc không chặn màn chính.
     }
@@ -91,8 +113,45 @@ export function NotificationBell({
       /* giữ trạng thái hiện tại */
     }
   };
+  const joinFromToast = (item: Item) => {
+    setToast(null);
+    void api.post(`/notifications/${item.id}/read`, {}).catch(() => {});
+    if (item.link?.startsWith("https://"))
+      window.open(item.link, "_blank", "noopener");
+    // Khách vào từ thẻ nổi thì chủ nhà cũng được báo như bấm trên thẻ lịch.
+    const viewingId = item.link?.match(/homematch-([0-9a-f-]{36})$/)?.[1];
+    if (viewingId)
+      void api.post(`/viewings/${viewingId}/join`, {}).catch(() => {});
+  };
   return (
     <div className="notification-bell" ref={root}>
+      {toast && (
+        <div className="room-toast" role="alert">
+          <span className="room-toast-icon">
+            <Icon name="video" size={18} />
+          </span>
+          <div className="room-toast-text">
+            <strong>{toast.title}</strong>
+            <span>{toast.body}</span>
+          </div>
+          <div className="room-toast-actions">
+            <button
+              type="button"
+              className="button small"
+              onClick={() => joinFromToast(toast)}
+            >
+              Vào phòng ngay
+            </button>
+            <button
+              type="button"
+              className="text-button"
+              onClick={() => setToast(null)}
+            >
+              Để sau
+            </button>
+          </div>
+        </div>
+      )}
       <button
         ref={button}
         type="button"

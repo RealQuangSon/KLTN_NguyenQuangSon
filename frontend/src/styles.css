@@ -3813,6 +3813,12 @@ input[aria-invalid="true"] {
   font-size: 11px;
 }
 /* Popup room card khi hover/chạm marker. */
+/* Marker là phần tử cùng lớp với popup và có z-index riêng (giá 2, điểm neo 1),
+   nên popup phải đứng trên tất cả, kể cả bảng chỉ đường (3), để không pin nào
+   khác đè lên card đang mở. */
+.maplibregl-popup.map-room-popup {
+  z-index: 5;
+}
 .map-room-popup .maplibregl-popup-content {
   padding: 0;
   border-radius: 14px;
@@ -9565,5 +9571,415 @@ input[aria-invalid="true"] {
 @media (prefers-reduced-motion: reduce) {
   .chat-list-item {
     transition: none;
+  }
+}
+
+/* ------------------------------------------------------------ billing (04/12)
+   Hóa đơn & công nợ: bốn con số trên cùng, khoản khách báo chuyển, danh sách
+   hóa đơn dạng hàng (thành thẻ trên điện thoại), lập hóa đơn tháng mới. */
+.billing-notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.billing-notice span {
+  flex: 1;
+}
+.billing-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.billing-stat {
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--border);
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.billing-stat span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.billing-stat strong {
+  font-size: 22px;
+  letter-spacing: -0.3px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+.billing-stat small {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.billing-stat.is-owed {
+  border-left-color: var(--accent);
+}
+.billing-stat.is-overdue {
+  border-left-color: #c2410c;
+}
+.billing-stat.is-overdue strong {
+  color: #b42318;
+}
+.billing-stat.is-waiting {
+  border-left-color: var(--warm);
+  background: #fffaf0;
+}
+.billing-stat.is-collected {
+  border-left-color: var(--green);
+}
+.billing-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.billing-section-head h2 {
+  margin: 0;
+}
+.billing-claims {
+  border-color: #f1d9a6;
+  background: #fffdf7;
+}
+.claim-list,
+.invoice-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.claim-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border: 1px solid var(--border);
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+.claim-main {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.claim-amount {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.claim-main small {
+  color: var(--muted);
+}
+.claim-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.billing-filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 14px 0 4px;
+}
+.billing-filter {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--motion-fast) var(--motion-ease);
+}
+.billing-filter span {
+  margin-left: 4px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.billing-filter:hover {
+  background: #f7f3f4;
+}
+.billing-filter.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--white);
+}
+.billing-filter.active span {
+  color: #ffffffb3;
+}
+.billing-empty {
+  margin: 16px 0;
+}
+.invoice-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr) 270px;
+  align-items: center;
+  gap: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  background: var(--white);
+}
+.invoice-row.tone-overdue {
+  border-color: #f4c7c3;
+  background: #fffafa;
+}
+.invoice-who,
+.invoice-status,
+.invoice-money {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.invoice-who span,
+.invoice-status small,
+.invoice-money-line {
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.invoice-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: #f0eaec;
+  overflow: hidden;
+}
+.invoice-progress i {
+  display: block;
+  height: 100%;
+  background: var(--green);
+  border-radius: inherit;
+}
+.invoice-balance {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.tone-overdue .invoice-balance {
+  color: #b42318;
+}
+.invoice-balance.is-done {
+  color: var(--green);
+}
+.invoice-pill {
+  justify-self: start;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #f1eef0;
+  color: var(--ink);
+}
+.invoice-pill.tone-paid {
+  background: #e6f4ec;
+  color: var(--green);
+}
+.invoice-pill.tone-overdue {
+  background: #fde8e7;
+  color: #b42318;
+}
+.invoice-pill.tone-partial {
+  background: #fdf3dc;
+  color: #8a5a00;
+}
+.invoice-claimed {
+  color: #8a5a00 !important;
+  font-weight: 600;
+}
+.invoice-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.cash-confirm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: 340px;
+  font-size: 13px;
+}
+.billing-periods {
+  margin-top: 16px;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+.billing-periods summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+}
+.billing-create .period-field {
+  display: flex;
+  flex-direction: row;
+  margin: 0;
+  max-width: none;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+.meter-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.meter-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  background: var(--white);
+}
+.meter-card-head {
+  display: grid;
+  gap: 2px;
+}
+.meter-card-head span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.meter-card fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.meter-card legend {
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.meter-card label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.meter-card button {
+  justify-self: start;
+}
+.meter-done {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--green);
+  font-weight: 600;
+}
+@media (max-width: 960px) {
+  .billing-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .invoice-row {
+    grid-template-columns: 1fr auto;
+  }
+  .invoice-money {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .invoice-status {
+    grid-column: 2;
+    grid-row: 1;
+    justify-items: end;
+    text-align: right;
+  }
+  .invoice-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 560px) {
+  .billing-stats {
+    gap: 10px;
+  }
+  .billing-stat strong {
+    font-size: 18px;
+  }
+  .claim-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .meter-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Thẻ nổi "đã mở phòng xem trực tuyến" (04/12): góc trên phải, trên mọi lớp. */
+.room-toast {
+  position: fixed;
+  top: 76px;
+  right: 20px;
+  z-index: 60;
+  width: min(380px, calc(100vw - 32px));
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px 12px;
+  padding: 14px 16px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--green);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 32px #241a1e2e;
+  animation: room-toast-in 220ms var(--motion-ease);
+}
+.room-toast-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: #e6f4ec;
+  color: var(--green);
+}
+.room-toast-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.room-toast-text span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.room-toast-actions {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+@keyframes room-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .room-toast {
+    animation: none;
+  }
+}
+@media (max-width: 560px) {
+  .room-toast {
+    top: 64px;
+    right: 16px;
   }
 }

@@ -264,8 +264,12 @@ export function LandlordWorkspace({
                 <ViewingList
                   items={dayItems}
                   onJoin={(id) => {
-                    // Chỉ để báo bên kia; lỗi không chặn việc vào phòng.
-                    void api.post(`/viewings/${id}/join`, {}).catch(() => {});
+                    // Mở phòng: khách được báo ngay; đọc lại để thẻ đổi sang
+                    // "Vào lại phòng". Lỗi không chặn việc vào phòng.
+                    void api
+                      .post(`/viewings/${id}/join`, {})
+                      .then(() => refresh())
+                      .catch(() => {});
                   }}
                   manager
                   busy={busy}

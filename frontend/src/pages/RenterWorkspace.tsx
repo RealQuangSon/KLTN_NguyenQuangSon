@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { VIEWING_ROOM_EVENT } from "../components/NotificationBell";
 import { Api, ApiError } from "../api";
 import { addressLine, visibleStatuses } from "../types";
 import type {
@@ -654,6 +655,15 @@ export function RenterWorkspace({
   }, [result?.status, result?.run_id, refresh]);
   useEffect(() => {
     if (tab === "viewings") void loadViews();
+  }, [tab, loadViews]);
+  // Chủ nhà vừa mở phòng xem trực tuyến (chuông báo): đọc lại lịch để nút
+  // "Vào phòng ngay" hiện ra mà không cần tải lại trang.
+  useEffect(() => {
+    const onRoom = () => {
+      if (tab === "viewings") void loadViews();
+    };
+    window.addEventListener(VIEWING_ROOM_EVENT, onRoom);
+    return () => window.removeEventListener(VIEWING_ROOM_EVENT, onRoom);
   }, [tab, loadViews]);
   const mutate = async (action: () => Promise<void>) => {
     if (lock.current) return false;

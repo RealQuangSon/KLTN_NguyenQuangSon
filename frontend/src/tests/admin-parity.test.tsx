@@ -72,17 +72,17 @@ it("hàng thẻ việc đang chờ: số > 0 sáng màu, thẻ là liên kết t
   ).toHaveAttribute("aria-current", "page");
 });
 
-it("lọc Trực tuyến chỉ còn lịch online; vào phòng họp thì gọi join để báo khách", async () => {
+it("lọc Trực tuyến chỉ còn lịch online; mở phòng họp thì gọi join để báo khách", async () => {
   const { post } = setup();
   expect(
     (await screen.findAllByText("Phòng cạnh công viên")).length,
   ).toBeGreaterThan(0);
   fireEvent.click(screen.getByRole("button", { name: "Trực tuyến" }));
   expect(screen.queryAllByText("Phòng cạnh công viên")).toHaveLength(0);
-  const join = screen.getByRole("link", { name: /Vào phòng xem trực tuyến/ });
+  const join = screen.getByRole("link", { name: /Mở phòng xem trực tuyến/ });
   expect(join).toHaveAttribute(
     "title",
-    "Khách sẽ nhận thông báo khi bạn vào phòng",
+    "Khách nhận thông báo ngay khi bạn mở phòng",
   );
   join.addEventListener("click", (event) => event.preventDefault());
   fireEvent.click(join);

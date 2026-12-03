@@ -159,46 +159,52 @@ def test_stored_rooms_of_retired_landlords_are_released_on_startup(storage):
         service.close()
 
 
-def test_joining_an_online_viewing_tells_the_other_side_once_inside_the_window(two_landlords, renter):
+def test_landlord_opens_the_online_room_and_the_renter_is_told_at_once(two_landlords, renter):
+    # 04/12: chủ nhà chủ động mở phòng; khách nhận thông báo ngay, kể cả khi
+    # còn xa giờ hẹn. Khách chỉ vào được sau khi phòng mở.
     sid, _ = shortlist(two_landlords, renter)
     room = two_landlords.results(sid, renter)["results"][0]
     owner = Actor(id=room["landlord_id"], role="owner")
     other = OWNER_B if owner.id == "owner2" else OWNER_2
-    soon = datetime.now(timezone.utc) + timedelta(minutes=10)
-    viewing = two_landlords.request_viewing(sid, renter, room["room_id"], soon, "v-join", mode="online")
-    # Chưa xác nhận thì chưa có phòng để vào.
+    later = datetime.now(timezone.utc) + timedelta(days=2)
+    viewing = two_landlords.request_viewing(sid, renter, room["room_id"], later, "v-join", mode="online")
+    # Chưa xác nhận thì chưa có phòng để mở.
     with pytest.raises(DomainError) as early:
-        two_landlords.join_viewing_meeting(viewing["id"], renter)
+        two_landlords.join_viewing_meeting(viewing["id"], owner)
     assert early.value.code == "viewing_conflict"
     two_landlords.respond_viewing(viewing["id"], owner, "confirmed")
     with pytest.raises(DomainError) as foreign:
         two_landlords.join_viewing_meeting(viewing["id"], other)
     assert foreign.value.code == "forbidden"
+    # Khách bấm trước khi chủ nhà mở phòng: chờ, không ai được báo.
+    with pytest.raises(DomainError) as waiting:
+        two_landlords.join_viewing_meeting(viewing["id"], renter)
+    assert waiting.value.code == "meeting_not_open"
+    assert two_landlords.viewing(viewing["id"], renter)["meeting_open"] is False
 
     def joined(user):
         return [item for item in two_landlords.notifications(user)["items"] if item["kind"] == "viewing_joined"]
 
+    assert joined(owner) == []
     host = two_landlords.join_viewing_meeting(viewing["id"], owner)
     assert host["meeting_url"] == f"https://jitsi.riot.im/homematch-{viewing['id']}"
-    assert host["in_window"] and host["notified"]
+    assert host["meeting_open"] and host["notified"]
     [note] = joined(renter)
-    assert note["title"] == "Chủ nhà đã vào phòng xem trực tuyến" and note["link"] == host["meeting_url"]
-    # Bấm lại không báo lần hai; khách vào thì chủ nhà được báo.
+    assert note["title"] == "Chủ nhà đã mở phòng xem trực tuyến" and note["link"] == host["meeting_url"]
+    assert two_landlords.viewing(viewing["id"], renter)["meeting_open"] is True
+    # Mở lại không báo lần hai; khách vào thì chủ nhà được báo một lần.
     assert two_landlords.join_viewing_meeting(viewing["id"], owner)["notified"] is False
     assert two_landlords.join_viewing_meeting(viewing["id"], renter)["notified"] is True
+    assert two_landlords.join_viewing_meeting(viewing["id"], renter)["notified"] is False
     assert [item["title"] for item in joined(owner)] == ["Khách đã vào phòng xem trực tuyến"]
     assert len(joined(renter)) == 1
 
 
-def test_joining_far_from_the_booked_time_returns_the_link_without_notifying(two_landlords, renter):
+def test_offline_viewing_has_no_online_room(two_landlords, renter):
     sid, _ = shortlist(two_landlords, renter)
     room = two_landlords.results(sid, renter)["results"][0]
     owner = Actor(id=room["landlord_id"], role="owner")
     later = datetime.now(timezone.utc) + timedelta(days=2)
-    viewing = two_landlords.request_viewing(sid, renter, room["room_id"], later, "v-far", mode="online")
-    two_landlords.respond_viewing(viewing["id"], owner, "confirmed")
-    result = two_landlords.join_viewing_meeting(viewing["id"], renter)
-    assert result["meeting_url"] and result["in_window"] is False and result["notified"] is False
     offline = two_landlords.request_viewing(sid, renter, room["room_id"], later + timedelta(hours=3), "v-off2")
     two_landlords.respond_viewing(offline["id"], owner, "confirmed")
     with pytest.raises(DomainError) as not_online:

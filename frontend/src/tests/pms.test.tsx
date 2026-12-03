@@ -92,6 +92,27 @@ it("shows the landlord unpaid invoices and confirms a renter's transfer claim", 
       {},
     ),
   );
+  expect(await screen.findByRole("status")).toHaveTextContent(
+    "Đã ghi nhận 3.360.000 ₫",
+  );
+  // Thu tiền mặt là khoản ghi không hoàn tác: bấm lần đầu chỉ hỏi lại.
+  post.mockClear();
+  await userEvent.click(screen.getByRole("button", { name: "Thu tiền mặt" }));
+  expect(post).not.toHaveBeenCalled();
+  await userEvent.click(
+    screen.getByRole("button", { name: "Xác nhận đã thu" }),
+  );
+  await waitFor(() =>
+    expect(post).toHaveBeenCalledWith("/landlord/invoices/i1/payments", {
+      amount_vnd: 3360000,
+      method: "cash",
+    }),
+  );
+  // Lọc "Đã thu đủ" thì hóa đơn còn nợ không hiện.
+  await userEvent.click(screen.getByRole("button", { name: /Đã thu đủ/ }));
+  expect(
+    screen.getByText("Không có hóa đơn nào ở mục này."),
+  ).toBeInTheDocument();
 });
 it("lets the renter report a transfer instead of marking the invoice paid", async () => {
   const api = new Api("t");

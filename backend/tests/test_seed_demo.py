@@ -11,7 +11,7 @@ RENTER = Actor(id="renter", role="renter")
 
 
 def service_has_no_demo(service) -> bool:
-    return not any("[DEMO]" in (item["terms"] or "") for item in service.leases(OWNER))
+    return not any(manage._is_demo_lease(item) for item in service.leases(OWNER))
 
 
 @pytest.fixture(autouse=True)
@@ -33,7 +33,7 @@ def test_seed_demo_twice_is_idempotent_and_populates_pms(seeded_users):
     leases = service.leases(OWNER)
     # One running lease plus one sent and waiting for the renter (03/12).
     assert sorted(item["status"] for item in leases) == ["active", "sent"]
-    assert all("[DEMO]" in item["terms"] for item in leases)
+    assert all(item["terms"] == manage.DEMO_TERMS for item in leases)
     owner1_leases = service.leases(Actor(id="owner1", role="owner"))
     assert [item["status"] for item in owner1_leases] == ["active"]
     again = manage.seed_demo(service)
@@ -73,7 +73,7 @@ def test_seed_demo_ticket_in_progress_and_conversation_with_two_messages(seeded_
     # The module itself adds one system handover note on start; the scenario sends exactly two messages.
     thread = [message for message in all_messages if message["sender_role"] in ("renter", "owner")]
     assert len(thread) == 2
-    assert all("[DEMO]" in message["body"] for message in thread)
+    assert all("[DEMO]" not in message["body"] for message in thread)
 
 
 def test_seed_demo_names_the_renter_without_overwriting(seeded_users):
@@ -120,14 +120,14 @@ def test_seed_demo_seeds_viewings_in_every_demo_state(seeded_users):
     assert online["status"] == "confirmed" and online["meeting_url"]
     owner1 = [item["status"] for item in seeded_users.viewings(Actor(id="owner1", role="owner"))]
     assert owner1 == ["requested"]
-    assert all("[DEMO]" in (item.get("note") or "") for item in seeded_users.viewings(RENTER))
+    assert all(item.get("note") in manage.DEMO_VIEWING_NOTES for item in seeded_users.viewings(RENTER))
     assert len(seeded_users.saved_rooms(RENTER)) >= 3
-    demo_rooms = [room for room in seeded_users.catalog.rooms() if room.title.startswith("[DEMO]")]
+    demo_rooms = [room for room in seeded_users.catalog.rooms() if room.title in manage.DEMO_TITLES]
     assert {room.landlord for room in demo_rooms} == {"owner1", "owner2"}
     # Lần hai không tạo thêm lịch hay tin.
     manage.seed_demo(seeded_users)
     assert sorted(item["status"] for item in seeded_users.viewings(RENTER)) == statuses
-    assert len([room for room in seeded_users.catalog.rooms() if room.title.startswith("[DEMO]")]) == len(demo_rooms)
+    assert len([room for room in seeded_users.catalog.rooms() if room.title in manage.DEMO_TITLES]) == len(demo_rooms)
 
 
 def test_seed_demo_public_mode_needs_explicit_opt_in(seeded_users, monkeypatch):
@@ -152,3 +152,20 @@ def test_seed_demo_rerun_adds_the_new_data_to_an_older_seed(seeded_users, monkey
     assert [item["status"] for item in service.leases(owner1)] == ["active"]
     assert len(service.invoices(owner1)) == 3
     assert manage.seed_demo(service)["status"] == "already_seeded"
+
+
+def test_seed_demo_strips_the_old_visible_marker_from_earlier_seeds(seeded_users):
+    service = seeded_users
+    manage.seed_demo(service)
+    # Dữ liệu nạp trước 04/12 còn chữ "[DEMO]": chạy lại seed-demo thì dọn sạch.
+    lease = next(item for item in service.leases(OWNER) if item["status"] == "active")
+    conversation = service.conversations(OWNER)[0]
+    with service.repo.guard():
+        service.repo.db.execute("UPDATE hm_leases SET terms=? WHERE id=?", (manage.LEGACY_TERMS, lease["id"]))
+        service.repo.db.execute("UPDATE hm_messages SET body='[DEMO] ' || body WHERE conversation_id=? "
+                                "AND sender_role<>'system'", (conversation["id"],))
+    assert manage.seed_demo(service)["status"] == "already_seeded"
+    assert next(item for item in service.leases(OWNER) if item["id"] == lease["id"])["terms"] == manage.DEMO_TERMS
+    bodies = [m["body"] for m in service.conversation_messages(OWNER, conversation["id"])["messages"]]
+    assert not any("[DEMO]" in body for body in bodies)
+    assert not any("[DEMO]" in room.title for room in service.catalog.rooms())
