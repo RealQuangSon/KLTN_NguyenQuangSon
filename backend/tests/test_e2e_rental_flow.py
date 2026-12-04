@@ -14,7 +14,7 @@ Ba nhánh:
 Không gọi mạng, không provider trả phí (conftest đặt demo).
 """
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from uuid import uuid4
 
 import pytest
@@ -414,15 +414,39 @@ def test_crawled_viewing_goes_to_demo_landlord_when_flag_set(service):
         assert any(item.get("kind") == "viewing_requested" and "chotot-e2e-1" in item.get("body", "")
                    for item in notes)
 
+        draft_url = f"/landlord/viewings/{viewing['id']}/lease-draft"
+        early = client.get(draft_url, headers=auth(owner))
+        assert early.status_code == 409 and early.json()["error"]["code"] == "viewing_not_completed"
         for action in ("confirm", "complete"):
             done = client.post(f"/viewings/{viewing['id']}/actions", headers=auth(owner), json={"action": action})
             assert done.status_code == 200, done.text
-        from datetime import date
+
+        # Mẫu soạn hợp đồng: hai bên, phòng, giá trị điền sẵn; người khác bị chặn.
+        for token in (renter, other, admin):
+            assert client.get(draft_url, headers=auth(token)).status_code in (403, 404)
+        draft = client.get(draft_url, headers=auth(owner))
+        assert draft.status_code == 200, draft.text
+        body = draft.json()
+        assert body["renter_id"] == "renter"
+        assert body["renter"] == {"name": "Nguyễn Văn A", "phone": "0901234567"}
+        assert body["room"]["id"] == "chotot-e2e-1" and body["room"]["rent_vnd"] == 900_000
+        assert {"name": "internet", "amount_vnd": 50_000, "mode": "fixed", "included_in_rent": False} \
+            in body["room"]["fees"]
+        defaults = body["defaults"]
+        start = date.fromisoformat(defaults["start_date"])
+        assert start == date.today() + timedelta(days=1)
+        assert defaults["rent_vnd"] == 900_000 and defaults["deposit_vnd"] == 900_000
+        assert "income" not in json.dumps(body)
+
         lease = client.post("/landlord/leases", headers=auth(owner), json={
             "room_id": "chotot-e2e-1", "viewing_id": viewing["id"],
-            "start_date": (date.today() + timedelta(days=1)).isoformat(),
-            "end_date": (date.today() + timedelta(days=30)).isoformat()})
+            "start_date": defaults["start_date"], "end_date": defaults["end_date"],
+            "terms": defaults["terms"]})
         assert lease.status_code == 201, lease.text
+        document = client.get(f"/leases/{lease.json()['id']}/document", headers=auth(owner)).json()["html"]
+        assert "Thời hạn thuê là 12 tháng" in document
+        again = client.get(draft_url, headers=auth(owner))
+        assert again.status_code == 409 and again.json()["error"]["code"] == "lease_exists"
 
 
 def test_crawled_viewing_handler_rejects_unknown_value(monkeypatch, tmp_path):

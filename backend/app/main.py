@@ -661,6 +661,10 @@ def create_app(service_factory: Callable[[], HomeMatchService] | None = None) ->
     def delete_promotion(room_id: str, actor: ActorDep, agent: ServiceDep):
         agent.delete_promotion(actor, room_id)
 
+    @app.get("/landlord/viewings/{viewing_id}/lease-draft", response_model=dict)
+    def lease_draft(viewing_id: str, actor: ActorDep, agent: ServiceDep):
+        return agent.lease_draft(actor, viewing_id)
+
     @app.post("/landlord/viewings/{viewing_id}/respond", response_model=ViewingResult)
     def respond_viewing(viewing_id: str, body: ViewingResponse, actor: ActorDep, agent: ServiceDep):
         return agent.respond_viewing(viewing_id, actor, body.status)

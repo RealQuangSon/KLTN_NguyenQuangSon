@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import calendar
 import json
 from urllib.parse import urlencode
 import hashlib
@@ -8,7 +9,7 @@ import re
 import sqlite3
 import time
 from uuid import uuid4
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from uuid import uuid4
 from pathlib import Path
 from threading import RLock
@@ -40,7 +41,7 @@ from .interpreter import (DemoInterpreter, OpenAIInterpreter, Interpreter, budge
                           income_amount, income_question, income_without_budget, make_interpreter, redact, relative_budget,
                           rent_budget_hint, strip_income, NEAR_PLACE)
 from .meeting import meeting_url
-from .locations import MERGED_INTO_HCM, city_for_area, find_unsupported_city, resolve_place
+from .locations import MERGED_INTO_HCM, address_line, city_for_area, find_unsupported_city, resolve_place
 from .models import (AMENITY_KEYS, Actor, CatalogStatus, CostRequest, Destination,
                      DomainError, DraftPatch, DraftProfile, Profile, RoomInput, RoomUpdate, Scenario,
                      SimulationRequest, redact_destination)
@@ -3294,22 +3295,77 @@ class HomeMatchService:
             if isinstance(self.catalog, StoredCatalog):
                 room = self.catalog.room(item["room_id"])
                 title = room.title.split(". ")[0]
-                address = ", ".join(part for part in (room.street, room.ward, room.area, room.city) if part)
-            # Tự điền thông tin hai bên đã có trong hệ thống: tên hiển thị và SĐT
-            # của hồ sơ tài khoản; bên thuê bổ sung bằng tên/SĐT đã để lại ở lịch xem
-            # dẫn tới hợp đồng này. Thiếu gì thì để dòng chấm, không điền mã tài khoản.
-            parties = {row["user_id"]: {"name": row["display_name"], "phone": row["contact_phone"]}
-                       for row in self.repo.db.execute(
-                           "SELECT user_id,display_name,contact_phone FROM hm_account_profiles "
-                           "WHERE user_id IN (?,?)", (item["landlord_id"], item["renter_id"]))}
-            renter = dict(parties.get(item["renter_id"]) or {})
+                address = address_line(room.street, room.ward, room.ward_2025, room.area, room.city)
             viewing = self.repo.db.execute(
                 "SELECT contact_name,contact_phone FROM hm_viewings WHERE lease_id=? "
                 "ORDER BY updated_at DESC LIMIT 1", (item["id"],)).fetchone()
-            if viewing is not None:
-                renter["name"] = renter.get("name") or viewing["contact_name"]
-                renter["phone"] = viewing["contact_phone"] or renter.get("phone")
-            return {"html": pms.lease_document(item, title, address, parties.get(item["landlord_id"]), renter)}
+            landlord, renter = self._lease_parties(item["landlord_id"], item["renter_id"], viewing)
+            return {"html": pms.lease_document(item, title, address, landlord, renter)}
+
+    def _lease_parties(self, landlord_id: str, renter_id: str, viewing=None) -> tuple[dict, dict]:
+        """Tự điền thông tin hai bên đã có trong hệ thống: tên hiển thị và SĐT
+        của hồ sơ tài khoản; bên thuê bổ sung bằng tên/SĐT đã để lại ở lịch xem
+        dẫn tới hợp đồng. Thiếu gì thì để None (văn bản in dòng chấm), không điền
+        mã tài khoản."""
+        parties = {row["user_id"]: {"name": row["display_name"], "phone": row["contact_phone"]}
+                   for row in self.repo.db.execute(
+                       "SELECT user_id,display_name,contact_phone FROM hm_account_profiles "
+                       "WHERE user_id IN (?,?)", (landlord_id, renter_id))}
+        landlord = {"name": None, "phone": None, **(parties.get(landlord_id) or {})}
+        renter = {"name": None, "phone": None, **(parties.get(renter_id) or {})}
+        if viewing is not None:
+            renter["name"] = renter["name"] or viewing["contact_name"]
+            renter["phone"] = viewing["contact_phone"] or renter["phone"]
+        return landlord, renter
+
+    def lease_draft(self, actor: Actor, viewing_id: str) -> dict:
+        """Mẫu soạn hợp đồng từ một lịch xem đã hoàn tất: thông tin hai bên, phòng
+        (giá, cọc, phí theo tin) và giá trị điền sẵn. Chỉ đọc, không tạo gì; chủ nhà
+        sửa rồi gửi POST /landlord/leases như cũ. Phí/cọc tin không ghi thì None."""
+        with self.lock:
+            self._owner(actor)
+            viewing = self.repo.viewing(viewing_id)
+            if viewing.get("handler") == "concierge" or not self._is_viewing_handler(viewing, actor):
+                raise DomainError("forbidden", "Bạn không có quyền với lịch xem này.", 403)
+            if viewing["status"] != "completed":
+                raise DomainError("viewing_not_completed", "Chỉ lịch xem đã hoàn tất mới tạo được hợp đồng.", 409)
+            if viewing.get("lease_id"):
+                raise DomainError("lease_exists", "Lịch xem này đã có hợp đồng.", 409)
+            room = self._writable_catalog().room(viewing["room_id"])
+            landlord, renter = self._lease_parties(actor.id, viewing["owner_id"], viewing)
+            quote = room.quote
+            start = max(date.today() + timedelta(days=1), room.available_from or date.min)
+            months = quote.min_lease_months or 12
+            # Hết hạn = cùng ngày sau N tháng trừ 1 ngày, để văn bản ghi đúng "N tháng".
+            month_index = start.month - 1 + months
+            year, month = start.year + month_index // 12, month_index % 12 + 1
+            end = date(year, month, min(start.day, calendar.monthrange(year, month)[1])) - timedelta(days=1)
+            terms = pms.DEFAULT_TERMS
+            if room.house_rules:
+                terms += f"\n5. Nội quy nhà: {room.house_rules.strip()}"
+            return {
+                "viewing_id": viewing["id"],
+                "renter_id": viewing["owner_id"],
+                "landlord": landlord,
+                "renter": renter,
+                "room": {
+                    "id": room.id, "title": room.title.split(". ")[0],
+                    "address": address_line(room.street, room.ward, room.ward_2025, room.area, room.city),
+                    "capacity": room.capacity, "area_m2": room.area_m2,
+                    "rent_vnd": quote.rent_vnd or None, "deposit_vnd": quote.deposit_vnd,
+                    "payment_cycle_months": quote.payment_cycle_months,
+                    "min_lease_months": quote.min_lease_months,
+                    "available_from": room.available_from.isoformat() if room.available_from else None,
+                    "fees": [{"name": fee.name, "mode": fee.mode, "included_in_rent": fee.included_in_rent,
+                              "amount_vnd": int(fee.amount_vnd) if fee.amount_vnd is not None else None}
+                             for fee in quote.fees],
+                },
+                "defaults": {
+                    "start_date": start.isoformat(), "end_date": end.isoformat(),
+                    "rent_vnd": quote.rent_vnd or None, "deposit_vnd": quote.deposit_vnd,
+                    "payment_day": 5, "occupants": 1, "vehicles": 1, "terms": terms,
+                },
+            }
 
     def record_reading(self, actor: Actor, lease_id: str, data: "pms.ReadingInput") -> dict:
         with self.lock:

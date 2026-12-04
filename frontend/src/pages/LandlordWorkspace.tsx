@@ -10,6 +10,7 @@ import {
 } from "../components/Shared";
 import { ViewingCalendar } from "../components/ViewingCalendar";
 import { ViewingList } from "../components/ViewingPanel";
+import { LeaseDraftDialog } from "../components/LeaseDraftDialog";
 import { RoomEditor } from "../components/RoomEditor";
 import { LoadingState } from "../components/LoadingState";
 import { Pager } from "../components/Pager";
@@ -30,7 +31,9 @@ export function LandlordWorkspace({
     [notice, setNotice] = useState<string | null>(null),
     [busy, setBusy] = useState(false),
     [loading, setLoading] = useState(false),
-    [editing, setEditing] = useState<Room | "new" | null>(null);
+    [editing, setEditing] = useState<Room | "new" | null>(null),
+    // Lịch đã xem xong đang mở popup soạn hợp đồng.
+    [leaseFor, setLeaseFor] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("all");
   const [page, setPage] = useState(0);
@@ -301,8 +304,25 @@ export function LandlordWorkspace({
                       }
                     });
                   }}
+                  onCreateLease={(v) => setLeaseFor(v.id)}
                 />
               )}
+            />
+          )}
+          {leaseFor && (
+            <LeaseDraftDialog
+              api={api}
+              viewingId={leaseFor}
+              onClose={() => setLeaseFor(null)}
+              onDone={(_, sent) => {
+                setLeaseFor(null);
+                setNotice(
+                  sent
+                    ? "Đã gửi hợp đồng cho khách chấp thuận. Theo dõi ở mục Hợp đồng."
+                    : "Đã lưu bản nháp hợp đồng. Gửi khách ở mục Hợp đồng khi sẵn sàng.",
+                );
+                void latestRefresh.current();
+              }}
             />
           )}
         </section>

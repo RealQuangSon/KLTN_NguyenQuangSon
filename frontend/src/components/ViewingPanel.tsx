@@ -581,6 +581,7 @@ export function ViewingList({
   onFeedback,
   onPropose,
   onJoin,
+  onCreateLease,
   decorate,
 }: {
   items: Viewing[];
@@ -596,6 +597,9 @@ export function ViewingList({
   // Bấm "Vào phòng xem trực tuyến": báo máy chủ để bên kia nhận thông báo
   // (link vẫn mở ngay trong tab mới, không chờ API).
   onJoin?: (id: string) => void;
+  // Chủ nhà bấm "Tạo hợp đồng" trên lịch đã xem xong: mở popup soạn hợp đồng.
+  // Không truyền thì nút là liên kết sang trang Hợp đồng như trước.
+  onCreateLease?: (v: Viewing) => void;
   // Điều phối (admin) gắn thêm mục chi tiết, ghi chú và nút riêng vào thẻ;
   // `hideContactHint` bỏ dòng "hiện sau khi xác nhận" vì admin mở SĐT riêng.
   decorate?: (v: Viewing) => {
@@ -840,6 +844,14 @@ export function ViewingList({
                   <a className="button small outline" href="/chu-nha/hop-dong">
                     Xem hợp đồng
                   </a>
+                ) : onCreateLease ? (
+                  <button
+                    className="button small"
+                    onClick={() => onCreateLease(v)}
+                    disabled={busy}
+                  >
+                    Tạo hợp đồng
+                  </button>
                 ) : (
                   <a
                     className="button small"

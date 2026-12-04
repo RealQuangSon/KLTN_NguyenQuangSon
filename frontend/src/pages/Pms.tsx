@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { Api } from "../api";
 import type { Photo, Room } from "../types";
 import {
@@ -9,6 +9,7 @@ import {
   roomTitle,
 } from "../components/Shared";
 import { DocumentViewer } from "../components/DocumentViewer";
+import { LeaseDraftDialog } from "../components/LeaseDraftDialog";
 import { Pager, usePager } from "../components/Pager";
 // Quản lý vận hành (PMS): hợp đồng, hóa đơn/công nợ, sửa chữa, tổng quan và
 // báo cáo. Mọi con số do máy chủ tính; giao diện chỉ hiển thị và gửi thao tác
@@ -299,24 +300,22 @@ export function LeasesPage({ api, side }: { api: Api; side: Side }) {
         : [];
     return { leases, rooms };
   }, [api, side]);
-  const { data, error, setError, act } = useLoad(load, {
+  const { data, error, setError, act, refresh } = useLoad(load, {
     leases: [] as Lease[],
     rooms: [] as Room[],
   });
   const pagedLeases = usePager(data.leases);
   const [doc, setDoc] = useState<{ title: string; html: string } | null>(null);
-  // E-08: mở từ lịch xem đã hoàn tất (?viewing=…&room=…) → điền sẵn phòng, máy chủ
-  // lấy người thuê từ lịch; chủ nhà không phải gõ mã tài khoản.
-  const fromViewing = useMemo(() => {
-    if (side !== "landlord") return null;
-    const params = new URLSearchParams(window.location.search);
-    const viewing = params.get("viewing");
-    const room = params.get("room");
-    return viewing && room ? { viewing, room } : null;
-  }, [side]);
+  // E-08: mở từ lịch xem đã hoàn tất (?viewing=…) → popup soạn hợp đồng điền sẵn
+  // hai bên và phòng; chủ nhà không phải gõ mã tài khoản hay chọn phòng.
+  const [fromViewing, setFromViewing] = useState<string | null>(() =>
+    side === "landlord"
+      ? new URLSearchParams(window.location.search).get("viewing")
+      : null,
+  );
   const [form, setForm] = useState({
     renter_id: "",
-    room_id: fromViewing?.room ?? "",
+    room_id: "",
     start_date: "",
     end_date: "",
     occupants: "1",
@@ -343,6 +342,22 @@ export function LeasesPage({ api, side }: { api: Api; side: Side }) {
         }
       />
       <ErrorNotice error={error} onClose={() => setError(null)} />
+      {fromViewing && (
+        <LeaseDraftDialog
+          api={api}
+          viewingId={fromViewing}
+          onClose={() => {
+            // Bỏ tham số lịch xem để tải lại trang không bật popup lần nữa.
+            window.history.replaceState(null, "", window.location.pathname);
+            setFromViewing(null);
+          }}
+          onDone={() => {
+            window.history.replaceState(null, "", window.location.pathname);
+            setFromViewing(null);
+            void refresh();
+          }}
+        />
+      )}
       {side === "landlord" && (
         <form
           className="panel inline-form"
@@ -352,34 +367,20 @@ export function LeasesPage({ api, side }: { api: Api; side: Side }) {
             void act(async () => {
               await api.post("/landlord/leases", {
                 ...form,
-                renter_id: fromViewing ? undefined : form.renter_id,
-                viewing_id: fromViewing?.viewing,
                 occupants: Number(form.occupants),
                 vehicles: Number(form.vehicles),
               });
-              // Tạo xong thì bỏ tham số lịch xem để form không tạo trùng lần nữa.
-              if (fromViewing)
-                window.history.replaceState(null, "", window.location.pathname);
             });
           }}
         >
-          {fromViewing ? (
-            <p className="input-hint">
-              Soạn hợp đồng cho khách của lịch xem đã hoàn tất. Người thuê được
-              lấy từ lịch xem, bạn chỉ cần chọn thời hạn.
-            </p>
-          ) : (
-            <label>
-              Người thuê (tài khoản)
-              <input
-                required
-                value={form.renter_id}
-                onChange={(e) =>
-                  setForm({ ...form, renter_id: e.target.value })
-                }
-              />
-            </label>
-          )}
+          <label>
+            Người thuê (tài khoản)
+            <input
+              required
+              value={form.renter_id}
+              onChange={(e) => setForm({ ...form, renter_id: e.target.value })}
+            />
+          </label>
           <label>
             Phòng
             <select

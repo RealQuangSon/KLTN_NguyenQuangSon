@@ -4180,6 +4180,88 @@ input[aria-invalid="true"] {
   border-radius: 10px;
   background: #fff;
 }
+/* Popup soạn hợp đồng từ lịch xem đã hoàn tất */
+.lease-modal {
+  width: min(720px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.lease-modal h2 {
+  margin: 0;
+}
+.lease-modal.is-preview {
+  width: min(900px, 100%);
+}
+.lease-modal .money-hint {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 4px;
+}
+.lease-modal .document-frame {
+  min-height: 55vh;
+}
+.lease-modal form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.lease-parties {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.lease-party,
+.lease-room {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 13px;
+}
+.lease-party .eyebrow {
+  margin-bottom: 4px;
+}
+.lease-party small {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+  margin-top: 4px;
+}
+.lease-room .subtle {
+  color: var(--muted);
+  font-size: 12px;
+}
+.lease-fees {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.lease-modal .chip-row {
+  margin: -4px 0 0;
+}
+.lease-terms-text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.lease-terms-text textarea {
+  font: inherit;
+  font-size: 13px;
+  resize: vertical;
+}
+.lease-modal .input-hint {
+  margin: 0;
+}
+@media (max-width: 640px) {
+  .lease-parties {
+    grid-template-columns: 1fr;
+  }
+}
 .stat-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
