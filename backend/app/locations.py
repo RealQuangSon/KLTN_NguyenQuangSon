@@ -398,3 +398,20 @@ def resolve_place(text: str, city: str | None = None) -> dict | None:
     danh mục: trả None để luồng giữ nguyên hành vi cũ (hỏi/sắp theo khu vực)."""
     found = resolve_place_candidates(text, city)
     return found[0] if len(found) == 1 else None
+
+
+# --- 04/12: dòng địa chỉ theo cách gọi sau sáp nhập ---
+_AREA_KIND = re.compile(r"^(?:Quận|Huyện|TP\.)\s+(?=\D)")
+
+
+def address_line(street: str | None, ward: str | None, ward_2025: str | None,
+                 area: str | None, city: str | None = None) -> str:
+    """"Đường X, Phường Tân Sơn (Tân Bình cũ), TP.HCM": phường mới đứng chính, quận cũ để
+    trong ngoặc cho dễ hình dung. Tin chưa có phường mới thì giữ kiểu cũ (phường, quận).
+    Khớp `addressLine` ở frontend/src/types.ts."""
+    if ward_2025:
+        old = _AREA_KIND.sub("", area.strip()) if area and area.strip() else ""
+        parts = [street, f"{ward_2025} ({old} cũ)" if old else ward_2025, city]
+    else:
+        parts = [street, ward, area, city]
+    return ", ".join(part.strip() for part in parts if part and part.strip())

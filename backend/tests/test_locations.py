@@ -98,3 +98,14 @@ def test_multi_district_ward_still_pins_city():
 def test_negated_ward_is_not_a_stated_area():
     from backend.app.locations import stated_area
     assert stated_area("không muốn ở phường Tân Sơn") is None
+
+
+def test_address_line_uses_new_ward_with_old_district():
+    from backend.app.locations import address_line
+    assert address_line("Đường Hồ Văn Huê", "Phường 9", "Phường Đức Nhuận", "Quận Phú Nhuận", "TP.HCM") \
+        == "Đường Hồ Văn Huê, Phường Đức Nhuận (Phú Nhuận cũ), TP.HCM"
+    assert address_line(None, "Phường Bến Nghé", "Phường Sài Gòn", "Quận 1", "TP.HCM") \
+        == "Phường Sài Gòn (Quận 1 cũ), TP.HCM"
+    # Tin chưa có phường mới (catalog tổng hợp) giữ kiểu cũ.
+    assert address_line(None, "Phường 9", None, "Quận Phú Nhuận", "TP.HCM") == "Phường 9, Quận Phú Nhuận, TP.HCM"
+    assert address_line(None, None, None, "Quận 7", None) == "Quận 7"
